@@ -72,6 +72,7 @@ class InputActionDecoder(Iterator[InputAction]):
 
         return InputAction(
             time_ns=time_ns,
+            name=sample.name,
             binding_paths=binding_paths,
             type=input_action_type,
             value=value,

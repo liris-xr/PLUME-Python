@@ -50,6 +50,8 @@ class ButtonState:
 @dataclass(frozen=True)
 class InputAction:
     time_ns: int
+    # "Map/Action", or "Action" for an action outside a map
+    name: str
     binding_paths: List[str]
     type: InputActionType
     # Raw values (types without a dedicated field, e.g. an XR pose) are dicts
