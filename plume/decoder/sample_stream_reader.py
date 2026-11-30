@@ -25,9 +25,9 @@ class SampleStreamReader:
 
         prev_pos = stream.tell()
         magic_number = stream.read(4)[::-1]
+        stream.seek(prev_pos)
 
         if magic_number == LZ4_MAGIC_NUMBER:
-            stream.seek(prev_pos)
             self._stream = lz4.frame.LZ4FrameFile(stream)
         else:
             self._stream = stream
