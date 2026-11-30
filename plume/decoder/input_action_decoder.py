@@ -12,6 +12,7 @@ from plume.decoder.sample_stream_reader import SampleStreamReader
 from plume.proxy.unity.input_action import (
     InputAction,
     InputActionType,
+    InputActionPhase,
     ButtonState,
 )
 from plume.proxy.common.vector2 import Vector2
@@ -73,6 +74,7 @@ class InputActionDecoder(Iterator[InputAction]):
             name=sample.name,
             binding_paths=binding_paths,
             type=input_action_type,
+            phase=InputActionPhase(sample.phase),
             value=value,
             button=button,
         )
