@@ -53,12 +53,6 @@ class InputActionPhase(Enum):
 
 
 @dataclass(frozen=True)
-class ButtonState:
-    pressed: bool
-    press_point: float
-
-
-@dataclass(frozen=True)
 class InputAction:
     time_ns: int
     # "Map/Action", or "Action" for an action outside a map
@@ -71,7 +65,9 @@ class InputAction:
     value: Union[
         int, bool, float, Vector2, Vector3, Quaternion, Dict[str, Any], None
     ]
-    button: Optional[ButtonState] = None
+    # Set for a button action. Without interactions, it is pressed from
+    # PERFORMED until the next STARTED or CANCELED.
+    press_point: Optional[float] = None
 
     @property
     def time_s(self) -> float:

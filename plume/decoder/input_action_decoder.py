@@ -13,13 +13,13 @@ from plume.proxy.unity.input_action import (
     InputAction,
     InputActionType,
     InputActionPhase,
-    ButtonState,
 )
 from plume.proxy.common.vector2 import Vector2
 from plume.proxy.common.vector3 import Vector3
 from plume.proxy.common.quaternion import Quaternion
 
 from typing import Dict, Iterator
+from warnings import warn
 
 
 class InputActionDecoder(Iterator[InputAction]):
@@ -61,13 +61,7 @@ class InputActionDecoder(Iterator[InputAction]):
             elif isinstance(value, QuaternionSample):
                 value = Quaternion(value.x, value.y, value.z, value.w)
             elif isinstance(value, RawValueSample):
-                value = self._raw_value_decoders[value.type].decode(value.data)
-
-        button = (
-            ButtonState(sample.button.pressed, sample.button.press_point)
-            if sample.HasField("button")
-            else None
-        )
+                value = self._decode_raw_value(value)
 
         return InputAction(
             time_ns=time_ns,
@@ -76,5 +70,15 @@ class InputActionDecoder(Iterator[InputAction]):
             type=input_action_type,
             phase=InputActionPhase(sample.phase),
             value=value,
-            button=button,
+            press_point=(
+                sample.press_point if sample.HasField("press_point") else None
+            ),
         )
+
+    def _decode_raw_value(self, raw: RawValueSample):
+        decoder = self._raw_value_decoders.get(raw.type)
+        # The layout precedes the values in the record, unless lost on write.
+        if decoder is None:
+            warn(f"No layout recorded for {raw.type}, value skipped.")
+            return None
+        return decoder.decode(raw.data)

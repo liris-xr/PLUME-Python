@@ -211,12 +211,12 @@ class XDFWriter:
         )
         stream_info._min_timestamp_s = (
             min(stream_info._min_timestamp_s, timestamp_s)
-            if stream_info._min_timestamp_s
+            if stream_info._min_timestamp_s is not None
             else timestamp_s
         )
         stream_info._max_timestamp_s = (
             max(stream_info._max_timestamp_s, timestamp_s)
-            if stream_info._max_timestamp_s
+            if stream_info._max_timestamp_s is not None
             else timestamp_s
         )
         stream_info._sample_count += 1
