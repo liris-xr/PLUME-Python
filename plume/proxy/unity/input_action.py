@@ -59,7 +59,6 @@ class InputAction:
     value: Union[
         int, bool, float, Vector2, Vector3, Quaternion, Dict[str, Any], None
     ]
-    # Set for a button action
     button: Optional[ButtonState] = None
 
     @property
