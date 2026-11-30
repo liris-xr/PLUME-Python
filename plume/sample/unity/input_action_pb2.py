@@ -27,7 +27,7 @@ from plume.sample.common import vector3_pb2 as plume_dot_sample_dot_common_dot_v
 from plume.sample.common import quaternion_pb2 as plume_dot_sample_dot_common_dot_quaternion__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n%plume/sample/unity/input_action.proto\x12\x12plume.sample.unity\x1a!plume/sample/common/vector2.proto\x1a!plume/sample/common/vector3.proto\x1a$plume/sample/common/quaternion.proto\"\xe4\x03\n\x0bInputAction\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12#\n\rbinding_paths\x18\x02 \x03(\tR\x0c\x62indingPaths\x12\x37\n\x04type\x18\x03 \x01(\x0e\x32#.plume.sample.unity.InputActionTypeR\x04type\x12\x1a\n\x07\x62oolean\x18\x04 \x01(\x08H\x00R\x07\x62oolean\x12\x1a\n\x07integer\x18\x05 \x01(\x05H\x00R\x07integer\x12\x16\n\x05\x66loat\x18\x06 \x01(\x02H\x00R\x05\x66loat\x12\x18\n\x06\x64ouble\x18\x07 \x01(\x01H\x00R\x06\x64ouble\x12\x38\n\x07vector2\x18\x08 \x01(\x0b\x32\x1c.plume.sample.common.Vector2H\x00R\x07vector2\x12\x38\n\x07vector3\x18\t \x01(\x0b\x32\x1c.plume.sample.common.Vector3H\x00R\x07vector3\x12\x41\n\nquaternion\x18\n \x01(\x0b\x32\x1f.plume.sample.common.QuaternionH\x00R\nquaternion\x12\x39\n\x06\x62utton\x18\x0b \x01(\x0b\x32\x1f.plume.sample.unity.ButtonValueH\x00R\x06\x62uttonB\x07\n\x05value\"[\n\x0b\x42uttonValue\x12\x18\n\x07\x62oolean\x18\x01 \x01(\x08R\x07\x62oolean\x12\x14\n\x05\x66loat\x18\x02 \x01(\x02R\x05\x66loat\x12\x1c\n\tthreshold\x18\x03 \x01(\x02R\tthreshold*o\n\x0fInputActionType\x12\x1b\n\x17INPUT_ACTION_TYPE_VALUE\x10\x00\x12\x1c\n\x18INPUT_ACTION_TYPE_BUTTON\x10\x01\x12!\n\x1dINPUT_ACTION_TYPE_PASSTHROUGH\x10\x02\x42\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n%plume/sample/unity/input_action.proto\x12\x12plume.sample.unity\x1a!plume/sample/common/vector2.proto\x1a!plume/sample/common/vector3.proto\x1a$plume/sample/common/quaternion.proto\"\x94\x04\n\x0bInputAction\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12#\n\rbinding_paths\x18\x02 \x03(\tR\x0c\x62indingPaths\x12\x37\n\x04type\x18\x03 \x01(\x0e\x32#.plume.sample.unity.InputActionTypeR\x04type\x12\x1a\n\x07\x62oolean\x18\x04 \x01(\x08H\x00R\x07\x62oolean\x12\x1a\n\x07integer\x18\x05 \x01(\x05H\x00R\x07integer\x12\x16\n\x05\x66loat\x18\x06 \x01(\x02H\x00R\x05\x66loat\x12\x18\n\x06\x64ouble\x18\x07 \x01(\x01H\x00R\x06\x64ouble\x12\x38\n\x07vector2\x18\x08 \x01(\x0b\x32\x1c.plume.sample.common.Vector2H\x00R\x07vector2\x12\x38\n\x07vector3\x18\t \x01(\x0b\x32\x1c.plume.sample.common.Vector3H\x00R\x07vector3\x12\x41\n\nquaternion\x18\n \x01(\x0b\x32\x1f.plume.sample.common.QuaternionH\x00R\nquaternion\x12\x30\n\x03raw\x18\x0c \x01(\x0b\x32\x1c.plume.sample.unity.RawValueH\x00R\x03raw\x12\x37\n\x06\x62utton\x18\x0b \x01(\x0b\x32\x1f.plume.sample.unity.ButtonStateR\x06\x62uttonB\x07\n\x05value\"H\n\x0b\x42uttonState\x12\x18\n\x07pressed\x18\x01 \x01(\x08R\x07pressed\x12\x1f\n\x0bpress_point\x18\x02 \x01(\x02R\npressPoint\"2\n\x08RawValue\x12\x12\n\x04type\x18\x01 \x01(\tR\x04type\x12\x12\n\x04\x64\x61ta\x18\x02 \x01(\x0cR\x04\x64\x61ta\"s\n\x0eRawValueLayout\x12\x12\n\x04type\x18\x01 \x01(\tR\x04type\x12\x12\n\x04size\x18\x02 \x01(\rR\x04size\x12\x39\n\x06\x66ields\x18\x03 \x03(\x0b\x32!.plume.sample.unity.RawValueFieldR\x06\x66ields\"\xcc\x01\n\rRawValueField\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n\x06offset\x18\x02 \x01(\rR\x06offset\x12\x32\n\x04type\x18\x03 \x01(\x0e\x32\x1e.plume.sample.unity.ScalarTypeR\x04type\x12\x14\n\x05\x63ount\x18\x04 \x01(\rR\x05\x63ount\x12\x45\n\x0b\x65numeration\x18\x05 \x01(\x0b\x32#.plume.sample.unity.EnumDescriptionR\x0b\x65numeration\"a\n\x0f\x45numDescription\x12\x14\n\x05\x66lags\x18\x01 \x01(\x08R\x05\x66lags\x12\x38\n\x07members\x18\x02 \x03(\x0b\x32\x1e.plume.sample.unity.EnumMemberR\x07members\"6\n\nEnumMember\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05value\x18\x02 \x01(\x03R\x05value*\xc3\x02\n\nScalarType\x12\x1b\n\x17SCALAR_TYPE_UNSPECIFIED\x10\x00\x12\x14\n\x10SCALAR_TYPE_BOOL\x10\x01\x12\x14\n\x10SCALAR_TYPE_INT8\x10\x02\x12\x15\n\x11SCALAR_TYPE_UINT8\x10\x03\x12\x15\n\x11SCALAR_TYPE_INT16\x10\x04\x12\x16\n\x12SCALAR_TYPE_UINT16\x10\x05\x12\x15\n\x11SCALAR_TYPE_INT32\x10\x06\x12\x16\n\x12SCALAR_TYPE_UINT32\x10\x07\x12\x15\n\x11SCALAR_TYPE_INT64\x10\x08\x12\x16\n\x12SCALAR_TYPE_UINT64\x10\t\x12\x17\n\x13SCALAR_TYPE_FLOAT32\x10\n\x12\x17\n\x13SCALAR_TYPE_FLOAT64\x10\x0b\x12\x16\n\x12SCALAR_TYPE_CHAR16\x10\x0c*\x9b\x01\n\x0fInputActionType\x12\x1b\n\x17INPUT_ACTION_TYPE_VALUE\x10\x00\x12*\n\x1dINPUT_ACTION_TYPE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12\x1c\n\x18INPUT_ACTION_TYPE_BUTTON\x10\x01\x12!\n\x1dINPUT_ACTION_TYPE_PASSTHROUGH\x10\x02\x42\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,10 +35,22 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.input_ac
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\022PLUME.Sample.Unity'
-  _globals['_INPUTACTIONTYPE']._serialized_start=749
-  _globals['_INPUTACTIONTYPE']._serialized_end=860
+  _globals['_SCALARTYPE']._serialized_start=1310
+  _globals['_SCALARTYPE']._serialized_end=1633
+  _globals['_INPUTACTIONTYPE']._serialized_start=1636
+  _globals['_INPUTACTIONTYPE']._serialized_end=1791
   _globals['_INPUTACTION']._serialized_start=170
-  _globals['_INPUTACTION']._serialized_end=654
-  _globals['_BUTTONVALUE']._serialized_start=656
-  _globals['_BUTTONVALUE']._serialized_end=747
+  _globals['_INPUTACTION']._serialized_end=702
+  _globals['_BUTTONSTATE']._serialized_start=704
+  _globals['_BUTTONSTATE']._serialized_end=776
+  _globals['_RAWVALUE']._serialized_start=778
+  _globals['_RAWVALUE']._serialized_end=828
+  _globals['_RAWVALUELAYOUT']._serialized_start=830
+  _globals['_RAWVALUELAYOUT']._serialized_end=945
+  _globals['_RAWVALUEFIELD']._serialized_start=948
+  _globals['_RAWVALUEFIELD']._serialized_end=1152
+  _globals['_ENUMDESCRIPTION']._serialized_start=1154
+  _globals['_ENUMDESCRIPTION']._serialized_end=1251
+  _globals['_ENUMMEMBER']._serialized_start=1253
+  _globals['_ENUMMEMBER']._serialized_end=1307
 # @@protoc_insertion_point(module_scope)
