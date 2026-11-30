@@ -9,17 +9,48 @@ from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Map
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class ScalarType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SCALAR_TYPE_UNSPECIFIED: _ClassVar[ScalarType]
+    SCALAR_TYPE_BOOL: _ClassVar[ScalarType]
+    SCALAR_TYPE_INT8: _ClassVar[ScalarType]
+    SCALAR_TYPE_UINT8: _ClassVar[ScalarType]
+    SCALAR_TYPE_INT16: _ClassVar[ScalarType]
+    SCALAR_TYPE_UINT16: _ClassVar[ScalarType]
+    SCALAR_TYPE_INT32: _ClassVar[ScalarType]
+    SCALAR_TYPE_UINT32: _ClassVar[ScalarType]
+    SCALAR_TYPE_INT64: _ClassVar[ScalarType]
+    SCALAR_TYPE_UINT64: _ClassVar[ScalarType]
+    SCALAR_TYPE_FLOAT32: _ClassVar[ScalarType]
+    SCALAR_TYPE_FLOAT64: _ClassVar[ScalarType]
+    SCALAR_TYPE_CHAR16: _ClassVar[ScalarType]
+
 class InputActionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     INPUT_ACTION_TYPE_VALUE: _ClassVar[InputActionType]
+    INPUT_ACTION_TYPE_UNSPECIFIED: _ClassVar[InputActionType]
     INPUT_ACTION_TYPE_BUTTON: _ClassVar[InputActionType]
     INPUT_ACTION_TYPE_PASSTHROUGH: _ClassVar[InputActionType]
+SCALAR_TYPE_UNSPECIFIED: ScalarType
+SCALAR_TYPE_BOOL: ScalarType
+SCALAR_TYPE_INT8: ScalarType
+SCALAR_TYPE_UINT8: ScalarType
+SCALAR_TYPE_INT16: ScalarType
+SCALAR_TYPE_UINT16: ScalarType
+SCALAR_TYPE_INT32: ScalarType
+SCALAR_TYPE_UINT32: ScalarType
+SCALAR_TYPE_INT64: ScalarType
+SCALAR_TYPE_UINT64: ScalarType
+SCALAR_TYPE_FLOAT32: ScalarType
+SCALAR_TYPE_FLOAT64: ScalarType
+SCALAR_TYPE_CHAR16: ScalarType
 INPUT_ACTION_TYPE_VALUE: InputActionType
+INPUT_ACTION_TYPE_UNSPECIFIED: InputActionType
 INPUT_ACTION_TYPE_BUTTON: InputActionType
 INPUT_ACTION_TYPE_PASSTHROUGH: InputActionType
 
 class InputAction(_message.Message):
-    __slots__ = ("name", "binding_paths", "type", "boolean", "integer", "float", "double", "vector2", "vector3", "quaternion", "button")
+    __slots__ = ("name", "binding_paths", "type", "boolean", "integer", "float", "double", "vector2", "vector3", "quaternion", "raw", "button")
     NAME_FIELD_NUMBER: _ClassVar[int]
     BINDING_PATHS_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
@@ -30,6 +61,7 @@ class InputAction(_message.Message):
     VECTOR2_FIELD_NUMBER: _ClassVar[int]
     VECTOR3_FIELD_NUMBER: _ClassVar[int]
     QUATERNION_FIELD_NUMBER: _ClassVar[int]
+    RAW_FIELD_NUMBER: _ClassVar[int]
     BUTTON_FIELD_NUMBER: _ClassVar[int]
     name: str
     binding_paths: _containers.RepeatedScalarFieldContainer[str]
@@ -41,15 +73,62 @@ class InputAction(_message.Message):
     vector2: _vector2_pb2.Vector2
     vector3: _vector3_pb2.Vector3
     quaternion: _quaternion_pb2.Quaternion
-    button: ButtonValue
-    def __init__(self, name: _Optional[str] = ..., binding_paths: _Optional[_Iterable[str]] = ..., type: _Optional[_Union[InputActionType, str]] = ..., boolean: bool = ..., integer: _Optional[int] = ..., float: _Optional[float] = ..., double: _Optional[float] = ..., vector2: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., vector3: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., quaternion: _Optional[_Union[_quaternion_pb2.Quaternion, _Mapping]] = ..., button: _Optional[_Union[ButtonValue, _Mapping]] = ...) -> None: ...
+    raw: RawValue
+    button: ButtonState
+    def __init__(self, name: _Optional[str] = ..., binding_paths: _Optional[_Iterable[str]] = ..., type: _Optional[_Union[InputActionType, str]] = ..., boolean: bool = ..., integer: _Optional[int] = ..., float: _Optional[float] = ..., double: _Optional[float] = ..., vector2: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., vector3: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., quaternion: _Optional[_Union[_quaternion_pb2.Quaternion, _Mapping]] = ..., raw: _Optional[_Union[RawValue, _Mapping]] = ..., button: _Optional[_Union[ButtonState, _Mapping]] = ...) -> None: ...
 
-class ButtonValue(_message.Message):
-    __slots__ = ("boolean", "float", "threshold")
-    BOOLEAN_FIELD_NUMBER: _ClassVar[int]
-    FLOAT_FIELD_NUMBER: _ClassVar[int]
-    THRESHOLD_FIELD_NUMBER: _ClassVar[int]
-    boolean: bool
-    float: float
-    threshold: float
-    def __init__(self, boolean: bool = ..., float: _Optional[float] = ..., threshold: _Optional[float] = ...) -> None: ...
+class ButtonState(_message.Message):
+    __slots__ = ("pressed", "press_point")
+    PRESSED_FIELD_NUMBER: _ClassVar[int]
+    PRESS_POINT_FIELD_NUMBER: _ClassVar[int]
+    pressed: bool
+    press_point: float
+    def __init__(self, pressed: bool = ..., press_point: _Optional[float] = ...) -> None: ...
+
+class RawValue(_message.Message):
+    __slots__ = ("type", "data")
+    TYPE_FIELD_NUMBER: _ClassVar[int]
+    DATA_FIELD_NUMBER: _ClassVar[int]
+    type: str
+    data: bytes
+    def __init__(self, type: _Optional[str] = ..., data: _Optional[bytes] = ...) -> None: ...
+
+class RawValueLayout(_message.Message):
+    __slots__ = ("type", "size", "fields")
+    TYPE_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    FIELDS_FIELD_NUMBER: _ClassVar[int]
+    type: str
+    size: int
+    fields: _containers.RepeatedCompositeFieldContainer[RawValueField]
+    def __init__(self, type: _Optional[str] = ..., size: _Optional[int] = ..., fields: _Optional[_Iterable[_Union[RawValueField, _Mapping]]] = ...) -> None: ...
+
+class RawValueField(_message.Message):
+    __slots__ = ("name", "offset", "type", "count", "enumeration")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    TYPE_FIELD_NUMBER: _ClassVar[int]
+    COUNT_FIELD_NUMBER: _ClassVar[int]
+    ENUMERATION_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    offset: int
+    type: ScalarType
+    count: int
+    enumeration: EnumDescription
+    def __init__(self, name: _Optional[str] = ..., offset: _Optional[int] = ..., type: _Optional[_Union[ScalarType, str]] = ..., count: _Optional[int] = ..., enumeration: _Optional[_Union[EnumDescription, _Mapping]] = ...) -> None: ...
+
+class EnumDescription(_message.Message):
+    __slots__ = ("flags", "members")
+    FLAGS_FIELD_NUMBER: _ClassVar[int]
+    MEMBERS_FIELD_NUMBER: _ClassVar[int]
+    flags: bool
+    members: _containers.RepeatedCompositeFieldContainer[EnumMember]
+    def __init__(self, flags: bool = ..., members: _Optional[_Iterable[_Union[EnumMember, _Mapping]]] = ...) -> None: ...
+
+class EnumMember(_message.Message):
+    __slots__ = ("name", "value")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    value: int
+    def __init__(self, name: _Optional[str] = ..., value: _Optional[int] = ...) -> None: ...
