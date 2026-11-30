@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Union
+from typing import Any, Dict, List, Optional, Union
 from enum import Enum
 
 from plume.sample.unity.input_action_pb2 import (
@@ -42,10 +42,9 @@ class InputActionType(Enum):
 
 
 @dataclass(frozen=True)
-class ButtonValue:
-    boolean_value: bool
-    float_value: float
-    threshold: float
+class ButtonState:
+    pressed: bool
+    press_point: float
 
 
 @dataclass(frozen=True)
@@ -53,7 +52,13 @@ class InputAction:
     time_ns: int
     binding_paths: List[str]
     type: InputActionType
-    value: Union[int, bool, float, Vector2, Vector3, Quaternion, ButtonValue]
+    # Raw values (types without a dedicated field, e.g. an XR pose) are dicts
+    # of their fields.
+    value: Union[
+        int, bool, float, Vector2, Vector3, Quaternion, Dict[str, Any], None
+    ]
+    # Set for a button action
+    button: Optional[ButtonState] = None
 
     @property
     def time_s(self) -> float:
