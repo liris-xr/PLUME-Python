@@ -41,6 +41,17 @@ class InputActionType(Enum):
         return self.name
 
 
+# Same values as the recorded InputActionPhase.
+class InputActionPhase(Enum):
+    UNSPECIFIED = 0
+    STARTED = 1
+    PERFORMED = 2
+    CANCELED = 3
+
+    def __repr__(self):
+        return self.name
+
+
 @dataclass(frozen=True)
 class ButtonState:
     pressed: bool
@@ -54,6 +65,7 @@ class InputAction:
     name: str
     binding_paths: List[str]
     type: InputActionType
+    phase: InputActionPhase
     # Raw values (types without a dedicated field, e.g. an XR pose) are dicts
     # of their fields.
     value: Union[

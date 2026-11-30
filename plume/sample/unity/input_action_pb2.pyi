@@ -25,6 +25,13 @@ class ScalarType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SCALAR_TYPE_FLOAT64: _ClassVar[ScalarType]
     SCALAR_TYPE_CHAR16: _ClassVar[ScalarType]
 
+class InputActionPhase(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    INPUT_ACTION_PHASE_UNSPECIFIED: _ClassVar[InputActionPhase]
+    INPUT_ACTION_PHASE_STARTED: _ClassVar[InputActionPhase]
+    INPUT_ACTION_PHASE_PERFORMED: _ClassVar[InputActionPhase]
+    INPUT_ACTION_PHASE_CANCELED: _ClassVar[InputActionPhase]
+
 class InputActionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     INPUT_ACTION_TYPE_VALUE: _ClassVar[InputActionType]
@@ -44,16 +51,21 @@ SCALAR_TYPE_UINT64: ScalarType
 SCALAR_TYPE_FLOAT32: ScalarType
 SCALAR_TYPE_FLOAT64: ScalarType
 SCALAR_TYPE_CHAR16: ScalarType
+INPUT_ACTION_PHASE_UNSPECIFIED: InputActionPhase
+INPUT_ACTION_PHASE_STARTED: InputActionPhase
+INPUT_ACTION_PHASE_PERFORMED: InputActionPhase
+INPUT_ACTION_PHASE_CANCELED: InputActionPhase
 INPUT_ACTION_TYPE_VALUE: InputActionType
 INPUT_ACTION_TYPE_UNSPECIFIED: InputActionType
 INPUT_ACTION_TYPE_BUTTON: InputActionType
 INPUT_ACTION_TYPE_PASSTHROUGH: InputActionType
 
 class InputAction(_message.Message):
-    __slots__ = ("name", "binding_paths", "type", "boolean", "integer", "float", "double", "vector2", "vector3", "quaternion", "raw", "button")
+    __slots__ = ("name", "binding_paths", "type", "phase", "boolean", "integer", "float", "double", "vector2", "vector3", "quaternion", "raw", "button")
     NAME_FIELD_NUMBER: _ClassVar[int]
     BINDING_PATHS_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
+    PHASE_FIELD_NUMBER: _ClassVar[int]
     BOOLEAN_FIELD_NUMBER: _ClassVar[int]
     INTEGER_FIELD_NUMBER: _ClassVar[int]
     FLOAT_FIELD_NUMBER: _ClassVar[int]
@@ -66,6 +78,7 @@ class InputAction(_message.Message):
     name: str
     binding_paths: _containers.RepeatedScalarFieldContainer[str]
     type: InputActionType
+    phase: InputActionPhase
     boolean: bool
     integer: int
     float: float
@@ -75,7 +88,7 @@ class InputAction(_message.Message):
     quaternion: _quaternion_pb2.Quaternion
     raw: RawValue
     button: ButtonState
-    def __init__(self, name: _Optional[str] = ..., binding_paths: _Optional[_Iterable[str]] = ..., type: _Optional[_Union[InputActionType, str]] = ..., boolean: bool = ..., integer: _Optional[int] = ..., float: _Optional[float] = ..., double: _Optional[float] = ..., vector2: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., vector3: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., quaternion: _Optional[_Union[_quaternion_pb2.Quaternion, _Mapping]] = ..., raw: _Optional[_Union[RawValue, _Mapping]] = ..., button: _Optional[_Union[ButtonState, _Mapping]] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., binding_paths: _Optional[_Iterable[str]] = ..., type: _Optional[_Union[InputActionType, str]] = ..., phase: _Optional[_Union[InputActionPhase, str]] = ..., boolean: bool = ..., integer: _Optional[int] = ..., float: _Optional[float] = ..., double: _Optional[float] = ..., vector2: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., vector3: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., quaternion: _Optional[_Union[_quaternion_pb2.Quaternion, _Mapping]] = ..., raw: _Optional[_Union[RawValue, _Mapping]] = ..., button: _Optional[_Union[ButtonState, _Mapping]] = ...) -> None: ...
 
 class ButtonState(_message.Message):
     __slots__ = ("pressed", "press_point")
