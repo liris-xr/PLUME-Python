@@ -23,8 +23,6 @@ from typing import Dict, Iterator
 
 class InputActionDecoder(Iterator[InputAction]):
     _stream_reader: SampleStreamReader
-    # Raw value decoders by type name, from the layouts recorded before the
-    # first value of each type.
     _raw_value_decoders: Dict[str, RawValueDecoder]
 
     def __init__(self, filepath: str):
