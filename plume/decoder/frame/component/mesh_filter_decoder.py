@@ -28,6 +28,9 @@ class MeshFilterUpdateDecoder(FrameDataDecoder[MeshFilterUpdate]):
     def decode(self, frame: Frame, data: MeshFilterUpdate):
         mf = get_or_create_component(frame, data.component, MeshFilter)
 
+        if mf is None:
+            return
+
         if data.HasField("mesh"):
             mf._mesh = get_or_create_asset(frame, data.mesh)
 

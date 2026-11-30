@@ -23,9 +23,11 @@ _sym_db = _symbol_database.Default()
 
 
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
+from plume.sample.common import color_pb2 as plume_dot_sample_dot_common_dot_color__pb2
+from plume.sample.common import vector4_pb2 as plume_dot_sample_dot_common_dot_vector4__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n#plume/sample/unity/urp/volume.proto\x12\x16plume.sample.unity.urp\x1a$plume/sample/unity/identifiers.proto\"U\n\x0cVolumeCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"V\n\rVolumeDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xa7\x04\n\x0cVolumeUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12 \n\tis_global\x18\x02 \x01(\x08H\x00R\x08isGlobal\x88\x01\x01\x12Q\n\tcolliders\x18\x03 \x01(\x0b\x32..plume.sample.unity.urp.VolumeUpdate.CollidersH\x01R\tcolliders\x88\x01\x01\x12*\n\x0e\x62lend_distance\x18\x04 \x01(\x02H\x02R\rblendDistance\x88\x01\x01\x12\x1b\n\x06weight\x18\x05 \x01(\x02H\x03R\x06weight\x88\x01\x01\x12\x1f\n\x08priority\x18\x06 \x01(\x02H\x04R\x08priority\x88\x01\x01\x12O\n\x0eshared_profile\x18\x07 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x05R\rsharedProfile\x88\x01\x01\x1a\x46\n\tColliders\x12\x39\n\x03ids\x18\x01 \x03(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\x03idsB\x0c\n\n_is_globalB\x0c\n\n_collidersB\x11\n\x0f_blend_distanceB\t\n\x07_weightB\x0b\n\t_priorityB\x11\n\x0f_shared_profile\"v\n\x13VolumeUpdateEnabled\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x18\n\x07\x65nabled\x18\x02 \x01(\x08R\x07\x65nabledB\x19\xaa\x02\x16PLUME.Sample.Unity.URPb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n#plume/sample/unity/urp/volume.proto\x12\x16plume.sample.unity.urp\x1a$plume/sample/unity/identifiers.proto\x1a\x1fplume/sample/common/color.proto\x1a!plume/sample/common/vector4.proto\"U\n\x0cVolumeCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"V\n\rVolumeDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xa2\x05\n\x0cVolumeUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12 \n\tis_global\x18\x02 \x01(\x08H\x00R\x08isGlobal\x88\x01\x01\x12Q\n\tcolliders\x18\x03 \x01(\x0b\x32..plume.sample.unity.urp.VolumeUpdate.CollidersH\x01R\tcolliders\x88\x01\x01\x12*\n\x0e\x62lend_distance\x18\x04 \x01(\x02H\x02R\rblendDistance\x88\x01\x01\x12\x1b\n\x06weight\x18\x05 \x01(\x02H\x03R\x06weight\x88\x01\x01\x12\x1f\n\x08priority\x18\x06 \x01(\x02H\x04R\x08priority\x88\x01\x01\x12O\n\x0eshared_profile\x18\x07 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x05R\rsharedProfile\x88\x01\x01\x12\x1d\n\x07\x65nabled\x18\x08 \x01(\x08H\x06R\x07\x65nabled\x88\x01\x01\x12\x42\n\x07profile\x18\t \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x07R\x07profile\x88\x01\x01\x1a\x46\n\tColliders\x12\x39\n\x03ids\x18\x01 \x03(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\x03idsB\x0c\n\n_is_globalB\x0c\n\n_collidersB\x11\n\x0f_blend_distanceB\t\n\x07_weightB\x0b\n\t_priorityB\x11\n\x0f_shared_profileB\n\n\x08_enabledB\n\n\x08_profile\"\xa1\x01\n\x13VolumeProfileCreate\x12=\n\x07profile\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x07profile\x12@\n\x06source\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x06source\x88\x01\x01\x42\t\n\x07_source\"U\n\x14VolumeProfileDestroy\x12=\n\x07profile\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x07profile\"\xdb\x01\n\x15VolumeComponentUpdate\x12=\n\x07profile\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x07profile\x12\x12\n\x04type\x18\x02 \x01(\tR\x04type\x12\x1b\n\x06\x61\x63tive\x18\x03 \x01(\x08H\x00R\x06\x61\x63tive\x88\x01\x01\x12G\n\nparameters\x18\x04 \x03(\x0b\x32\'.plume.sample.unity.urp.VolumeParameterR\nparametersB\t\n\x07_active\"\x84\x03\n\x0fVolumeParameter\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12%\n\x0eoverride_state\x18\x02 \x01(\x08R\roverrideState\x12!\n\x0b\x66loat_value\x18\x03 \x01(\x02H\x00R\nfloatValue\x12\x1d\n\tint_value\x18\x04 \x01(\x05H\x00R\x08intValue\x12\x1f\n\nbool_value\x18\x05 \x01(\x08H\x00R\tboolValue\x12=\n\x0b\x63olor_value\x18\x06 \x01(\x0b\x32\x1a.plume.sample.common.ColorH\x00R\ncolorValue\x12\x41\n\x0cvector_value\x18\x07 \x01(\x0b\x32\x1c.plume.sample.common.Vector4H\x00R\x0bvectorValue\x12H\n\x0cobject_value\x18\x08 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x0bobjectValueB\x07\n\x05valueB\x19\xaa\x02\x16PLUME.Sample.Unity.URPb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,14 +35,20 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.urp.volu
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\026PLUME.Sample.Unity.URP'
-  _globals['_VOLUMECREATE']._serialized_start=101
-  _globals['_VOLUMECREATE']._serialized_end=186
-  _globals['_VOLUMEDESTROY']._serialized_start=188
-  _globals['_VOLUMEDESTROY']._serialized_end=274
-  _globals['_VOLUMEUPDATE']._serialized_start=277
-  _globals['_VOLUMEUPDATE']._serialized_end=828
-  _globals['_VOLUMEUPDATE_COLLIDERS']._serialized_start=668
-  _globals['_VOLUMEUPDATE_COLLIDERS']._serialized_end=738
-  _globals['_VOLUMEUPDATEENABLED']._serialized_start=830
-  _globals['_VOLUMEUPDATEENABLED']._serialized_end=948
+  _globals['_VOLUMECREATE']._serialized_start=169
+  _globals['_VOLUMECREATE']._serialized_end=254
+  _globals['_VOLUMEDESTROY']._serialized_start=256
+  _globals['_VOLUMEDESTROY']._serialized_end=342
+  _globals['_VOLUMEUPDATE']._serialized_start=345
+  _globals['_VOLUMEUPDATE']._serialized_end=1019
+  _globals['_VOLUMEUPDATE_COLLIDERS']._serialized_start=835
+  _globals['_VOLUMEUPDATE_COLLIDERS']._serialized_end=905
+  _globals['_VOLUMEPROFILECREATE']._serialized_start=1022
+  _globals['_VOLUMEPROFILECREATE']._serialized_end=1183
+  _globals['_VOLUMEPROFILEDESTROY']._serialized_start=1185
+  _globals['_VOLUMEPROFILEDESTROY']._serialized_end=1270
+  _globals['_VOLUMECOMPONENTUPDATE']._serialized_start=1273
+  _globals['_VOLUMECOMPONENTUPDATE']._serialized_end=1492
+  _globals['_VOLUMEPARAMETER']._serialized_start=1495
+  _globals['_VOLUMEPARAMETER']._serialized_end=1883
 # @@protoc_insertion_point(module_scope)

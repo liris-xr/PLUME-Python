@@ -10,16 +10,19 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class HorizontalWrapMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     HORIZONTAL_WRAP_MODE_WRAP: _ClassVar[HorizontalWrapMode]
+    HORIZONTAL_WRAP_MODE_UNSPECIFIED: _ClassVar[HorizontalWrapMode]
     HORIZONTAL_WRAP_MODE_OVERFLOW: _ClassVar[HorizontalWrapMode]
 
 class VerticalWrapMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     VERTICAL_WRAP_MODE_TRUNCATE: _ClassVar[VerticalWrapMode]
+    VERTICAL_WRAP_MODE_UNSPECIFIED: _ClassVar[VerticalWrapMode]
     VERTICAL_WRAP_MODE_OVERFLOW: _ClassVar[VerticalWrapMode]
 
 class TextAnchor(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     TEXT_ANCHOR_UPPER_LEFT: _ClassVar[TextAnchor]
+    TEXT_ANCHOR_UNSPECIFIED: _ClassVar[TextAnchor]
     TEXT_ANCHOR_UPPER_CENTER: _ClassVar[TextAnchor]
     TEXT_ANCHOR_UPPER_RIGHT: _ClassVar[TextAnchor]
     TEXT_ANCHOR_MIDDLE_LEFT: _ClassVar[TextAnchor]
@@ -32,14 +35,18 @@ class TextAnchor(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 class FontStyle(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     FONT_STYLE_NORMAL: _ClassVar[FontStyle]
+    FONT_STYLE_UNSPECIFIED: _ClassVar[FontStyle]
     FONT_STYLE_BOLD: _ClassVar[FontStyle]
     FONT_STYLE_ITALIC: _ClassVar[FontStyle]
     FONT_STYLE_BOLD_AND_ITALIC: _ClassVar[FontStyle]
 HORIZONTAL_WRAP_MODE_WRAP: HorizontalWrapMode
+HORIZONTAL_WRAP_MODE_UNSPECIFIED: HorizontalWrapMode
 HORIZONTAL_WRAP_MODE_OVERFLOW: HorizontalWrapMode
 VERTICAL_WRAP_MODE_TRUNCATE: VerticalWrapMode
+VERTICAL_WRAP_MODE_UNSPECIFIED: VerticalWrapMode
 VERTICAL_WRAP_MODE_OVERFLOW: VerticalWrapMode
 TEXT_ANCHOR_UPPER_LEFT: TextAnchor
+TEXT_ANCHOR_UNSPECIFIED: TextAnchor
 TEXT_ANCHOR_UPPER_CENTER: TextAnchor
 TEXT_ANCHOR_UPPER_RIGHT: TextAnchor
 TEXT_ANCHOR_MIDDLE_LEFT: TextAnchor
@@ -49,6 +56,7 @@ TEXT_ANCHOR_LOWER_LEFT: TextAnchor
 TEXT_ANCHOR_LOWER_CENTER: TextAnchor
 TEXT_ANCHOR_LOWER_RIGHT: TextAnchor
 FONT_STYLE_NORMAL: FontStyle
+FONT_STYLE_UNSPECIFIED: FontStyle
 FONT_STYLE_BOLD: FontStyle
 FONT_STYLE_ITALIC: FontStyle
 FONT_STYLE_BOLD_AND_ITALIC: FontStyle

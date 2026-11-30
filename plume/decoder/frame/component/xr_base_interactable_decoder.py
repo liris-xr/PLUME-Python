@@ -33,6 +33,9 @@ class XRBaseInteractableUpdateDecoder(
             frame, data.component, XRBaseInteractable
         )
 
+        if interactable is None:
+            return
+
         if data.HasField("enabled"):
             interactable._enabled = data.enabled
 

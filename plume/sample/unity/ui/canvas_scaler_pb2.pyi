@@ -10,29 +10,35 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class ScaleMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SCALE_MODE_CONSTANT_PIXEL_SIZE: _ClassVar[ScaleMode]
+    SCALE_MODE_UNSPECIFIED: _ClassVar[ScaleMode]
     SCALE_MODE_SCALE_WITH_SCREEN_SIZE: _ClassVar[ScaleMode]
     SCALE_MODE_CONSTANT_PHYSICAL_SIZE: _ClassVar[ScaleMode]
 
 class ScreenMatchMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SCREEN_MATCH_MODE_MATCH_WIDTH_OR_HEIGHT: _ClassVar[ScreenMatchMode]
+    SCREEN_MATCH_MODE_UNSPECIFIED: _ClassVar[ScreenMatchMode]
     SCREEN_MATCH_MODE_EXPAND: _ClassVar[ScreenMatchMode]
     SCREEN_MATCH_MODE_SHRINK: _ClassVar[ScreenMatchMode]
 
 class Unit(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     UNIT_CENTIMETERS: _ClassVar[Unit]
+    UNIT_UNSPECIFIED: _ClassVar[Unit]
     UNIT_MILLIMETERS: _ClassVar[Unit]
     UNIT_INCHES: _ClassVar[Unit]
     UNIT_POINTS: _ClassVar[Unit]
     UNIT_PICAS: _ClassVar[Unit]
 SCALE_MODE_CONSTANT_PIXEL_SIZE: ScaleMode
+SCALE_MODE_UNSPECIFIED: ScaleMode
 SCALE_MODE_SCALE_WITH_SCREEN_SIZE: ScaleMode
 SCALE_MODE_CONSTANT_PHYSICAL_SIZE: ScaleMode
 SCREEN_MATCH_MODE_MATCH_WIDTH_OR_HEIGHT: ScreenMatchMode
+SCREEN_MATCH_MODE_UNSPECIFIED: ScreenMatchMode
 SCREEN_MATCH_MODE_EXPAND: ScreenMatchMode
 SCREEN_MATCH_MODE_SHRINK: ScreenMatchMode
 UNIT_CENTIMETERS: Unit
+UNIT_UNSPECIFIED: Unit
 UNIT_MILLIMETERS: Unit
 UNIT_INCHES: Unit
 UNIT_POINTS: Unit

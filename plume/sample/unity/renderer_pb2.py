@@ -23,11 +23,12 @@ _sym_db = _symbol_database.Default()
 
 
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
+from plume.sample.unity import rendering_pb2 as plume_dot_sample_dot_unity_dot_rendering__pb2
 from plume.sample.common import bounds_pb2 as plume_dot_sample_dot_common_dot_bounds__pb2
 from plume.sample.common import vector4_pb2 as plume_dot_sample_dot_common_dot_vector4__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!plume/sample/unity/renderer.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\x1a plume/sample/common/bounds.proto\x1a!plume/sample/common/vector4.proto\"\x8f\x06\n\x0eRendererUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x1d\n\x07\x65nabled\x18\x02 \x01(\x08H\x00R\x07\x65nabled\x88\x01\x01\x12O\n\tmaterials\x18\x03 \x01(\x0b\x32,.plume.sample.unity.RendererUpdate.MaterialsH\x01R\tmaterials\x88\x01\x01\x12\x43\n\x0clocal_bounds\x18\x04 \x01(\x0b\x32\x1b.plume.sample.common.BoundsH\x02R\x0blocalBounds\x88\x01\x01\x12*\n\x0elightmap_index\x18\x05 \x01(\x05H\x03R\rlightmapIndex\x88\x01\x01\x12U\n\x15lightmap_scale_offset\x18\x06 \x01(\x0b\x32\x1c.plume.sample.common.Vector4H\x04R\x13lightmapScaleOffset\x88\x01\x01\x12;\n\x17realtime_lightmap_index\x18\x07 \x01(\x05H\x05R\x15realtimeLightmapIndex\x88\x01\x01\x12\x66\n\x1erealtime_lightmap_scale_offset\x18\x08 \x01(\x0b\x32\x1c.plume.sample.common.Vector4H\x06R\x1brealtimeLightmapScaleOffset\x88\x01\x01\x1a\x42\n\tMaterials\x12\x35\n\x03ids\x18\x01 \x03(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x03idsB\n\n\x08_enabledB\x0c\n\n_materialsB\x0f\n\r_local_boundsB\x11\n\x0f_lightmap_indexB\x18\n\x16_lightmap_scale_offsetB\x1a\n\x18_realtime_lightmap_indexB!\n\x1f_realtime_lightmap_scale_offsetB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!plume/sample/unity/renderer.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\x1a\"plume/sample/unity/rendering.proto\x1a plume/sample/common/bounds.proto\x1a!plume/sample/common/vector4.proto\"k\n\x0eRendererCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x12\n\x04type\x18\x02 \x01(\tR\x04type\"X\n\x0fRendererDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xe3\x0b\n\x0eRendererUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x1d\n\x07\x65nabled\x18\x02 \x01(\x08H\x00R\x07\x65nabled\x88\x01\x01\x12O\n\tmaterials\x18\x03 \x01(\x0b\x32,.plume.sample.unity.RendererUpdate.MaterialsH\x01R\tmaterials\x88\x01\x01\x12\x43\n\x0clocal_bounds\x18\x04 \x01(\x0b\x32\x1b.plume.sample.common.BoundsH\x02R\x0blocalBounds\x88\x01\x01\x12*\n\x0elightmap_index\x18\x05 \x01(\x05H\x03R\rlightmapIndex\x88\x01\x01\x12U\n\x15lightmap_scale_offset\x18\x06 \x01(\x0b\x32\x1c.plume.sample.common.Vector4H\x04R\x13lightmapScaleOffset\x88\x01\x01\x12;\n\x17realtime_lightmap_index\x18\x07 \x01(\x05H\x05R\x15realtimeLightmapIndex\x88\x01\x01\x12\x66\n\x1erealtime_lightmap_scale_offset\x18\x08 \x01(\x0b\x32\x1c.plume.sample.common.Vector4H\x06R\x1brealtimeLightmapScaleOffset\x88\x01\x01\x12T\n\x11light_probe_usage\x18\t \x01(\x0e\x32#.plume.sample.unity.LightProbeUsageH\x07R\x0flightProbeUsage\x88\x01\x01\x12\x63\n\x16reflection_probe_usage\x18\n \x01(\x0e\x32(.plume.sample.unity.ReflectionProbeUsageH\x08R\x14reflectionProbeUsage\x88\x01\x01\x12O\n\x0cprobe_anchor\x18\x0b \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierH\tR\x0bprobeAnchor\x88\x01\x01\x12-\n\x10sorting_layer_id\x18\x0c \x01(\x05H\nR\x0esortingLayerId\x88\x01\x01\x12(\n\rsorting_order\x18\r \x01(\x05H\x0bR\x0csortingOrder\x88\x01\x01\x12Z\n\x13shadow_casting_mode\x18\x0e \x01(\x0e\x32%.plume.sample.unity.ShadowCastingModeH\x0cR\x11shadowCastingMode\x88\x01\x01\x12,\n\x0freceive_shadows\x18\x0f \x01(\x08H\rR\x0ereceiveShadows\x88\x01\x01\x12\x35\n\x14rendering_layer_mask\x18\x10 \x01(\rH\x0eR\x12renderingLayerMask\x88\x01\x01\x1a\x42\n\tMaterials\x12\x35\n\x03ids\x18\x01 \x03(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x03idsB\n\n\x08_enabledB\x0c\n\n_materialsB\x0f\n\r_local_boundsB\x11\n\x0f_lightmap_indexB\x18\n\x16_lightmap_scale_offsetB\x1a\n\x18_realtime_lightmap_indexB!\n\x1f_realtime_lightmap_scale_offsetB\x14\n\x12_light_probe_usageB\x19\n\x17_reflection_probe_usageB\x0f\n\r_probe_anchorB\x13\n\x11_sorting_layer_idB\x10\n\x0e_sorting_orderB\x16\n\x14_shadow_casting_modeB\x12\n\x10_receive_shadowsB\x17\n\x15_rendering_layer_maskB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,8 +36,12 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.renderer
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\022PLUME.Sample.Unity'
-  _globals['_RENDERERUPDATE']._serialized_start=165
-  _globals['_RENDERERUPDATE']._serialized_end=948
-  _globals['_RENDERERUPDATE_MATERIALS']._serialized_start=731
-  _globals['_RENDERERUPDATE_MATERIALS']._serialized_end=797
+  _globals['_RENDERERCREATE']._serialized_start=200
+  _globals['_RENDERERCREATE']._serialized_end=307
+  _globals['_RENDERERDESTROY']._serialized_start=309
+  _globals['_RENDERERDESTROY']._serialized_end=397
+  _globals['_RENDERERUPDATE']._serialized_start=400
+  _globals['_RENDERERUPDATE']._serialized_end=1907
+  _globals['_RENDERERUPDATE_MATERIALS']._serialized_start=1516
+  _globals['_RENDERERUPDATE_MATERIALS']._serialized_end=1582
 # @@protoc_insertion_point(module_scope)

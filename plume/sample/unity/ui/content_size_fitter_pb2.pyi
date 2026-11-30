@@ -9,9 +9,11 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class FitMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     FIT_MODE_UNCONSTRAINED: _ClassVar[FitMode]
+    FIT_MODE_UNSPECIFIED: _ClassVar[FitMode]
     FIT_MODE_MIN_SIZE: _ClassVar[FitMode]
     FIT_MODE_PREF_SIZE: _ClassVar[FitMode]
 FIT_MODE_UNCONSTRAINED: FitMode
+FIT_MODE_UNSPECIFIED: FitMode
 FIT_MODE_MIN_SIZE: FitMode
 FIT_MODE_PREF_SIZE: FitMode
 

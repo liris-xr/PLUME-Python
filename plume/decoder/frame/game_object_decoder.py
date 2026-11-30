@@ -13,6 +13,7 @@ from plume.decoder.frame.frame_decoder import (
     get_or_create_game_object,
     get_or_create_scene,
     destroy_game_object,
+    move_game_object_to_scene,
 )
 
 
@@ -27,16 +28,14 @@ class GameObjectUpdateDecoder(FrameDataDecoder[GameObjectUpdate]):
     def decode(self, frame: Frame, data: GameObjectUpdate):
         game_object = get_or_create_game_object(frame, data.id)
 
+        if game_object is None:
+            return
+
         if data.HasField("name"):
-            scene = game_object.scene
-            prev_name = game_object._name
-            scene.game_objects._name_to_game_objects.get(prev_name, []).remove(
-                game_object
-            )
+            frame.game_objects._rename(game_object, data.name)
+            if game_object.scene is not None:
+                game_object.scene.game_objects._rename(game_object, data.name)
             game_object._name = data.name
-            scene.game_objects._name_to_game_objects.setdefault(
-                data.name, []
-            ).append(game_object)
 
         if data.HasField("tag"):
             game_object._tag = data.tag
@@ -48,12 +47,9 @@ class GameObjectUpdateDecoder(FrameDataDecoder[GameObjectUpdate]):
             game_object._active = data.active
 
         if data.HasField("scene"):
-            old_scene = game_object.scene
-            old_scene.game_objects._remove_by_guid(game_object.guid)
-            new_scene = get_or_create_scene(frame, data.scene)
-            if new_scene is not None:
-                new_scene.game_objects._add(game_object)
-            game_object._scene = new_scene
+            move_game_object_to_scene(
+                game_object, get_or_create_scene(frame, data.scene)
+            )
 
 
 @register_frame_data_decoder(GameObjectDestroy)

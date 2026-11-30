@@ -9,9 +9,11 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class ColorSpace(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     COLOR_SPACE_UNINITIALIZED: _ClassVar[ColorSpace]
+    COLOR_SPACE_UNSPECIFIED: _ClassVar[ColorSpace]
     COLOR_SPACE_GAMMA: _ClassVar[ColorSpace]
     COLOR_SPACE_LINEAR: _ClassVar[ColorSpace]
 COLOR_SPACE_UNINITIALIZED: ColorSpace
+COLOR_SPACE_UNSPECIFIED: ColorSpace
 COLOR_SPACE_GAMMA: ColorSpace
 COLOR_SPACE_LINEAR: ColorSpace
 
@@ -32,9 +34,11 @@ class ColorGradient(_message.Message):
     class GradientMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
         __slots__ = ()
         GRADIENT_MODE_BLEND: _ClassVar[ColorGradient.GradientMode]
+        GRADIENT_MODE_UNSPECIFIED: _ClassVar[ColorGradient.GradientMode]
         GRADIENT_MODE_FIXED: _ClassVar[ColorGradient.GradientMode]
         GRADIENT_MODE_PERCEPTUAL_BLEND: _ClassVar[ColorGradient.GradientMode]
     GRADIENT_MODE_BLEND: ColorGradient.GradientMode
+    GRADIENT_MODE_UNSPECIFIED: ColorGradient.GradientMode
     GRADIENT_MODE_FIXED: ColorGradient.GradientMode
     GRADIENT_MODE_PERCEPTUAL_BLEND: ColorGradient.GradientMode
     class ColorKey(_message.Message):

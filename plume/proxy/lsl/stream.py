@@ -84,6 +84,8 @@ class LslStreamInfo:
 
 @dataclass(frozen=True)
 class LslStreamSample:
+    # Identifies the stream in the record: two streams can share their info.
+    stream_id: str
     stream_info: LslStreamInfo
     time_ns: int
     values: List[Union[float, int, str]]

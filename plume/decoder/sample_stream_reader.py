@@ -18,14 +18,23 @@ T = TypeVar("T", bound=Message)
 
 
 class SampleStreamReader:
+    """Reads the samples of a record from the current position of a stream.
+
+    A compressed record is a sequence of LZ4 frames, decoded one after the
+    other.
+    """
+
     def __init__(self, stream: Union[io.RawIOBase, io.BufferedIOBase]):
-        assert isinstance(
-            stream, (io.RawIOBase, io.BufferedIOBase)
-        ), "Expected a binary stream"
+        assert isinstance(stream, (io.RawIOBase, io.BufferedIOBase)), (
+            "Expected a binary stream"
+        )
 
         prev_pos = stream.tell()
         magic_number = stream.read(4)[::-1]
         stream.seek(prev_pos)
+
+        self._file = stream
+        self._unknown_type_names = set()
 
         if magic_number == LZ4_MAGIC_NUMBER:
             self._stream = lz4.frame.LZ4FrameFile(stream)
@@ -76,21 +85,20 @@ class SampleStreamReader:
                 if packed_sample.payload.TypeName() not in expected_type_names:
                     continue
 
+            type_name = packed_sample.payload.TypeName()
             try:
-                parsed_payload = symbol_database.GetSymbol(
-                    packed_sample.payload.TypeName()
-                )()
+                parsed_payload = symbol_database.GetSymbol(type_name)()
             except KeyError:
-                warn(
-                    f"Failed to get proto class for type {packed_sample.payload.TypeName()}"
-                )
-                return None, None
+                if type_name not in self._unknown_type_names:
+                    self._unknown_type_names.add(type_name)
+                    warn(f"Unknown sample type {type_name}. Skipping.")
+                continue
 
             if not packed_sample.payload.Unpack(parsed_payload):
                 warn(
-                    f"Failed to unpack payload with type name {packed_sample.payload.DESCRIPTOR.full_name}. Skipping."
+                    f"Failed to unpack a sample of type {type_name}. Skipping."
                 )
-                return None, None
+                continue
 
             return parsed_payload, (
                 packed_sample.timestamp
@@ -99,8 +107,13 @@ class SampleStreamReader:
             )
 
     @staticmethod
-    def open(file: str) -> SampleStreamReader:
-        return SampleStreamReader(io.open(file, "rb"))
+    def open(file: str, offset: int = 0) -> SampleStreamReader:
+        """Opens a record file at the given offset, e.g. of a keyframe."""
+        stream = io.open(file, "rb")
+        stream.seek(offset)
+        return SampleStreamReader(stream)
 
     def close(self):
+        # Closing the LZ4 reader leaves the file it reads open.
         self._stream.close()
+        self._file.close()

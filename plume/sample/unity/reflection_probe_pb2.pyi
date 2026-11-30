@@ -11,34 +11,42 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class ReflectionProbeMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     REFLECTION_PROBE_MODE_BAKED: _ClassVar[ReflectionProbeMode]
+    REFLECTION_PROBE_MODE_UNSPECIFIED: _ClassVar[ReflectionProbeMode]
     REFLECTION_PROBE_MODE_CUSTOM: _ClassVar[ReflectionProbeMode]
     REFLECTION_PROBE_MODE_REALTIME: _ClassVar[ReflectionProbeMode]
 
 class ReflectionProbeClearFlags(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     REFLECTION_PROBE_CLEAR_FLAGS_SKYBOX: _ClassVar[ReflectionProbeClearFlags]
+    REFLECTION_PROBE_CLEAR_FLAGS_UNSPECIFIED: _ClassVar[ReflectionProbeClearFlags]
     REFLECTION_PROBE_CLEAR_FLAGS_SOLID_COLOR: _ClassVar[ReflectionProbeClearFlags]
 
 class ReflectionProbeRefreshMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     REFLECTION_PROBE_REFRESH_MODE_ON_AWAKE: _ClassVar[ReflectionProbeRefreshMode]
+    REFLECTION_PROBE_REFRESH_MODE_UNSPECIFIED: _ClassVar[ReflectionProbeRefreshMode]
     REFLECTION_PROBE_REFRESH_MODE_EVERY_FRAME: _ClassVar[ReflectionProbeRefreshMode]
     REFLECTION_PROBE_REFRESH_MODE_VIA_SCRIPTING: _ClassVar[ReflectionProbeRefreshMode]
 
 class ReflectionProbeTimeSlicingMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     REFLECTION_PROBE_TIME_SLICING_MODE_ALL_FACES_AT_ONCE: _ClassVar[ReflectionProbeTimeSlicingMode]
+    REFLECTION_PROBE_TIME_SLICING_MODE_UNSPECIFIED: _ClassVar[ReflectionProbeTimeSlicingMode]
     REFLECTION_PROBE_TIME_SLICING_MODE_INDIVIDUAL_FACES: _ClassVar[ReflectionProbeTimeSlicingMode]
     REFLECTION_PROBE_TIME_SLICING_MODE_NO_TIME_SLICING: _ClassVar[ReflectionProbeTimeSlicingMode]
 REFLECTION_PROBE_MODE_BAKED: ReflectionProbeMode
+REFLECTION_PROBE_MODE_UNSPECIFIED: ReflectionProbeMode
 REFLECTION_PROBE_MODE_CUSTOM: ReflectionProbeMode
 REFLECTION_PROBE_MODE_REALTIME: ReflectionProbeMode
 REFLECTION_PROBE_CLEAR_FLAGS_SKYBOX: ReflectionProbeClearFlags
+REFLECTION_PROBE_CLEAR_FLAGS_UNSPECIFIED: ReflectionProbeClearFlags
 REFLECTION_PROBE_CLEAR_FLAGS_SOLID_COLOR: ReflectionProbeClearFlags
 REFLECTION_PROBE_REFRESH_MODE_ON_AWAKE: ReflectionProbeRefreshMode
+REFLECTION_PROBE_REFRESH_MODE_UNSPECIFIED: ReflectionProbeRefreshMode
 REFLECTION_PROBE_REFRESH_MODE_EVERY_FRAME: ReflectionProbeRefreshMode
 REFLECTION_PROBE_REFRESH_MODE_VIA_SCRIPTING: ReflectionProbeRefreshMode
 REFLECTION_PROBE_TIME_SLICING_MODE_ALL_FACES_AT_ONCE: ReflectionProbeTimeSlicingMode
+REFLECTION_PROBE_TIME_SLICING_MODE_UNSPECIFIED: ReflectionProbeTimeSlicingMode
 REFLECTION_PROBE_TIME_SLICING_MODE_INDIVIDUAL_FACES: ReflectionProbeTimeSlicingMode
 REFLECTION_PROBE_TIME_SLICING_MODE_NO_TIME_SLICING: ReflectionProbeTimeSlicingMode
 

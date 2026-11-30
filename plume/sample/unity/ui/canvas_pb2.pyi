@@ -9,17 +9,21 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class RenderMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     RENDER_MODE_SCREEN_SPACE_OVERLAY: _ClassVar[RenderMode]
+    RENDER_MODE_UNSPECIFIED: _ClassVar[RenderMode]
     RENDER_MODE_SCREEN_SPACE_CAMERA: _ClassVar[RenderMode]
     RENDER_MODE_WORLD_SPACE: _ClassVar[RenderMode]
 
 class StandaloneRenderResize(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     STANDALONE_RENDER_RESIZE_ENABLED: _ClassVar[StandaloneRenderResize]
+    STANDALONE_RENDER_RESIZE_UNSPECIFIED: _ClassVar[StandaloneRenderResize]
     STANDALONE_RENDER_RESIZE_DISABLED: _ClassVar[StandaloneRenderResize]
 RENDER_MODE_SCREEN_SPACE_OVERLAY: RenderMode
+RENDER_MODE_UNSPECIFIED: RenderMode
 RENDER_MODE_SCREEN_SPACE_CAMERA: RenderMode
 RENDER_MODE_WORLD_SPACE: RenderMode
 STANDALONE_RENDER_RESIZE_ENABLED: StandaloneRenderResize
+STANDALONE_RENDER_RESIZE_UNSPECIFIED: StandaloneRenderResize
 STANDALONE_RENDER_RESIZE_DISABLED: StandaloneRenderResize
 
 class CanvasCreate(_message.Message):
@@ -35,7 +39,7 @@ class CanvasDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class CanvasUpdate(_message.Message):
-    __slots__ = ("component", "render_mode", "scale_factor", "reference_pixels_per_unit", "override_pixel_perfect", "vertex_color_always_gamma_space", "pixel_perfect", "plane_distance", "override_sorting", "sorting_order", "target_display", "sorting_layer_id", "additional_shader_channels", "sorting_layer_name", "update_rect_transform_for_standalone", "world_camera", "normalized_sorting_grid_size")
+    __slots__ = ("component", "render_mode", "scale_factor", "reference_pixels_per_unit", "override_pixel_perfect", "vertex_color_always_gamma_space", "pixel_perfect", "plane_distance", "override_sorting", "sorting_order", "target_display", "sorting_layer_id", "additional_shader_channels", "sorting_layer_name", "update_rect_transform_for_standalone", "world_camera", "normalized_sorting_grid_size", "enabled")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
     RENDER_MODE_FIELD_NUMBER: _ClassVar[int]
     SCALE_FACTOR_FIELD_NUMBER: _ClassVar[int]
@@ -53,6 +57,7 @@ class CanvasUpdate(_message.Message):
     UPDATE_RECT_TRANSFORM_FOR_STANDALONE_FIELD_NUMBER: _ClassVar[int]
     WORLD_CAMERA_FIELD_NUMBER: _ClassVar[int]
     NORMALIZED_SORTING_GRID_SIZE_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
     render_mode: RenderMode
     scale_factor: float
@@ -70,4 +75,5 @@ class CanvasUpdate(_message.Message):
     update_rect_transform_for_standalone: StandaloneRenderResize
     world_camera: _identifiers_pb2.ComponentIdentifier
     normalized_sorting_grid_size: float
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., render_mode: _Optional[_Union[RenderMode, str]] = ..., scale_factor: _Optional[float] = ..., reference_pixels_per_unit: _Optional[float] = ..., override_pixel_perfect: bool = ..., vertex_color_always_gamma_space: bool = ..., pixel_perfect: bool = ..., plane_distance: _Optional[float] = ..., override_sorting: bool = ..., sorting_order: _Optional[int] = ..., target_display: _Optional[int] = ..., sorting_layer_id: _Optional[int] = ..., additional_shader_channels: _Optional[int] = ..., sorting_layer_name: _Optional[str] = ..., update_rect_transform_for_standalone: _Optional[_Union[StandaloneRenderResize, str]] = ..., world_camera: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., normalized_sorting_grid_size: _Optional[float] = ...) -> None: ...
+    enabled: bool
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., render_mode: _Optional[_Union[RenderMode, str]] = ..., scale_factor: _Optional[float] = ..., reference_pixels_per_unit: _Optional[float] = ..., override_pixel_perfect: bool = ..., vertex_color_always_gamma_space: bool = ..., pixel_perfect: bool = ..., plane_distance: _Optional[float] = ..., override_sorting: bool = ..., sorting_order: _Optional[int] = ..., target_display: _Optional[int] = ..., sorting_layer_id: _Optional[int] = ..., additional_shader_channels: _Optional[int] = ..., sorting_layer_name: _Optional[str] = ..., update_rect_transform_for_standalone: _Optional[_Union[StandaloneRenderResize, str]] = ..., world_camera: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., normalized_sorting_grid_size: _Optional[float] = ..., enabled: bool = ...) -> None: ...

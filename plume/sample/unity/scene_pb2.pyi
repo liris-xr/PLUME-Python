@@ -9,8 +9,10 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class LoadSceneMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     LOAD_SCENE_MODE_SINGLE: _ClassVar[LoadSceneMode]
+    LOAD_SCENE_MODE_UNSPECIFIED: _ClassVar[LoadSceneMode]
     LOAD_SCENE_MODE_ADDITIVE: _ClassVar[LoadSceneMode]
 LOAD_SCENE_MODE_SINGLE: LoadSceneMode
+LOAD_SCENE_MODE_UNSPECIFIED: LoadSceneMode
 LOAD_SCENE_MODE_ADDITIVE: LoadSceneMode
 
 class LoadScene(_message.Message):

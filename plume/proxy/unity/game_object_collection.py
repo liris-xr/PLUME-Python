@@ -34,6 +34,13 @@ class GameObjectCollection(Collection[GameObject]):
         del self._guid_to_game_object[game_object.guid]
         return True
 
+    def _rename(self, game_object: GameObject, name: str):
+        """Moves the game object to its new name in the name index."""
+        same_name = self._name_to_game_objects.get(game_object.name, [])
+        if game_object in same_name:
+            same_name.remove(game_object)
+            self._name_to_game_objects.setdefault(name, []).append(game_object)
+
     def _add(self, game_object: GameObject) -> bool:
         if game_object.guid in self._guid_to_game_object:
             return False

@@ -10,17 +10,21 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class CameraOverrideOption(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     CAMERA_OVERRIDE_OPTION_OFF: _ClassVar[CameraOverrideOption]
+    CAMERA_OVERRIDE_OPTION_UNSPECIFIED: _ClassVar[CameraOverrideOption]
     CAMERA_OVERRIDE_OPTION_ON: _ClassVar[CameraOverrideOption]
     CAMERA_OVERRIDE_OPTION_USE_PIPELINE_SETTINGS: _ClassVar[CameraOverrideOption]
 
 class CameraRenderType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     CAMERA_RENDER_TYPE_BASE: _ClassVar[CameraRenderType]
+    CAMERA_RENDER_TYPE_UNSPECIFIED: _ClassVar[CameraRenderType]
     CAMERA_RENDER_TYPE_OVERLAY: _ClassVar[CameraRenderType]
 CAMERA_OVERRIDE_OPTION_OFF: CameraOverrideOption
+CAMERA_OVERRIDE_OPTION_UNSPECIFIED: CameraOverrideOption
 CAMERA_OVERRIDE_OPTION_ON: CameraOverrideOption
 CAMERA_OVERRIDE_OPTION_USE_PIPELINE_SETTINGS: CameraOverrideOption
 CAMERA_RENDER_TYPE_BASE: CameraRenderType
+CAMERA_RENDER_TYPE_UNSPECIFIED: CameraRenderType
 CAMERA_RENDER_TYPE_OVERLAY: CameraRenderType
 
 class AdditionalCameraDataCreate(_message.Message):

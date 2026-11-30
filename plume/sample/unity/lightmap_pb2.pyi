@@ -10,17 +10,21 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class LightmapsMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     LIGHTMAPS_MODE_NON_DIRECTIONAL: _ClassVar[LightmapsMode]
+    LIGHTMAPS_MODE_UNSPECIFIED: _ClassVar[LightmapsMode]
     LIGHTMAPS_MODE_COMBINED_DIRECTIONAL: _ClassVar[LightmapsMode]
 LIGHTMAPS_MODE_NON_DIRECTIONAL: LightmapsMode
+LIGHTMAPS_MODE_UNSPECIFIED: LightmapsMode
 LIGHTMAPS_MODE_COMBINED_DIRECTIONAL: LightmapsMode
 
 class LightmapsUpdate(_message.Message):
-    __slots__ = ("lightmaps_mode", "lightmaps_data")
+    __slots__ = ("lightmaps_mode", "lightmaps_data", "light_probes")
     LIGHTMAPS_MODE_FIELD_NUMBER: _ClassVar[int]
     LIGHTMAPS_DATA_FIELD_NUMBER: _ClassVar[int]
+    LIGHT_PROBES_FIELD_NUMBER: _ClassVar[int]
     lightmaps_mode: LightmapsMode
     lightmaps_data: _containers.RepeatedCompositeFieldContainer[LightmapData]
-    def __init__(self, lightmaps_mode: _Optional[_Union[LightmapsMode, str]] = ..., lightmaps_data: _Optional[_Iterable[_Union[LightmapData, _Mapping]]] = ...) -> None: ...
+    light_probes: _identifiers_pb2.AssetIdentifier
+    def __init__(self, lightmaps_mode: _Optional[_Union[LightmapsMode, str]] = ..., lightmaps_data: _Optional[_Iterable[_Union[LightmapData, _Mapping]]] = ..., light_probes: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ...) -> None: ...
 
 class LightmapData(_message.Message):
     __slots__ = ("lightmap_color_texture", "lightmap_dir_texture", "lightmap_shadow_mask_texture")

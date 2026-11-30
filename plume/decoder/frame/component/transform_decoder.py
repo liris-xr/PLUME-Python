@@ -7,6 +7,11 @@ from plume.sample.unity.transform_pb2 import (
     TransformUpdate,
     TransformDestroy,
 )
+from plume.sample.unity.ui.rect_transform_pb2 import (
+    RectTransformCreate,
+    RectTransformUpdate,
+    RectTransformDestroy,
+)
 
 from plume.proxy.common.vector3 import Vector3
 from plume.proxy.common.quaternion import Quaternion
@@ -19,15 +24,22 @@ from plume.decoder.frame.frame_decoder import (
 
 
 @register_frame_data_decoder(TransformCreate)
+@register_frame_data_decoder(RectTransformCreate)
 class TransformCreateDecoder(FrameDataDecoder[TransformCreate]):
     def decode(self, frame: Frame, data: TransformCreate) -> Frame:
         get_or_create_component(frame, data.component, Transform)
 
 
+# A rect transform is decoded as a transform: its local position is recorded
+# with its layout.
 @register_frame_data_decoder(TransformUpdate)
+@register_frame_data_decoder(RectTransformUpdate)
 class TransformUpdateDecoder(FrameDataDecoder[TransformUpdate]):
     def decode(self, frame: Frame, data: TransformUpdate):
         t = get_or_create_component(frame, data.component, Transform)
+
+        if t is None:
+            return
 
         if data.HasField("parent_transform"):
             prev_parent = t._parent
@@ -69,6 +81,7 @@ class TransformUpdateDecoder(FrameDataDecoder[TransformUpdate]):
 
 
 @register_frame_data_decoder(TransformDestroy)
+@register_frame_data_decoder(RectTransformDestroy)
 class TransformDestroyDecoder(FrameDataDecoder[TransformDestroy]):
     def decode(self, frame: Frame, data: TransformDestroy):
         destroy_component(frame, data.component)
