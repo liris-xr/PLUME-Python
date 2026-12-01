@@ -11,6 +11,7 @@ from plume.decoder.input_action_decoder import InputActionDecoder
 from plume.decoder.record_metadata_decoder import (
     decode_record_metadata,
     decode_record_metrics,
+    last_keyframe,
 )
 from plume.decoder.sample_stream_reader import (
     SampleStreamReader,
@@ -30,6 +31,7 @@ class RecordReader:
         self.filepath = filepath
 
         self._decoders = []
+        self._cursor: Optional[FrameDecoder] = None
 
     def __enter__(self):
         return self
@@ -118,6 +120,52 @@ class RecordReader:
         finally:
             frame_decoder.close()
             self._decoders.remove(frame_decoder)
+
+    def frame_at(
+        self,
+        *,
+        time_ns: Optional[int] = None,
+        frame_number: Optional[int] = None,
+    ) -> Frame:
+        """The state of the scenes after the last frame at or before the time
+        or the frame number.
+
+        Decoding goes on from the previous call when the target is after it,
+        else starts from the last keyframe before the target. The returned
+        frame is updated by the next call.
+
+        Raises:
+            ValueError: If not exactly one of time_ns and frame_number is
+                given, or if the target is before the first frame.
+        """
+        if (time_ns is None) == (frame_number is None):
+            raise ValueError("Expected either time_ns or frame_number.")
+
+        by_time = time_ns is not None
+        target = time_ns if by_time else frame_number
+        keyframe = last_keyframe(
+            self.metrics.keyframes if self.metrics else [],
+            time_ns,
+            frame_number,
+        )
+        state = self._cursor and self._cursor.decoded_frame
+        if (
+            state is None
+            or (state.time_ns if by_time else state.frame_number) > target
+            or (keyframe is not None and state.time_ns < keyframe.timestamp)
+        ):
+            if self._cursor is not None:
+                self._cursor.close()
+                self._decoders.remove(self._cursor)
+            self._cursor = FrameDecoder(
+                self.filepath, keyframe and keyframe.timestamp
+            )
+            self._decoders.append(self._cursor)
+
+        frame = self._cursor.decode_until(time_ns, frame_number)
+        if frame is None:
+            raise ValueError(f"No frame at or before {target}.")
+        return frame
 
     @property
     def markers(self) -> Generator[Marker, None, None]:
