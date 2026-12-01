@@ -308,6 +308,14 @@ class Record:
                     rows.append((time, ids, state))
         if at_start is None:
             at_start = states
+        if kind is Kind.COMPONENT_UPDATE:
+            # shortcut: drops the states of destroyed objects, not of
+            # destroyed components or assets; read their destroys if needed.
+            window = self.between(self._start, self._start)
+            alive = {o.guid for o in window.objects()}
+            at_start = {
+                k: v for k, v in at_start.items() if v[0]["guid"] in alive
+            }
         rows = [(self._start, *v) for v in at_start.values()] + rows
         return pd.DataFrame(
             [{"time": t, **ids, **_fields(s)} for t, ids, s in rows],
