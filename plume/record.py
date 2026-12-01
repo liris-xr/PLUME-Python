@@ -52,7 +52,7 @@ from plume.decoder.transform_tracks import (
 )
 from plume.decoder.values import enum_name, flatten
 from plume.export.xdf_writer import MARKERS_STREAM_XML_HEADER, XDFWriter
-from plume.objects import Object, select, select_one
+from plume.objects import TRAJECTORY_COLUMNS, Object, select, select_one
 from plume.proxy.collection import to_uuid
 from plume.proxy.record_metadata import RecordMetadata
 from plume.proxy.unity.frame import Frame
@@ -417,6 +417,49 @@ class Record:
                     writer.write_stream_sample(
                         xdf_streams[stream], values, time_ns / NS_PER_S
                     )
+
+    def export_csv(self, folder: Union[str, os.PathLike]):
+        """Writes the tables of the record as CSV files in a folder.
+
+        The folder gets objects.csv (components separated by ";"),
+        trajectories.csv (the world pose of each object, at each change),
+        markers.csv, inputs.csv, interactions.csv, events.csv, streams.csv
+        and stream_<i>.csv for the signal of the i-th stream. The states of a
+        type are written with states(type_name).to_csv(path).
+        """
+        os.makedirs(folder, exist_ok=True)
+        objects = self.objects()
+        trajectories = []
+        for o in objects:
+            trajectory = o.trajectory()
+            changed = trajectory.ne(trajectory.shift()).any(axis=1)
+            trajectories.append(trajectory[changed].assign(guid=o.guid))
+        columns = ["time", "guid", *TRAJECTORY_COLUMNS]
+        streams = self.streams()
+        tables = {
+            "objects": pd.DataFrame(
+                [
+                    (o.guid, o.name, o.path, o.tag, o.layer)
+                    + (";".join(o.components), o.created, o.destroyed)
+                    for o in objects
+                ],
+                columns=["guid", "name", "path", "tag", "layer"]
+                + ["components", "created", "destroyed"],
+            ),
+            "trajectories": pd.concat(trajectories).reset_index()[columns]
+            if trajectories
+            else pd.DataFrame(columns=columns),
+            "markers": self.markers(),
+            "inputs": self.inputs(),
+            "interactions": self.interactions(),
+            "events": self.events(),
+            "streams": streams,
+        }
+        for name, table in tables.items():
+            table.to_csv(os.path.join(folder, f"{name}.csv"), index=False)
+        for i, stream_id in enumerate(streams.get("stream_id", [])):
+            path = os.path.join(folder, f"stream_{i}.csv")
+            self.signal(stream_id).to_csv(path)
 
     @property
     def _tracks(self) -> TransformTracks:
