@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import functools
 import importlib
 import io
+import sys
 from pathlib import Path
 from typing import Iterator, Optional, Tuple, Type
 
@@ -27,6 +29,17 @@ def _import_all_sample_modules():
 
 
 _import_all_sample_modules()
+
+
+@functools.cache
+def all_message_types() -> Tuple[Type[Message], ...]:
+    """Returns the classes of every recorded type."""
+    return tuple(
+        message_factory.GetMessageClass(descriptor)
+        for name, module in list(sys.modules.items())
+        if name.startswith("plume.sample.") and name.endswith("_pb2")
+        for descriptor in module.DESCRIPTOR.message_types_by_name.values()
+    )
 
 
 def find_message_type(type_name: str) -> Optional[Type[Message]]:

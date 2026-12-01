@@ -11,7 +11,6 @@ import statistics
 import time
 
 import plume
-from plume.decoder.transform_tracks import read_transform_tracks
 
 N_SEEKS = 20
 
@@ -63,11 +62,11 @@ def bench(path: str, max_frames: int, profile: bool) -> None:
         f"{max(seeks):.3f} s max ({N_SEEKS} seeks)"
     )
 
-    seconds, tracks = _timed(lambda: read_transform_tracks(path))
-    print(f"  transform tracks {seconds:6.3f} s  ({len(tracks.guids)})")
+    seconds, objects = _timed(lambda: plume.load(path).objects())
+    print(f"  objects        {seconds:8.3f} s  ({len(objects)})")
 
-    seconds, _ = _timed(lambda: tracks.world_matrices_at(int(end * 5e8)))
-    print(f"  world matrices {seconds:8.3f} s  (at one time)")
+    seconds, _ = _timed(lambda: [o.trajectory() for o in objects])
+    print(f"  trajectories   {seconds:8.3f} s  (every object)")
 
 
 def main() -> None:

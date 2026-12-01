@@ -1,6 +1,3 @@
-import importlib
-import pathlib
-
 import pytest
 
 from plume.decoder.frame.decoders import TYPED_DECODERS
@@ -11,6 +8,7 @@ from plume.decoder.frame.generic import (
     state_key,
     type_name_of,
 )
+from plume.decoder.sample_stream_reader import all_message_types
 from plume.sample.common.vector3_pb2 import Vector3
 from plume.sample.unity.animator_pb2 import (
     AnimatorLayerState,
@@ -41,14 +39,7 @@ from plume.sample.unity.visual_effect_pb2 import (
 
 def frame_sample_descriptors():
     """The messages that are neither part of another nor top-level samples."""
-    root = pathlib.Path(__file__).parents[1]
-    modules = [
-        importlib.import_module(".".join(p.relative_to(root).with_suffix("").parts))
-        for p in (root / "plume" / "sample").rglob("*_pb2.py")
-    ]
-    descriptors = [
-        d for m in modules for d in m.DESCRIPTOR.message_types_by_name.values()
-    ]
+    descriptors = [t.DESCRIPTOR for t in all_message_types()]
 
     def with_nested_types(d):
         yield d

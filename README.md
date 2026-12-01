@@ -44,6 +44,17 @@ import plume
 
 record = plume.load("record.plm")  # The file is read when data is requested.
 
+# Game objects, by name, path ("XR Origin/**/Main Camera"), glob or guid.
+head = record.object("Main Camera")  # Raises if none or several match.
+lights = record.objects(component="Light")
+head.trajectory()                # time | x y z | qx qy qz qw (world space)
+head.trajectory(rate=10)         # resampled at 10 Hz
+head.distance_to("Table")        # time | distance
+
+# Spans of a condition (dwell times, ...).
+near = head.distance_to("Table") < 1.0
+plume.intervals(near)            # start | end | duration
+
 # The state of the scenes at a time, decoded from the nearest keyframe.
 frame = record.at(12.0)  # Or record.at("trial_start"), record.at(frame=600).
 sun = frame.game_objects.first_with_name("Sun")

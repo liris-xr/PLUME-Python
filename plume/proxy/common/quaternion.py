@@ -105,3 +105,19 @@ def rotation_matrices(quaternions: np.ndarray) -> np.ndarray:
         ],
         axis=-1,
     ).reshape(-1, 3, 3)
+
+
+def quaternion_products(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Returns the (N, 4) products a * b of (N, 4) x y z w quaternions: the
+    rotation b, then a."""
+    ax, ay, az, aw = np.asarray(a, dtype=np.float64).T
+    bx, by, bz, bw = np.asarray(b, dtype=np.float64).T
+    return np.stack(
+        [
+            aw * bx + ax * bw + ay * bz - az * by,
+            aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw,
+            aw * bw - ax * bx - ay * by - az * bz,
+        ],
+        axis=-1,
+    )
