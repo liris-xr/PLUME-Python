@@ -42,7 +42,10 @@ class Transform(Component):
         self._local_scale = local_scale if local_scale else Vector3(1, 1, 1)
 
     def _invalidate_cached_world_matrix(self):
-        self.__dict__.pop("world_matrix", None)
+        # A cached matrix caches those of its parents: without one, no
+        # descendant has one.
+        if self.__dict__.pop("world_matrix", None) is None:
+            return
         for child in self._children:
             child._invalidate_cached_world_matrix()
 

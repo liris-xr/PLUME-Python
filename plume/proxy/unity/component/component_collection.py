@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from plume.proxy.collection import Collection
+from plume.proxy.collection import Collection, to_uuid
 from plume.proxy.unity.component import Component
 
 from typing import (
@@ -22,14 +22,13 @@ TV = TypeVar("TV", bound="Component")
 
 
 class ComponentCollection(Collection[TU], Generic[TU]):
-    _guid_to_component: dict[UUID, Component]
     _type_to_components: dict[Type, List[Component]]
 
-    def __post_init__(self):
-        self._guid_to_component = {
-            component.guid: component for component in self
-        }
+    @staticmethod
+    def _key(component: Component) -> UUID:
+        return component.guid
 
+    def __post_init__(self):
         self._type_to_components = {}
         for component in self:
             self._type_to_components.setdefault(type(component), []).append(
@@ -37,36 +36,24 @@ class ComponentCollection(Collection[TU], Generic[TU]):
             )
 
     def _remove_by_guid(self, guid: Union[str, UUID]) -> bool:
-        try:
-            guid = UUID(guid) if isinstance(guid, str) else guid
-        except ValueError:
-            return False
-        component = self._guid_to_component.get(guid, None)
-        if component is None:
-            return False
+        guid = to_uuid(guid)
+        component = self._items.get(guid, None)
         if not super()._remove(component):
             return False
         self._type_to_components[type(component)].remove(component)
-        del self._guid_to_component[component.guid]
         return True
 
     def _add(self, component: TU) -> bool:
-        if component.guid in self._guid_to_component:
-            return False
         if not super()._add(component):
             return False
-        self._guid_to_component[component.guid] = component
         self._type_to_components.setdefault(type(component), []).append(
             component
         )
         return True
 
     def with_guid(self, guid: Union[str, UUID]) -> TU:
-        try:
-            guid = UUID(guid) if isinstance(guid, str) else guid
-        except ValueError:
-            return None
-        return self._guid_to_component.get(guid, None)
+        guid = to_uuid(guid)
+        return self._items.get(guid, None)
 
     def first_with_type(self, component_type: Type[TV]) -> Optional[TV]:
         components = self._type_to_components.get(component_type, [])

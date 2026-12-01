@@ -1,6 +1,6 @@
 """Times the decoding of PLUME records.
 
-Usage: pixi run bench RECORD.plm [RECORD.plm ...] [--profile]
+Usage: pixi run bench RECORD.plm [RECORD.plm ...] [--frames N] [--profile]
 """
 
 import argparse
@@ -21,11 +21,15 @@ def _timed(fn):
     return time.perf_counter() - start, result
 
 
-def _decode_all_frames(reader: plume.RecordReader) -> tuple[int, int]:
+def _decode_frames(
+    reader: plume.RecordReader, max_frames: int
+) -> tuple[int, int]:
     n_frames, last_time_ns = 0, 0
     for frame in reader.frames:
         n_frames += 1
         last_time_ns = frame.time_ns
+        if n_frames == max_frames:
+            break
     return n_frames, last_time_ns
 
 
@@ -35,17 +39,19 @@ def _first_frame_from(reader: plume.RecordReader, time_ns: int) -> None:
     frames.close()
 
 
-def bench(path: str, profile: bool) -> None:
+def bench(path: str, max_frames: int, profile: bool) -> None:
     print(path)
     reader = plume.RecordReader(path)
 
     if profile:
         profiler = cProfile.Profile()
-        profiler.runcall(_decode_all_frames, reader)
+        profiler.runcall(_decode_frames, reader, max_frames)
         pstats.Stats(profiler).sort_stats("tottime").print_stats(25)
         return
 
-    seconds, (n_frames, end_ns) = _timed(lambda: _decode_all_frames(reader))
+    seconds, (n_frames, end_ns) = _timed(
+        lambda: _decode_frames(reader, max_frames)
+    )
     print(f"  frames         {seconds:8.3f} s  ({n_frames} frames)")
 
     seconds, n = _timed(lambda: sum(1 for _ in reader.markers))
@@ -69,13 +75,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("records", nargs="+")
     parser.add_argument(
+        "--frames",
+        type=int,
+        default=0,
+        help="decode at most this many frames, and seek among them",
+    )
+    parser.add_argument(
         "--profile",
         action="store_true",
         help="profile the frame decoding instead of timing",
     )
     args = parser.parse_args()
     for path in args.records:
-        bench(path, args.profile)
+        bench(path, args.frames, args.profile)
 
 
 if __name__ == "__main__":

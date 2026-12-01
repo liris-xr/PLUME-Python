@@ -3,19 +3,19 @@ from __future__ import annotations
 from typing import List, Union, Optional, Type, Dict, Sequence
 from plume.proxy.unity.game_object import GameObject
 from plume.proxy.unity.component import Component
-from plume.proxy.collection import Collection
+from plume.proxy.collection import Collection, to_uuid
 
 from uuid import UUID
 
 
 class GameObjectCollection(Collection[GameObject]):
-    _guid_to_game_object: Dict[UUID, GameObject]
     _name_to_game_objects: Dict[str, List[GameObject]]
 
+    @staticmethod
+    def _key(game_object: GameObject) -> UUID:
+        return game_object.guid
+
     def __post_init__(self):
-        self._guid_to_game_object = {
-            game_object.guid: game_object for game_object in self
-        }
         self._name_to_game_objects = {}
         for game_object in self:
             self._name_to_game_objects.setdefault(game_object.name, []).append(
@@ -31,7 +31,6 @@ class GameObjectCollection(Collection[GameObject]):
         if game_object.name in self._name_to_game_objects:
             self._name_to_game_objects[game_object.name].remove(game_object)
 
-        del self._guid_to_game_object[game_object.guid]
         return True
 
     def _rename(self, game_object: GameObject, name: str):
@@ -42,11 +41,8 @@ class GameObjectCollection(Collection[GameObject]):
             self._name_to_game_objects.setdefault(name, []).append(game_object)
 
     def _add(self, game_object: GameObject) -> bool:
-        if game_object.guid in self._guid_to_game_object:
-            return False
         if not super()._add(game_object):
             return False
-        self._guid_to_game_object[game_object.guid] = game_object
         if game_object.name in self._name_to_game_objects:
             self._name_to_game_objects[game_object.name].append(game_object)
         else:
@@ -70,15 +66,12 @@ class GameObjectCollection(Collection[GameObject]):
             guids = set(guids)
 
         return GameObjectCollection(
-            {self._guid_to_game_object.get(UUID(guid), None) for guid in guids}
+            {self._items.get(UUID(guid), None) for guid in guids}
         )
 
     def with_guid(self, guid: Union[str, UUID]) -> GameObject:
-        try:
-            guid = UUID(guid) if isinstance(guid, str) else guid
-        except ValueError:
-            return None
-        return self._guid_to_game_object.get(guid, None)
+        guid = to_uuid(guid)
+        return self._items.get(guid, None)
 
     def first_with_name(self, name: str) -> Optional[GameObject]:
         gameobjects = self._name_to_game_objects.get(name, [])

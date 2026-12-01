@@ -59,6 +59,8 @@ class Frame(HasState):
         self._pending_sibling_indices = []
         self._events = []
         self._states = {}
+        # Every component by guid, to find it without its game object.
+        self._components = {}
         self._assets = assets if assets else AssetCollection()
         self._xritk_interactions = (
             xritk_interactions
