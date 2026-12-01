@@ -22,6 +22,19 @@ CHANNEL_FORMATS = {
 }
 
 
+# The stream of the markers of a record.
+MARKERS_STREAM_XML_HEADER = """<?xml version="1.0"?>
+<info>
+    <source_id>plume_xdf_exporter</source_id>
+    <name>Markers</name>
+    <type>Markers</type>
+    <channel_count>1</channel_count>
+    <channel_format>string</channel_format>
+    <nominal_srate>0.0</nominal_srate>
+</info>
+"""
+
+
 class ChunkTag(Enum):
     FILE_HEADER = 1
     STREAM_HEADER = 2

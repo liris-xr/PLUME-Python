@@ -1,8 +1,10 @@
+from copy import deepcopy
 import warnings
 
 import pytest
 
-from plume.decoder.record_reader import RecordReader
+import plume
+from plume.decoder.record_metadata_decoder import decode_record_metrics
 from plume.proxy.unity.component import GenericComponent
 from plume.sample.common.vector2_pb2 import Vector2
 from plume.sample.record_pb2 import RecordMetadata
@@ -37,8 +39,8 @@ def decode(tmp_path, *frames):
     """Returns a copy of the state after each frame."""
     path = tmp_path / "record.plm"
     write_record(path, [[(f, i) for i, f in enumerate(frames, start=1)]])
-    with RecordReader(str(path)) as reader:
-        return list(reader.frames_from(copy=True))
+    reader = plume.load(str(path))
+    return list([deepcopy(f) for f in reader.frames()])
 
 
 def only_component(frame):
@@ -175,9 +177,9 @@ def test_runtime_assets_and_global_samples_have_states(tmp_path):
 def test_the_test_record_decodes_without_warnings():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        with RecordReader("tests/data/record.plm") as reader:
-            for state in reader.frames:
-                pass
+        reader = plume.load("tests/data/record.plm")
+        for state in reader.frames():
+            pass
 
     components = [c for g in state.game_objects for c in g.components]
     [light] = [c for c in components if c.type_name == "Light"]
@@ -189,6 +191,6 @@ def test_the_test_record_decodes_without_warnings():
 
 
 def test_timeless_samples_repeated_by_segments_are_read_once():
-    with RecordReader("tests/data/record.plm") as reader:
-        assert len(reader.metrics.keyframes) > 1
-        assert [t for t, _ in reader.samples(RecordMetadata)] == [None]
+    reader = plume.load("tests/data/record.plm")
+    assert len(decode_record_metrics(reader.path).keyframes) > 1
+    assert [t for t, _ in reader.samples(RecordMetadata)] == [None]

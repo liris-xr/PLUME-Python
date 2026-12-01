@@ -36,28 +36,39 @@ Please refer to the [getting started guide](https://liris-xr.github.io/PLUME/get
 
 ### Reading a record
 
+Times are in seconds since the start of the record; a marker label can be
+given instead of a time.
+
 ```python
 import plume
 
-with plume.RecordReader("record.plm") as reader:
-    # The state of the scenes after each frame (one object updated in place).
-    for frame in reader.frames:
-        print(frame.time_s, len(frame.game_objects))
+record = plume.load("record.plm")  # The file is read when data is requested.
 
-    # The state at a time (ns) or frame number, decoded from the nearest keyframe.
-    frame = reader.frame_at(time_ns=12_000_000_000)
-    sun = frame.game_objects.first_with_name("Sun")
-    light = sun.components.with_type_name("Light")[0]
-    print(light.intensity, sun.transform.world_position)
+# The state of the scenes at a time, decoded from the nearest keyframe.
+frame = record.at(12.0)  # Or record.at("trial_start"), record.at(frame=600).
+sun = frame.game_objects.first_with_name("Sun")
+light = sun.components.with_type_name("Light")[0]
+print(light.intensity, sun.transform.world_position)
 
-    # The transforms of every game object over time, as arrays: local transforms
-    # as recorded, world matrices composed at the queried time.
-    tracks = reader.transform_tracks()  # One pass over the record: keep it.
-    world = tracks.world_matrices_at(12_000_000_000)  # (T, 4, 4)
+# The state after each frame (one object updated in place).
+for frame in record.frames(start=10.0, end=20.0):
+    print(frame.time_s, len(frame.game_objects))
 
-    # Any recorded sample, with its time in ns (None for timeless samples).
-    for time_ns, sample in reader.samples():
-        ...
+# Tables (pandas DataFrames).
+record.markers()                 # time | label
+record.inputs("*/Activate")      # time | action | type | phase | value | ...
+record.interactions()            # time | type | interactor | interactable
+record.streams()                 # LSL streams and their info
+record.signal("EEG")             # one column per channel, indexed by time
+
+# The same API on a time window.
+task = record.between("task_start", "task_end")
+
+# Any recorded sample, as protobuf, with its time (None if timeless).
+for time, sample in record.samples():
+    ...
+
+record.export_xdf("record.xdf")
 ```
 
 

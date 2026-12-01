@@ -3,71 +3,43 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from typing import Dict, Iterator
-from uuid import UUID
+from typing import Any, Dict, Iterator, List, Tuple
 from warnings import warn
 
 from plume.decoder.sample_stream_reader import SampleStreamReader
-from plume.proxy.lsl.stream import (
-    LslStreamInfo,
-    LslStreamSample,
-    StreamChannelFormat,
-)
 from plume.sample.lsl.lsl_stream_pb2 import StreamOpen, StreamSample
 
 
-def read_lsl_samples(reader: SampleStreamReader) -> Iterator[LslStreamSample]:
-    """Reads the LSL samples, in record order: ordered per stream, not across
+def read_lsl_samples(
+    reader: SampleStreamReader,
+) -> Iterator[Tuple[int, str, str, List[Any]]]:
+    """Reads the LSL samples, as (time in ns, stream id, XML header of the
+    stream, values), in record order: ordered per stream, not across
     streams."""
-    streams: Dict[str, LslStreamInfo] = {}
+    headers: Dict[str, str] = {}
     for time_ns, sample in reader.samples(StreamOpen, StreamSample):
         if isinstance(sample, StreamOpen):
-            streams.setdefault(
-                sample.stream_id, _decode_stream_info(sample.xml_header)
-            )
+            headers.setdefault(sample.stream_id, sample.xml_header)
             continue
 
-        stream_info = streams.get(sample.stream_id)
+        header = headers.get(sample.stream_id)
         # Without its stream's info (e.g. a truncated record), a sample cannot
         # be interpreted.
-        if stream_info is None:
+        if header is None:
             warn(f"No info for stream {sample.stream_id}: sample skipped.")
             continue
 
         values_field = sample.WhichOneof("values")
         if values_field is not None:
-            yield LslStreamSample(
-                stream_id=sample.stream_id,
-                stream_info=stream_info,
-                time_ns=time_ns,
-                values=getattr(sample, values_field).value,
-            )
+            values = list(getattr(sample, values_field).value)
+            yield time_ns, sample.stream_id, header, values
 
 
-def _decode_stream_info(xml_header: str) -> LslStreamInfo:
-    text = ET.fromstring(xml_header).findtext
-
-    def parsed(tag, parse):
-        value = text(tag)
-        return parse(value) if value else None
-
-    return LslStreamInfo(
-        name=text("name"),
-        type=text("type"),
-        channel_count=parsed("channel_count", int),
-        nominal_sample_rate=parsed("nominal_srate", float),
-        channel_format=parsed("channel_format", StreamChannelFormat),
-        source_id=text("source_id"),
-        created_at=parsed("created_at", float),
-        uid=parsed("uid", UUID),
-        version=text("version"),
-        hostname=text("hostname"),
-        v4address=text("v4address"),
-        v4data_port=text("v4data_port"),
-        v4service_port=text("v4service_port"),
-        v6address=text("v6address"),
-        v6data_port=text("v6data_port"),
-        v6service_port=text("v6service_port"),
-        desc=text("desc"),
-        raw_xml_header=xml_header,
-    )
+def stream_info(xml_header: str) -> Dict[str, Any]:
+    """Returns the info of a stream from its LSL XML header: name, type,
+    channel_count, nominal_srate, channel_format, source_id..."""
+    info = {child.tag: child.text for child in ET.fromstring(xml_header)}
+    for tag, parse in (("channel_count", int), ("nominal_srate", float)):
+        if info.get(tag):
+            info[tag] = parse(info[tag])
+    return info

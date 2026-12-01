@@ -4,7 +4,7 @@ import hashlib
 import json
 import pathlib
 
-from plume.decoder.record_reader import RecordReader
+import plume
 
 DIGESTS_PATH = pathlib.Path(__file__).parent / "data" / "frame_digests.json"
 # Dumping every frame would make the test slow.
@@ -59,10 +59,10 @@ def dump_frame(frame):
 def states_digest(path):
     """A digest of the states after regularly spaced frames of the record."""
     digest = hashlib.sha1()
-    with RecordReader(path) as reader:
-        for i, frame in enumerate(reader.frames):
-            if i % DUMPED_FRAME_INTERVAL == 0:
-                digest.update(repr(dump_frame(frame)).encode())
+    reader = plume.load(path)
+    for i, frame in enumerate(reader.frames()):
+        if i % DUMPED_FRAME_INTERVAL == 0:
+            digest.update(repr(dump_frame(frame)).encode())
     return digest.hexdigest()
 
 

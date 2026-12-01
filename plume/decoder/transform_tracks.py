@@ -8,10 +8,10 @@ Read once, the tracks give the local and world transforms of every transform
 at any time in a few milliseconds, without decoding the frames up to it: for
 analyses sampling many times (trajectories, gaze, distances). For the full
 state of the scenes at a time (components, materials, events), use
-RecordReader.frame_at.
+Record.at.
 
 Example:
-    tracks = reader.transform_tracks()
+    tracks = read_transform_tracks(path)
     world = tracks.world_matrices_at(time_ns)
     for i in np.flatnonzero(tracks.local_at(time_ns).alive):
         print(tracks.names[i], world[i, :3, 3])  # World position.
