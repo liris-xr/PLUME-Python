@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 import plume
@@ -97,3 +98,28 @@ def test_interactions(record):
     [interaction] = record.interactions().itertuples()
 
     assert (interaction.time, interaction.type) == (30, "select_enter")
+
+
+def test_csv_export(record, tmp_path):
+    folder = tmp_path / "csv"
+
+    record.export_csv(folder)
+
+    assert sorted(p.name for p in folder.iterdir()) == [
+        "events.csv",
+        "inputs.csv",
+        "interactions.csv",
+        "markers.csv",
+        "objects.csv",
+        "stream_0.csv",
+        "streams.csv",
+        "trajectories.csv",
+    ]
+    objects = pd.read_csv(folder / "objects.csv")
+    trajectories = pd.read_csv(folder / "trajectories.csv")
+    signal = pd.read_csv(folder / "stream_0.csv", index_col="time")
+    assert list(objects.name) == ["hand", "cup"]
+    # Static objects: one row at their creation.
+    assert list(trajectories.time) == [10, 20]
+    assert list(pd.read_csv(folder / "markers.csv").label) == ["start", "end"]
+    assert signal.values.tolist() == [[1, 2], [3, 4]]

@@ -83,6 +83,7 @@ for time, sample in record.samples():
     ...
 
 record.export_xdf("record.xdf")
+record.export_csv("record_csv")  # objects, trajectories, markers, inputs, ...
 ```
 
 
