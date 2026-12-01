@@ -21,6 +21,7 @@ from plume.decoder.frame.frame_decoder import (
     get_or_create_component,
     destroy_component,
     set_parent,
+    store_state,
 )
 
 
@@ -32,7 +33,7 @@ class TransformCreateDecoder(FrameDataDecoder[TransformCreate]):
 
 
 # A rect transform is decoded as a transform: its local position is recorded
-# with its layout.
+# with its layout, kept in its state.
 @register_frame_data_decoder(TransformUpdate)
 @register_frame_data_decoder(RectTransformUpdate)
 class TransformUpdateDecoder(FrameDataDecoder[TransformUpdate]):
@@ -73,6 +74,9 @@ class TransformUpdateDecoder(FrameDataDecoder[TransformUpdate]):
                 data.local_scale.x, data.local_scale.y, data.local_scale.z
             )
             t._invalidate_cached_world_matrix()
+
+        if isinstance(data, RectTransformUpdate):
+            store_state(t, data)
 
 
 @register_frame_data_decoder(TransformDestroy)

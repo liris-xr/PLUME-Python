@@ -6,13 +6,32 @@ from plume.proxy.unity.asset_collection import AssetCollection
 from plume.proxy.unity.xritk_interaction_collection import (
     XRITKInteractionCollection,
 )
-from typing import List, Optional, Tuple, TYPE_CHECKING
+from plume.proxy.state import HasState
+from google.protobuf.message import Message
+from typing import List, NamedTuple, Optional, Tuple, TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from plume.proxy.unity.component import Component
     from plume.proxy.unity.component.transform import Transform
 
 
-class Frame:
+class ComponentEvent(NamedTuple):
+    """An event of a component, e.g. a button click.
+
+    The component is None when it was not recorded, e.g. when created and
+    destroyed in the frame.
+    """
+
+    component: Optional[Component]
+    data: Message
+
+
+class Frame(HasState):
+    """The state of the record after a frame.
+
+    Its states hold the global samples: settings, lightmaps, time steps.
+    """
+
     _time_ns: int
     _frame_number: int
     _scenes: SceneCollection
@@ -20,6 +39,7 @@ class Frame:
     _game_objects: GameObjectCollection
     _assets: AssetCollection
     _xritk_interactions: XRITKInteractionCollection
+    _events: List[ComponentEvent]
     # Applied once the whole frame is decoded.
     _pending_sibling_indices: List[Tuple[Transform, int]]
 
@@ -37,6 +57,8 @@ class Frame:
         self._active_scene = None
         self._game_objects = GameObjectCollection()
         self._pending_sibling_indices = []
+        self._events = []
+        self._states = {}
         self._assets = assets if assets else AssetCollection()
         self._xritk_interactions = (
             xritk_interactions
@@ -68,6 +90,11 @@ class Frame:
     @property
     def xritk_interactions(self) -> XRITKInteractionCollection:
         return self._xritk_interactions
+
+    @property
+    def events(self) -> List[ComponentEvent]:
+        """The events of the components during the frame."""
+        return self._events.copy()
 
     @property
     def time_ns(self) -> int:

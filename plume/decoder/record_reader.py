@@ -8,10 +8,20 @@ from plume.decoder.frame.frame_decoder import FrameDecoder
 from plume.decoder.marker_decoder import MarkerDecoder
 from plume.decoder.lsl_stream_decoder import LslStreamDecoder
 from plume.decoder.input_action_decoder import InputActionDecoder
-from plume.decoder.record_metadata_decoder import decode_record_metadata
+from plume.decoder.record_metadata_decoder import (
+    decode_record_metadata,
+    decode_record_metrics,
+)
+from plume.decoder.sample_stream_reader import (
+    SampleStreamReader,
+    find_message_type,
+)
+from plume.sample.record_pb2 import RecordMetrics
+
+from google.protobuf.message import DecodeError, Message
 
 from copy import deepcopy
-from typing import Generator, Optional
+from typing import Generator, Optional, Tuple, Type
 from functools import cached_property
 
 
@@ -34,6 +44,55 @@ class RecordReader:
     @cached_property
     def metadata(self) -> RecordMetadata:
         return decode_record_metadata(self.filepath)
+
+    @cached_property
+    def metrics(self) -> Optional[RecordMetrics]:
+        """The duration and keyframes of the record, from its .meta file, or
+        None if it is missing or unreadable."""
+        try:
+            return decode_record_metrics(self.filepath)
+        except (OSError, DecodeError):
+            return None
+
+    def samples(
+        self, *message_types: Type[Message]
+    ) -> Generator[Tuple[Optional[int], Message], None, None]:
+        """The samples of the record, as (time in ns, message), in record order.
+
+        Timeless samples have no time. They are repeated at the start of each
+        segment of the record, and read once. A sample of an unknown type is
+        read as a google.protobuf.Any.
+
+        Args:
+            message_types: The types of the samples to read, all if none.
+        """
+        type_names = {t.DESCRIPTOR.full_name for t in message_types}
+        timeless = set()
+        reader = SampleStreamReader.open(self.filepath)
+        self._decoders.append(reader)
+        try:
+            while (packed_sample := reader.read_next()) is not None:
+                payload = packed_sample.payload
+                type_name = payload.TypeName()
+                if type_names and type_name not in type_names:
+                    continue
+
+                time_ns = None
+                if packed_sample.HasField("timestamp"):
+                    time_ns = packed_sample.timestamp
+                elif (type_name, payload.value) in timeless:
+                    continue
+                else:
+                    timeless.add((type_name, payload.value))
+
+                message_type = find_message_type(type_name)
+                if message_type is None:
+                    yield time_ns, payload
+                else:
+                    yield time_ns, message_type.FromString(payload.value)
+        finally:
+            reader.close()
+            self._decoders.remove(reader)
 
     @property
     def frames(self) -> Generator[Frame, None, None]:

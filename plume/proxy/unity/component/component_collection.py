@@ -79,6 +79,12 @@ class ComponentCollection(Collection[TU], Generic[TU]):
             self._type_to_components.get(component_type, [])
         )
 
+    def with_type_name(self, type_name: str) -> ComponentCollection[TU]:
+        """The components recorded with the given type, e.g. "Light"."""
+        return ComponentCollection(
+            [c for c in self if type_name in c.type_names]
+        )
+
     def with_game_object(
         self, game_object: GameObject
     ) -> ComponentCollection[TU]:
