@@ -60,10 +60,17 @@ class RecordReader:
         except (OSError, DecodeError):
             return None
 
-    @cached_property
     def transform_tracks(self) -> TransformTracks:
-        """The local transforms of every transform over time, to get the
-        layout of the scenes at any time as arrays (read in one pass)."""
+        """Reads the transforms of every game object over time, as arrays.
+
+        The tracks store the local transforms as recorded, and give the local
+        and world transforms of every transform at any time in a few
+        milliseconds. Reading them is a pass over the whole record (seconds
+        for long records of large scenes): keep the result.
+
+        Returns:
+            The tracks of every transform of the record.
+        """
         return read_transform_tracks(self.filepath)
 
     def samples(

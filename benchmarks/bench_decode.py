@@ -64,7 +64,7 @@ def bench(path: str, max_frames: int, profile: bool) -> None:
         f"{max(seeks):.3f} s max ({N_SEEKS} seeks)"
     )
 
-    seconds, tracks = _timed(lambda: reader.transform_tracks)
+    seconds, tracks = _timed(reader.transform_tracks)
     print(f"  transform tracks {seconds:6.3f} s  ({len(tracks.guids)})")
 
     seconds, _ = _timed(lambda: tracks.world_matrices_at(end_ns // 2))

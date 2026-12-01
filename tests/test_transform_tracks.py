@@ -10,7 +10,7 @@ from records import created, frame, game_object, transform, write_record
 
 def test_world_matrices_are_those_of_the_proxies():
     with RecordReader("tests/data/record.plm") as reader:
-        tracks = reader.transform_tracks
+        tracks = reader.transform_tracks()
         index = {guid: i for i, guid in enumerate(tracks.guids)}
         times = [f.time_ns for f in reader.frames]
         for time_ns in times[::500] + [times[-1]]:
@@ -53,7 +53,7 @@ def test_destroyed_transforms_are_not_alive(tmp_path):
     )
 
     with RecordReader(str(path)) as reader:
-        tracks = reader.transform_tracks
+        tracks = reader.transform_tracks()
 
     assert tracks.names == ["parent", "child"]
     local = tracks.local_at(15)
