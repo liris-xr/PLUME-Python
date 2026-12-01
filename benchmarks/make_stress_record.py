@@ -52,7 +52,9 @@ def object_state(index, rng):
     samples.append(
         TransformUpdate(
             component=transform(index),
-            parent_transform=transform(index % N_OBJECTS // 4) if index else None,
+            parent_transform=transform(index % N_OBJECTS // 4)
+            if index
+            else None,
             local_position=Vector3(x=rng.random(), y=rng.random()),
             local_rotation=Quaternion(w=1),
             local_scale=Vector3(x=1, y=1, z=1),
