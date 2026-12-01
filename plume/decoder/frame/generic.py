@@ -27,7 +27,11 @@ class Kind(enum.Enum):
     OTHER = enum.auto()
 
 
-_IDENTIFIERS = ("ComponentIdentifier", "GameObjectIdentifier", "SceneIdentifier")
+_IDENTIFIERS = (
+    "ComponentIdentifier",
+    "GameObjectIdentifier",
+    "SceneIdentifier",
+)
 
 # Full snapshots, replacing the previous state.
 _SNAPSHOTS = ("MeshUpdate", "LightmapsUpdate", "RendererPropertyBlockUpdate")
@@ -37,7 +41,10 @@ _KEYED_ITEMS: dict[tuple[str, str], Callable[[Message], Hashable]] = {
     ("AnimatorUpdate", "parameters"): lambda p: p.name,
     ("AnimatorUpdate", "layers"): lambda layer: layer.layer,
     # A texture records its value and its scale and offset under one name.
-    ("MaterialUpdate", "properties"): lambda p: (p.name, p.WhichOneof("value")),
+    ("MaterialUpdate", "properties"): lambda p: (
+        p.name,
+        p.WhichOneof("value"),
+    ),
     ("VisualEffectUpdate", "properties"): lambda p: p.name,
     ("VolumeComponentUpdate", "parameters"): lambda p: p.name,
 }

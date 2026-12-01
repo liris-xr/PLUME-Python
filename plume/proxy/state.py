@@ -34,7 +34,9 @@ class HasState:
         """
         for state_key, message in self._states.items():
             state_type, item_key = (
-                state_key if isinstance(state_key, tuple) else (state_key, None)
+                state_key
+                if isinstance(state_key, tuple)
+                else (state_key, None)
             )
             if item_key == key and message_type in (
                 state_type,
