@@ -1,84 +1,68 @@
-from plume.sample.unity.input_action_pb2 import (
-    InputAction as InputActionSample,
-    RawValue as RawValueSample,
-    RawValueLayout as RawValueLayoutSample,
-)
-from plume.sample.common.vector2_pb2 import Vector2 as Vector2Sample
-from plume.sample.common.vector3_pb2 import Vector3 as Vector3Sample
-from plume.sample.common.quaternion_pb2 import Quaternion as QuaternionSample
+"""Decoding of the input actions of a record."""
 
-from plume.decoder.raw_value_decoder import RawValueDecoder
-from plume.decoder.sample_stream_reader import SampleStreamReader
-from plume.proxy.unity.input_action import (
-    InputAction,
-    InputActionType,
-    InputActionPhase,
-)
-from plume.proxy.common.vector2 import Vector2
-from plume.proxy.common.vector3 import Vector3
-from plume.proxy.common.quaternion import Quaternion
+from __future__ import annotations
 
 from typing import Dict, Iterator
 from warnings import warn
 
+from plume.decoder.raw_value_decoder import RawValueDecoder
+from plume.decoder.sample_stream_reader import SampleStreamReader
+from plume.proxy.common.quaternion import Quaternion
+from plume.proxy.common.vector2 import Vector2
+from plume.proxy.common.vector3 import Vector3
+from plume.proxy.unity.input_action import (
+    InputAction,
+    InputActionPhase,
+    InputActionType,
+)
+from plume.sample.common.quaternion_pb2 import Quaternion as QuaternionSample
+from plume.sample.common.vector2_pb2 import Vector2 as Vector2Sample
+from plume.sample.common.vector3_pb2 import Vector3 as Vector3Sample
+from plume.sample.unity.input_action_pb2 import (
+    InputAction as InputActionSample,
+)
+from plume.sample.unity.input_action_pb2 import RawValue, RawValueLayout
 
-class InputActionDecoder(Iterator[InputAction]):
-    _stream_reader: SampleStreamReader
-    _raw_value_decoders: Dict[str, RawValueDecoder]
 
-    def __init__(self, filepath: str):
-        self._stream_reader = SampleStreamReader.open(filepath)
-        self._raw_value_decoders = {}
+def read_input_actions(reader: SampleStreamReader) -> Iterator[InputAction]:
+    """Reads the input actions, decoding their raw values with the layouts
+    recorded before them."""
+    raw_value_decoders: Dict[str, RawValueDecoder] = {}
+    for time_ns, sample in reader.samples(InputActionSample, RawValueLayout):
+        if isinstance(sample, RawValueLayout):
+            raw_value_decoders[sample.type] = RawValueDecoder(sample)
+            continue
 
-    def close(self):
-        self._stream_reader.close()
-
-    def __next__(self) -> InputAction:
-        while True:
-            sample, time_ns = self._stream_reader.parse_next(
-                [InputActionSample, RawValueLayoutSample]
-            )
-            if not isinstance(sample, RawValueLayoutSample):
-                break
-            self._raw_value_decoders[sample.type] = RawValueDecoder(sample)
-
-        if sample is None:
-            raise StopIteration
-
-        input_action_type = InputActionType.from_message(sample.type)
-        binding_paths = sample.binding_paths
-        value_field = sample.WhichOneof("value")
-
-        if value_field is None:
-            value = None
-        else:
-            value = getattr(sample, value_field)
-
-            if isinstance(value, Vector2Sample):
-                value = Vector2(value.x, value.y)
-            elif isinstance(value, Vector3Sample):
-                value = Vector3(value.x, value.y, value.z)
-            elif isinstance(value, QuaternionSample):
-                value = Quaternion(value.x, value.y, value.z, value.w)
-            elif isinstance(value, RawValueSample):
-                value = self._decode_raw_value(value)
-
-        return InputAction(
+        yield InputAction(
             time_ns=time_ns,
             name=sample.name,
-            binding_paths=binding_paths,
-            type=input_action_type,
+            binding_paths=sample.binding_paths,
+            type=InputActionType(sample.type),
             phase=InputActionPhase(sample.phase),
-            value=value,
+            value=_decode_value(sample, raw_value_decoders),
             press_point=(
                 sample.press_point if sample.HasField("press_point") else None
             ),
         )
 
-    def _decode_raw_value(self, raw: RawValueSample):
-        decoder = self._raw_value_decoders.get(raw.type)
+
+def _decode_value(
+    sample: InputActionSample, raw_value_decoders: Dict[str, RawValueDecoder]
+):
+    field = sample.WhichOneof("value")
+    value = None if field is None else getattr(sample, field)
+
+    if isinstance(value, Vector2Sample):
+        return Vector2(value.x, value.y)
+    if isinstance(value, Vector3Sample):
+        return Vector3(value.x, value.y, value.z)
+    if isinstance(value, QuaternionSample):
+        return Quaternion(value.x, value.y, value.z, value.w)
+    if isinstance(value, RawValue):
+        decoder = raw_value_decoders.get(value.type)
         # The layout precedes the values in the record, unless lost on write.
         if decoder is None:
-            warn(f"No layout recorded for {raw.type}, value skipped.")
+            warn(f"No layout recorded for {value.type}, value skipped.")
             return None
-        return decoder.decode(raw.data)
+        return decoder.decode(value.data)
+    return value

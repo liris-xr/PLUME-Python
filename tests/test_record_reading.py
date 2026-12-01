@@ -3,8 +3,7 @@ import struct
 import pytest
 from delimited_protobuf import write as write_delimited
 
-from plume.decoder.input_action_decoder import InputActionDecoder
-from plume.decoder.sample_stream_reader import SampleStreamReader
+from plume.decoder.record_reader import RecordReader
 from plume.sample.common.marker_pb2 import Marker
 from plume.sample.packed_sample_pb2 import PackedSample
 from plume.sample.unity.input_action_pb2 import (
@@ -31,10 +30,10 @@ def test_uncompressed_record_reads_its_first_sample(tmp_path):
     path = tmp_path / "record.plm"
     write_record(path, [(Marker(label="first"), 5)])
 
-    with SampleStreamReader.open(str(path)) as reader:
-        marker, timestamp = reader.parse_next(Marker)
+    with RecordReader(str(path)) as reader:
+        [marker] = reader.markers
 
-    assert (marker.label, timestamp) == ("first", 5)
+    assert (marker.label, marker.time_ns) == ("first", 5)
 
 
 def test_raw_value_without_layout_is_skipped(tmp_path):
@@ -59,11 +58,13 @@ def test_raw_value_without_layout_is_skipped(tmp_path):
     path = tmp_path / "record.plm"
     write_record(path, [(action(1), 1), (layout, None), (action(2), 2)])
 
-    decoder = InputActionDecoder(str(path))
-    try:
+    with RecordReader(str(path)) as reader:
         with pytest.warns(UserWarning, match="Count"):
-            values = [input_action.value for input_action in decoder]
-    finally:
-        decoder.close()
+            values = [input_action.value for input_action in reader.input_actions]
 
     assert values == [None, {"value": 2}]
+
+
+def test_reads_the_input_actions_of_the_test_record():
+    with RecordReader("tests/data/record.plm") as reader:
+        assert len(list(reader.input_actions)) == 446

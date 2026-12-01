@@ -6,4 +6,4 @@ from plume.proxy.unity.component.component_collection import (
 )
 from plume.proxy.unity.component.generic_component import GenericComponent
 
-__all__ = [Component, ComponentCollection, GenericComponent]
+__all__ = ["Component", "ComponentCollection", "GenericComponent"]

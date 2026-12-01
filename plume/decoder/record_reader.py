@@ -1,40 +1,48 @@
-from plume.proxy.unity.frame import Frame
-from plume.proxy.lsl.stream import LslStreamSample
-from plume.proxy.unity.input_action import InputAction
-from plume.proxy.record_metadata import RecordMetadata
-from plume.proxy.common.marker import Marker
+"""Reading of PLUME record files."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from functools import cached_property
+from typing import Callable, Iterator, List, Optional, Tuple, Type, TypeVar
+from warnings import warn
+
+from google.protobuf.message import DecodeError, Message
 
 from plume.decoder.frame.frame_decoder import FrameDecoder
-from plume.decoder.marker_decoder import MarkerDecoder
-from plume.decoder.lsl_stream_decoder import LslStreamDecoder
-from plume.decoder.input_action_decoder import InputActionDecoder
+from plume.decoder.input_action_decoder import read_input_actions
+from plume.decoder.lsl_stream_decoder import read_lsl_samples
 from plume.decoder.record_metadata_decoder import (
     decode_record_metadata,
     decode_record_metrics,
     last_keyframe,
 )
+from plume.decoder.sample_stream_reader import SampleStreamReader
 from plume.decoder.transform_tracks import (
     TransformTracks,
     read_transform_tracks,
 )
-from plume.decoder.sample_stream_reader import (
-    SampleStreamReader,
-    find_message_type,
-)
-from plume.sample.record_pb2 import RecordMetrics
+from plume.proxy.common.marker import Marker
+from plume.proxy.lsl.stream import LslStreamSample
+from plume.proxy.record_metadata import RecordMetadata
+from plume.proxy.unity.frame import Frame
+from plume.proxy.unity.input_action import InputAction
+from plume.sample.common.marker_pb2 import Marker as MarkerSample
+from plume.sample.record_pb2 import Keyframe, RecordMetrics
 
-from google.protobuf.message import DecodeError, Message
-
-from copy import deepcopy
-from typing import Generator, Optional, Tuple, Type
-from functools import cached_property
+T = TypeVar("T")
 
 
 class RecordReader:
+    """Reads a PLUME record file.
+
+    Each iterator reads the file as it goes, and several can be used at once.
+    Closing the reader closes them.
+    """
+
     def __init__(self, filepath: str):
         self.filepath = filepath
-
-        self._decoders = []
+        self._readers: List[SampleStreamReader] = []
         self._cursor: Optional[FrameDecoder] = None
 
     def __enter__(self):
@@ -44,8 +52,8 @@ class RecordReader:
         self.close()
 
     def close(self):
-        for decoder in self._decoders:
-            decoder.close()
+        for reader in list(self._readers):
+            self._close(reader)
 
     @cached_property
     def metadata(self) -> RecordMetadata:
@@ -57,86 +65,54 @@ class RecordReader:
         None if it is missing or unreadable."""
         try:
             return decode_record_metrics(self.filepath)
-        except (OSError, DecodeError):
+        except (OSError, DecodeError) as e:
+            # The .meta is rewritten in place while recording: a crash can
+            # leave it partly written.
+            warn(
+                f"Unreadable .meta file for {self.filepath} ({e}): seeking "
+                "decodes from the start."
+            )
             return None
-
-    def transform_tracks(self) -> TransformTracks:
-        """Reads the transforms of every game object over time, as arrays.
-
-        The tracks store the local transforms as recorded, and give the local
-        and world transforms of every transform at any time in a few
-        milliseconds. Reading them is a pass over the whole record (seconds
-        for long records of large scenes): keep the result.
-
-        Returns:
-            The tracks of every transform of the record.
-        """
-        return read_transform_tracks(self.filepath)
 
     def samples(
         self, *message_types: Type[Message]
-    ) -> Generator[Tuple[Optional[int], Message], None, None]:
-        """The samples of the record, as (time in ns, message), in record order.
+    ) -> Iterator[Tuple[Optional[int], Message]]:
+        """The samples of the record, as (time in ns, message).
 
-        Timeless samples have no time. They are repeated at the start of each
-        segment of the record, and read once. A sample of an unknown type is
-        read as a google.protobuf.Any.
+        Timeless samples have no time, and are read once. A sample of an
+        unknown type is read as a google.protobuf.Any.
 
         Args:
             message_types: The types of the samples to read, all if none.
         """
-        type_names = {t.DESCRIPTOR.full_name for t in message_types}
-        timeless = set()
-        reader = SampleStreamReader.open(self.filepath)
-        self._decoders.append(reader)
-        try:
-            while (packed_sample := reader.read_next()) is not None:
-                payload = packed_sample.payload
-                type_name = payload.TypeName()
-                if type_names and type_name not in type_names:
-                    continue
-
-                time_ns = None
-                if packed_sample.HasField("timestamp"):
-                    time_ns = packed_sample.timestamp
-                elif (type_name, payload.value) in timeless:
-                    continue
-                else:
-                    timeless.add((type_name, payload.value))
-
-                message_type = find_message_type(type_name)
-                if message_type is None:
-                    yield time_ns, payload
-                else:
-                    yield time_ns, message_type.FromString(payload.value)
-        finally:
-            reader.close()
-            self._decoders.remove(reader)
+        return self._read(lambda reader: reader.samples(*message_types))
 
     @property
-    def frames(self) -> Generator[Frame, None, None]:
+    def frames(self) -> Iterator[Frame]:
         """The state of the scenes after each frame, in a single frame object
         updated at each step."""
         return self.frames_from()
 
     def frames_from(
         self, start_ns: Optional[int] = None, copy: bool = False
-    ) -> Generator[Frame, None, None]:
-        """The frames from the given time, decoded from the last keyframe before
-        it.
+    ) -> Iterator[Frame]:
+        """The frames from the given time, decoded from the last keyframe
+        before it.
 
         Args:
             start_ns: Time of the first frame, None for the first frame.
             copy: Whether each frame is a copy, to keep it after the next one.
         """
-        frame_decoder = FrameDecoder(self.filepath, start_ns)
-        self._decoders.append(frame_decoder)
-        try:
-            for frame in frame_decoder:
+
+        def read_frames(reader):
+            frames = FrameDecoder(reader)
+            if start_ns is not None:
+                frames.decode_until(time_ns=start_ns - 1)
+            for frame in frames:
                 yield deepcopy(frame) if copy else frame
-        finally:
-            frame_decoder.close()
-            self._decoders.remove(frame_decoder)
+
+        keyframe = None if start_ns is None else self._last_keyframe(start_ns)
+        return self._read(read_frames, keyframe)
 
     def frame_at(
         self,
@@ -160,11 +136,7 @@ class RecordReader:
 
         by_time = time_ns is not None
         target = time_ns if by_time else frame_number
-        keyframe = last_keyframe(
-            self.metrics.keyframes if self.metrics else [],
-            time_ns,
-            frame_number,
-        )
+        keyframe = self._last_keyframe(time_ns, frame_number)
         state = self._cursor and self._cursor.decoded_frame
         if (
             state is None
@@ -172,49 +144,66 @@ class RecordReader:
             or (keyframe is not None and state.time_ns < keyframe.timestamp)
         ):
             if self._cursor is not None:
-                self._cursor.close()
-                self._decoders.remove(self._cursor)
-            self._cursor = FrameDecoder(
-                self.filepath, keyframe and keyframe.timestamp
-            )
-            self._decoders.append(self._cursor)
+                self._close(self._cursor.reader)
+            self._cursor = FrameDecoder(self._open(keyframe))
 
         frame = self._cursor.decode_until(time_ns, frame_number)
         if frame is None:
             raise ValueError(f"No frame at or before {target}.")
         return frame
 
-    @property
-    def markers(self) -> Generator[Marker, None, None]:
-        marker_decoder = MarkerDecoder(self.filepath)
-        self._decoders.append(marker_decoder)
-        try:
-            for marker in marker_decoder:
-                yield marker
-        finally:
-            marker_decoder.close()
-            self._decoders.remove(marker_decoder)
+    def transform_tracks(self) -> TransformTracks:
+        """Reads the transforms of every game object over time, as arrays.
+
+        The tracks store the local transforms as recorded, and give the local
+        and world transforms of every transform at any time in a few
+        milliseconds. Reading them is a pass over the whole record (seconds
+        for long records of large scenes): keep the result.
+        """
+        return read_transform_tracks(self.filepath)
 
     @property
-    def signals(self) -> Generator[LslStreamSample, None, None]:
+    def markers(self) -> Iterator[Marker]:
+        return self._read(
+            lambda reader: (
+                Marker(marker.label, time_ns)
+                for time_ns, marker in reader.samples(MarkerSample)
+            )
+        )
+
+    @property
+    def signals(self) -> Iterator[LslStreamSample]:
         """The LSL samples, in record order: ordered per stream, not across
         streams."""
-        signal_decoder = LslStreamDecoder(self.filepath)
-        self._decoders.append(signal_decoder)
-        try:
-            for signal in signal_decoder:
-                yield signal
-        finally:
-            signal_decoder.close()
-            self._decoders.remove(signal_decoder)
+        return self._read(read_lsl_samples)
 
     @property
-    def input_actions(self) -> Generator[InputAction, None, None]:
-        input_action_decoder = InputActionDecoder(self.filepath)
-        self._decoders.append(input_action_decoder)
+    def input_actions(self) -> Iterator[InputAction]:
+        return self._read(read_input_actions)
+
+    def _last_keyframe(
+        self, time_ns: Optional[int] = None, frame_number: Optional[int] = None
+    ) -> Optional[Keyframe]:
+        keyframes = self.metrics.keyframes if self.metrics else []
+        return last_keyframe(keyframes, time_ns, frame_number)
+
+    def _read(
+        self,
+        read: Callable[[SampleStreamReader], Iterator[T]],
+        keyframe: Optional[Keyframe] = None,
+    ) -> Iterator[T]:
+        reader = self._open(keyframe)
         try:
-            for input_action in input_action_decoder:
-                yield input_action
+            yield from read(reader)
         finally:
-            input_action_decoder.close()
-            self._decoders.remove(input_action_decoder)
+            self._close(reader)
+
+    def _open(self, keyframe: Optional[Keyframe]) -> SampleStreamReader:
+        offset = 0 if keyframe is None else keyframe.offset
+        reader = SampleStreamReader.open(self.filepath, offset)
+        self._readers.append(reader)
+        return reader
+
+    def _close(self, reader: SampleStreamReader):
+        reader.close()
+        self._readers.remove(reader)

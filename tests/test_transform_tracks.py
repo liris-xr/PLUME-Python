@@ -1,7 +1,8 @@
 import numpy as np
 
 from plume.decoder.record_reader import RecordReader
-from plume.decoder.transform_tracks import hierarchy_depths, trs_matrices
+from plume.decoder.transform_tracks import hierarchy_depths
+from plume.proxy.unity.component.transform import trs_matrices
 from plume.sample.common.vector3_pb2 import Vector3
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
 from plume.sample.unity.transform_pb2 import TransformUpdate

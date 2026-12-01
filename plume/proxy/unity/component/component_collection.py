@@ -1,85 +1,28 @@
 from __future__ import annotations
 
-from plume.proxy.collection import Collection, to_uuid
-from plume.proxy.unity.component import Component
+from typing import TYPE_CHECKING, Optional, Type, TypeVar
 
-from typing import (
-    Union,
-    List,
-    TypeVar,
-    Type,
-    TYPE_CHECKING,
-    Optional,
-    Generic,
-)
-from uuid import UUID
+from plume.proxy.collection import GuidCollection
+from plume.proxy.unity.component.component import Component
 
 if TYPE_CHECKING:
     from plume.proxy.unity.game_object import GameObject
 
-TU = TypeVar("TU", bound="Component")
-TV = TypeVar("TV", bound="Component")
+TC = TypeVar("TC", bound=Component)
 
 
-class ComponentCollection(Collection[TU], Generic[TU]):
-    _type_to_components: dict[Type, List[Component]]
+class ComponentCollection(GuidCollection[TC]):
+    def first_with_type(self, component_type: Type[TC]) -> Optional[TC]:
+        return self.first_or_default(lambda c: isinstance(c, component_type))
 
-    @staticmethod
-    def _key(component: Component) -> UUID:
-        return component.guid
+    def with_type(self, component_type: Type[TC]) -> ComponentCollection[TC]:
+        return self.where(lambda c: isinstance(c, component_type))
 
-    def __post_init__(self):
-        self._type_to_components = {}
-        for component in self:
-            self._type_to_components.setdefault(type(component), []).append(
-                component
-            )
-
-    def _remove_by_guid(self, guid: Union[str, UUID]) -> bool:
-        guid = to_uuid(guid)
-        component = self._items.get(guid, None)
-        if not super()._remove(component):
-            return False
-        self._type_to_components[type(component)].remove(component)
-        return True
-
-    def _add(self, component: TU) -> bool:
-        if not super()._add(component):
-            return False
-        self._type_to_components.setdefault(type(component), []).append(
-            component
-        )
-        return True
-
-    def with_guid(self, guid: Union[str, UUID]) -> TU:
-        guid = to_uuid(guid)
-        return self._items.get(guid, None)
-
-    def first_with_type(self, component_type: Type[TV]) -> Optional[TV]:
-        components = self._type_to_components.get(component_type, [])
-        if len(components) == 0:
-            return None
-        return components[0]
-
-    def with_type(self, component_type: Type[TV]) -> ComponentCollection[TV]:
-        return ComponentCollection[TV](
-            self._type_to_components.get(component_type, [])
-        )
-
-    def with_type_name(self, type_name: str) -> ComponentCollection[TU]:
+    def with_type_name(self, type_name: str) -> ComponentCollection[TC]:
         """The components recorded with the given type, e.g. "Light"."""
-        return ComponentCollection(
-            [c for c in self if type_name in c.type_names]
-        )
+        return self.where(lambda c: type_name in c.type_names)
 
     def with_game_object(
         self, game_object: GameObject
-    ) -> ComponentCollection[TU]:
-        game_object_guid = game_object.guid
-        return ComponentCollection(
-            [
-                component
-                for component in self
-                if component.game_object.guid == game_object_guid
-            ]
-        )
+    ) -> ComponentCollection[TC]:
+        return self.where(lambda c: c.game_object.guid == game_object.guid)
