@@ -71,8 +71,15 @@ NS_PER_S = 1_000_000_000
 
 
 def load(path: Union[str, os.PathLike]) -> Record:
-    """Opens a PLUME record. Its data is read from the file when requested."""
-    return Record(os.fspath(path))
+    """Opens a PLUME record and reads its game objects and their transforms.
+
+    This one pass over the file takes seconds for large records, and makes
+    objects(), object() and trajectories fast. The other data is read when
+    requested.
+    """
+    record = Record(os.fspath(path))
+    record._file.tracks
+    return record
 
 
 class Record:
@@ -82,8 +89,8 @@ class Record:
     expected, the label of a marker can be given for the time of its first
     occurrence.
 
-    Each method reads what it needs from the file when it is called: keep the
-    results that you use several times.
+    load() reads the game objects; each other method reads what it needs
+    from the file when it is called: keep the results used several times.
     """
 
     def __init__(self, path: str):
@@ -134,8 +141,6 @@ class Record:
     ) -> List[Object]:
         """The game objects existing in the time window of the record that
         match every given criterion, in creation order.
-
-        The first call reads the transforms of the record, in one pass.
 
         Args:
             query: A guid, or a name or path, with * and ? wildcards within

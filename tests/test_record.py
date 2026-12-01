@@ -123,3 +123,7 @@ def test_csv_export(record, tmp_path):
     assert list(trajectories.time) == [10, 20]
     assert list(pd.read_csv(folder / "markers.csv").label) == ["start", "end"]
     assert signal.values.tolist() == [[1, 2], [3, 4]]
+
+
+def test_load_reads_the_game_objects(record):
+    assert "tracks" in vars(record._file)
