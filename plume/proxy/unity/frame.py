@@ -6,7 +6,10 @@ from plume.proxy.unity.asset_collection import AssetCollection
 from plume.proxy.unity.xritk_interaction_collection import (
     XRITKInteractionCollection,
 )
-from typing import Optional
+from typing import List, Optional, Tuple, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from plume.proxy.unity.component.transform import Transform
 
 
 class Frame:
@@ -17,6 +20,8 @@ class Frame:
     _game_objects: GameObjectCollection
     _assets: AssetCollection
     _xritk_interactions: XRITKInteractionCollection
+    # Applied once the whole frame is decoded.
+    _pending_sibling_indices: List[Tuple[Transform, int]]
 
     def __init__(
         self,
@@ -31,7 +36,6 @@ class Frame:
         self._scenes = scenes if scenes else SceneCollection()
         self._active_scene = None
         self._game_objects = GameObjectCollection()
-        # Sibling indices of the frame being decoded, applied once it is.
         self._pending_sibling_indices = []
         self._assets = assets if assets else AssetCollection()
         self._xritk_interactions = (

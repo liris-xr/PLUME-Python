@@ -43,12 +43,10 @@ class TransformUpdateDecoder(FrameDataDecoder[TransformUpdate]):
             return
 
         if data.HasField("parent_transform"):
-            set_parent(
-                t,
-                get_or_create_component(
-                    frame, data.parent_transform, Transform
-                ),
+            parent = get_or_create_component(
+                frame, data.parent_transform, Transform
             )
+            set_parent(t, parent)
 
         if data.HasField("sibling_idx"):
             frame._pending_sibling_indices.append((t, data.sibling_idx))

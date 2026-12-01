@@ -96,8 +96,9 @@ class Transform(Component):
         siblings = self._siblings()
         return siblings.index(self) if self in siblings else 0
 
-    # A root of no scene yet has no siblings: an empty list, not kept.
     def _siblings(self) -> List[Transform]:
+        """Its parent's children, or its scene's roots; a new empty list if
+        it has neither."""
         if self._parent is not None:
             return self._parent._children
         scene = self.game_object.scene

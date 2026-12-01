@@ -1,6 +1,7 @@
 import io
 
 import lz4.frame
+import pytest
 from delimited_protobuf import write as write_delimited
 
 from plume.decoder.record_reader import RecordReader
@@ -203,7 +204,7 @@ def test_seeking_from_a_keyframe_gives_the_state_of_a_full_read(tmp_path):
 
 # Only moved transforms record their index: their siblings shift as in Unity.
 def test_moved_transforms_keep_the_recorded_sibling_order(tmp_path):
-    parent_and_children = [*created(10, SCENE, "parent")]
+    parent_and_children = created(10, SCENE, "parent")
     for i, name in enumerate("abcde", start=1):
         parent_and_children += created(i, SCENE, name)
         parent_and_children.append(
@@ -234,12 +235,12 @@ def test_moved_transforms_keep_the_recorded_sibling_order(tmp_path):
         ],
     )
 
-    def children(f):
-        parent = f.game_objects.with_guid(game_object(10).guid).transform
+    def children(state):
+        parent = state.game_objects.with_guid(game_object(10).guid).transform
         return [(c.game_object.name, c.sibling_index) for c in parent.children]
 
     with RecordReader(str(path)) as reader:
-        states = [children(f) for f in reader.frames_from(copy=True)]
+        states = [children(s) for s in reader.frames_from(copy=True)]
 
     assert states == [
         [("a", 0), ("b", 1), ("c", 2), ("d", 3), ("e", 4)],
@@ -257,7 +258,8 @@ def test_seeking_with_an_unreadable_meta_decodes_from_the_start(tmp_path):
     with open(str(path) + ".meta", "r+b") as meta:
         meta.write(bytes([0xFF, 0xFF, 0xFF]))
 
-    with RecordReader(str(path)) as reader:
-        frames = list(reader.frames_from(start_ns=10, copy=True))
+    with pytest.warns(UserWarning, match="Unreadable .meta"):
+        with RecordReader(str(path)) as reader:
+            frames = list(reader.frames_from(start_ns=10, copy=True))
 
     assert [f.time_ns for f in frames] == [10]
