@@ -36,6 +36,12 @@ _IDENTIFIERS = (
 # Full snapshots, replacing the previous state.
 _SNAPSHOTS = ("MeshUpdate", "LightmapsUpdate", "RendererPropertyBlockUpdate")
 
+# Updates of one item among several, kept per item: the key of the item.
+_ITEM_KEYS = {
+    "RendererPropertyBlockUpdate": "material_index",
+    "VolumeComponentUpdate": "type",
+}
+
 # Repeated fields holding only the changed items, merged by key.
 _KEYED_ITEMS: dict[tuple[str, str], Callable[[Message], Hashable]] = {
     ("AnimatorUpdate", "parameters"): lambda p: p.name,
@@ -97,12 +103,10 @@ def type_name_of(descriptor: Descriptor) -> str:
 
 def state_key(message: Message) -> Hashable:
     """Returns the key of the state that the message updates."""
-    name = message.DESCRIPTOR.name
-    if name == "RendererPropertyBlockUpdate":
-        return type(message), message.material_index
-    if name == "VolumeComponentUpdate":
-        return type(message), message.type
-    return type(message)
+    item_key = _ITEM_KEYS.get(message.DESCRIPTOR.name)
+    if item_key is None:
+        return type(message)
+    return type(message), getattr(message, item_key)
 
 
 def merge(state: Optional[Message], update: Message) -> Message:
