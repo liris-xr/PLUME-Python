@@ -48,13 +48,12 @@ def component(index):
 
 def object_state(index, rng):
     """The creation and full state of a game object and its components."""
+    parent = index % N_OBJECTS // 4
     samples = created(index, SCENE, f"object {index}")
     samples.append(
         TransformUpdate(
             component=transform(index),
-            parent_transform=transform(index % N_OBJECTS // 4)
-            if index
-            else None,
+            parent_transform=transform(parent) if parent else None,
             local_position=Vector3(x=rng.random(), y=rng.random()),
             local_rotation=Quaternion(w=1),
             local_scale=Vector3(x=1, y=1, z=1),
@@ -72,8 +71,9 @@ def object_state(index, rng):
 
 
 def frames(rng):
-    alive = list(range(N_OBJECTS))
-    next_index = N_OBJECTS
+    # Index 0 would give the null guid.
+    alive = list(range(1, N_OBJECTS + 1))
+    next_index = N_OBJECTS + 1
     for number in range(N_FRAMES):
         if number % KEYFRAME_INTERVAL == 0:
             data = [LoadScene(scene=SCENE)]
@@ -91,7 +91,7 @@ def frames(rng):
         ]
         data += [
             LightUpdate(component=component(index), intensity=rng.random())
-            for index in rng.sample(alive[:N_OBJECTS:10], 20)
+            for index in rng.sample(alive[9:N_OBJECTS:10], 20)
         ]
         # Churn among leaves only, so that no parent is destroyed.
         for _ in range(10):

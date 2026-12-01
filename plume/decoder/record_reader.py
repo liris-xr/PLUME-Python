@@ -13,6 +13,10 @@ from plume.decoder.record_metadata_decoder import (
     decode_record_metrics,
     last_keyframe,
 )
+from plume.decoder.transform_tracks import (
+    TransformTracks,
+    read_transform_tracks,
+)
 from plume.decoder.sample_stream_reader import (
     SampleStreamReader,
     find_message_type,
@@ -55,6 +59,12 @@ class RecordReader:
             return decode_record_metrics(self.filepath)
         except (OSError, DecodeError):
             return None
+
+    @cached_property
+    def transform_tracks(self) -> TransformTracks:
+        """The local transforms of every transform over time, to get the
+        layout of the scenes at any time as arrays (read in one pass)."""
+        return read_transform_tracks(self.filepath)
 
     def samples(
         self, *message_types: Type[Message]
