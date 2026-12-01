@@ -263,14 +263,14 @@ class _TrackBuilder:
                 self._create(self._component_transform(message), time_ns)
 
     def _create(self, transform: int, time_ns: int):
-        # Keyframes record the creations of live transforms again.
-        alive = self._created_ns[transform] is not None
-        if alive and self._destroyed_ns[transform] == NEVER_NS:
-            return
-        # shortcut: one lifetime per transform, a recreated transform is
-        # alive since its first creation; split its rows into lifetimes if a
-        # record reuses guids.
-        self._destroyed_ns[transform] = NEVER_NS
+        if self._created_ns[transform] is not None:
+            # Keyframes record the creations of live transforms again.
+            if self._destroyed_ns[transform] == NEVER_NS:
+                return
+            # A destroyed transform created again starts a new lifetime.
+            transform = self._new_transform(
+                self._guids[transform], self._game_object_guids[transform]
+            )
         self._add_row(transform, time_ns)
 
     def _add_row(self, transform: int, time_ns: int):
@@ -288,13 +288,18 @@ class _TrackBuilder:
     def _transform(self, guid: str, game_object_guid: str) -> int:
         transform = self._index.get(guid)
         if transform is None:
-            transform = self._index[guid] = len(self._guids)
-            self._guids.append(guid)
-            self._game_object_guids.append(game_object_guid)
-            self._created_ns.append(None)
-            self._destroyed_ns.append(NEVER_NS)
-            self._states.append([(0, 0, 0), (0, 0, 0, 1), (1, 1, 1), -1])
-            self._creation_parents.append(-1)
+            transform = self._new_transform(guid, game_object_guid)
+        return transform
+
+    def _new_transform(self, guid: str, game_object_guid: str) -> int:
+        """Adds a lifetime of a transform, the current one of its guid."""
+        transform = self._index[guid] = len(self._guids)
+        self._guids.append(guid)
+        self._game_object_guids.append(game_object_guid)
+        self._created_ns.append(None)
+        self._destroyed_ns.append(NEVER_NS)
+        self._states.append([(0, 0, 0), (0, 0, 0, 1), (1, 1, 1), -1])
+        self._creation_parents.append(-1)
         return transform
 
     def _update(self, transform: int, message):
