@@ -13,10 +13,12 @@ from plume.sample.unity.game_object_pb2 import (
     GameObjectUpdate,
 )
 from plume.sample.unity.identifiers_pb2 import (
+    ComponentIdentifier,
     GameObjectIdentifier,
     SceneIdentifier,
 )
 from plume.sample.unity.scene_pb2 import LoadScene, UnloadScene
+from plume.sample.unity.transform_pb2 import TransformUpdate
 
 SCENE = SceneIdentifier(
     guid="00000000-0000-0000-0000-00000000000a", name="Main", runtime_id=7
@@ -45,6 +47,12 @@ def created(index, scene, name):
         GameObjectCreate(id=game_object(index)),
         GameObjectUpdate(id=game_object(index), name=name, scene=scene),
     ]
+
+
+def transform(index):
+    return ComponentIdentifier(
+        guid=game_object(index).transform_guid, game_object=game_object(index)
+    )
 
 
 def segment(samples):
@@ -191,3 +199,51 @@ def test_seeking_from_a_keyframe_gives_the_state_of_a_full_read(tmp_path):
         (40, ["b"]),
     ]
     assert sought == [(40, ["b"])]
+
+
+# Only moved transforms record their index: their siblings shift as in Unity.
+def test_moved_transforms_keep_the_recorded_sibling_order(tmp_path):
+    parent_and_children = [*created(10, SCENE, "parent")]
+    for i, name in enumerate("abcde", start=1):
+        parent_and_children += created(i, SCENE, name)
+        parent_and_children.append(
+            TransformUpdate(
+                component=transform(i),
+                parent_transform=transform(10),
+                sibling_idx=i - 1,
+            )
+        )
+
+    path = tmp_path / "record.plm"
+    write_record(
+        path,
+        [
+            [
+                (frame(1, LoadScene(scene=SCENE), *parent_and_children), 10),
+                # a then b set as last siblings.
+                (
+                    frame(
+                        2,
+                        TransformUpdate(component=transform(1), sibling_idx=3),
+                        TransformUpdate(component=transform(2), sibling_idx=4),
+                    ),
+                    20,
+                ),
+                (frame(3, GameObjectDestroy(id=game_object(1))), 30),
+            ]
+        ],
+    )
+
+    def children(f):
+        parent = f.game_objects.with_guid(game_object(10).guid).transform
+        return [(c.game_object.name, c.sibling_index) for c in parent.children]
+
+    with RecordReader(str(path)) as reader:
+        states = [children(f) for f in reader.frames_from(copy=True)]
+
+    assert states == [
+        [("a", 0), ("b", 1), ("c", 2), ("d", 3), ("e", 4)],
+        [("c", 0), ("d", 1), ("e", 2), ("a", 3), ("b", 4)],
+        [("c", 0), ("d", 1), ("e", 2), ("b", 3)],
+    ]
+

@@ -31,6 +31,8 @@ class Frame:
         self._scenes = scenes if scenes else SceneCollection()
         self._active_scene = None
         self._game_objects = GameObjectCollection()
+        # Sibling indices of the frame being decoded, applied once it is.
+        self._pending_sibling_indices = []
         self._assets = assets if assets else AssetCollection()
         self._xritk_interactions = (
             xritk_interactions

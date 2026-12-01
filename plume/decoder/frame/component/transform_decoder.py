@@ -20,6 +20,7 @@ from plume.proxy.unity.component.transform import Transform
 from plume.decoder.frame.frame_decoder import (
     get_or_create_component,
     destroy_component,
+    set_parent,
 )
 
 
@@ -42,19 +43,15 @@ class TransformUpdateDecoder(FrameDataDecoder[TransformUpdate]):
             return
 
         if data.HasField("parent_transform"):
-            prev_parent = t._parent
-            new_parent = get_or_create_component(
-                frame, data.parent_transform, Transform
+            set_parent(
+                t,
+                get_or_create_component(
+                    frame, data.parent_transform, Transform
+                ),
             )
-            t._parent = new_parent
-            if prev_parent is not None:
-                prev_parent._children.remove(t)
-            if new_parent is not None:
-                new_parent._children.append(t)
-            t._invalidate_cached_world_matrix()
 
         if data.HasField("sibling_idx"):
-            t._sibling_index = data.sibling_idx
+            frame._pending_sibling_indices.append((t, data.sibling_idx))
 
         if data.HasField("local_position"):
             t._local_position = Vector3(

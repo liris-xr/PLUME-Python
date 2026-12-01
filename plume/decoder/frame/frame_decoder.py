@@ -24,7 +24,7 @@ from google.protobuf import symbol_database
 from uuid import UUID
 from warnings import warn
 
-from typing import TypeVar, Type, Iterator, Optional
+from typing import TypeVar, Type, Iterator, Optional, List, Tuple
 
 symbol_database = symbol_database.Default()
 
@@ -108,6 +108,28 @@ def decode_frame(frame: Frame, frame_sample: FrameSample, time_ns: int):
                 f"Unable to decode data with type {data.TypeName()}. Skipping."
             )
             continue
+
+    _apply_sibling_indices(frame._pending_sibling_indices)
+    frame._pending_sibling_indices.clear()
+
+
+def _apply_sibling_indices(pending: List[Tuple[Transform, int]]):
+    """Places the moved transforms at their recorded index.
+
+    Only moved transforms record their index, a position among the final
+    siblings, some of which are created or parented later in the frame. Once
+    the frame is decoded, the moved ones go after their siblings, which keep
+    their order, then to their index in increasing order.
+    """
+    moved = [(t, index) for t, index in pending if t in t._siblings()]
+
+    for t, _ in moved:
+        t._siblings().remove(t)
+        t._siblings().append(t)
+
+    for t, index in sorted(moved, key=lambda m: m[1]):
+        t._siblings().remove(t)
+        t._siblings().insert(index, t)
 
 
 def get_or_create_scene(
@@ -225,6 +247,16 @@ def move_game_object_to_scene(game_object: GameObject, scene: Optional[Scene]):
     if game_object.scene is scene:
         return
 
+    # Only a root moves among the roots: the scenes of its descendants are
+    # recorded too, and they keep their place under their parent.
+    transform = game_object.transform
+    root = (
+        transform
+        if transform is not None and transform._parent is None
+        else None
+    )
+    _detach(root)
+
     if game_object.scene is not None:
         game_object.scene.game_objects._remove_by_guid(game_object.guid)
 
@@ -232,6 +264,29 @@ def move_game_object_to_scene(game_object: GameObject, scene: Optional[Scene]):
         scene.game_objects._add(game_object)
 
     game_object._scene = scene
+    _attach(root)
+
+
+def set_parent(transform: Transform, parent: Optional[Transform]):
+    if transform._parent is parent:
+        return
+
+    _detach(transform)
+    transform._parent = parent
+    _attach(transform)
+    transform._invalidate_cached_world_matrix()
+
+
+# A transform is listed among its siblings: its parent's children, or its
+# scene's roots.
+def _detach(transform: Optional[Transform]):
+    if transform is not None and transform in transform._siblings():
+        transform._siblings().remove(transform)
+
+
+def _attach(transform: Optional[Transform]):
+    if transform is not None:
+        transform._siblings().append(transform)
 
 
 def destroy_scene(frame: Frame, scene_id: SceneIdentifier) -> bool:
@@ -264,6 +319,7 @@ def destroy_game_object(
 
 
 def _destroy(frame: Frame, game_object: GameObject):
+    _detach(game_object.transform)
     move_game_object_to_scene(game_object, None)
     frame.game_objects._remove_by_guid(game_object.guid)
 
@@ -279,7 +335,7 @@ def destroy_component(frame: Frame, component_id: ComponentIdentifier) -> bool:
     if component is None:
         return False
 
-    if isinstance(component, Transform) and component._parent is not None:
-        component._parent._children.remove(component)
+    if isinstance(component, Transform):
+        _detach(component)
 
     return game_object.components._remove_by_guid(component.guid)
