@@ -42,7 +42,7 @@ given instead of a time.
 ```python
 import plume
 
-record = plume.load("record.plm")  # The file is read when data is requested.
+record = plume.load("record.plm")  # Reads the game objects: seconds if large.
 
 # Game objects, by name, path ("XR Origin/**/Main Camera"), glob or guid.
 head = record.object("Main Camera")  # Raises if none or several match.
