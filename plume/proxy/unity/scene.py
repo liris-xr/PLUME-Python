@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from typing import List, TYPE_CHECKING
-from plume.proxy.unity.game_object_collection import GameObjectCollection
+from typing import TYPE_CHECKING, List
 from uuid import UUID
+
+from plume.proxy.unity.game_object_collection import GameObjectCollection
 
 if TYPE_CHECKING:
     from plume.proxy.unity.component.transform import Transform

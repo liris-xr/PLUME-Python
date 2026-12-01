@@ -15,7 +15,13 @@ import sys
 # The record builder of the tests writes records as the recorder does.
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "tests"))
 
-from records import created, frame, game_object, transform, write_record  # noqa: E402
+from records import (  # noqa: E402
+    created,
+    frame,
+    game_object,
+    transform,
+    write_record,
+)
 
 from plume.sample.common.quaternion_pb2 import Quaternion  # noqa: E402
 from plume.sample.common.vector3_pb2 import Vector3  # noqa: E402
@@ -25,7 +31,9 @@ from plume.sample.unity.identifiers_pb2 import (  # noqa: E402
     SceneIdentifier,
 )
 from plume.sample.unity.light_pb2 import LightCreate, LightUpdate  # noqa: E402
-from plume.sample.unity.mesh_renderer_pb2 import MeshRendererCreate  # noqa: E402
+from plume.sample.unity.mesh_renderer_pb2 import (
+    MeshRendererCreate,  # noqa: E402
+)
 from plume.sample.unity.renderer_pb2 import RendererUpdate  # noqa: E402
 from plume.sample.unity.scene_pb2 import LoadScene  # noqa: E402
 from plume.sample.unity.transform_pb2 import TransformUpdate  # noqa: E402

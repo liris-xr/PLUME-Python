@@ -1,9 +1,11 @@
 from __future__ import annotations
+
+from dataclasses import dataclass
+from math import sqrt
+
 import numpy as np
 
 from plume.proxy.common.vector3 import Vector3
-from dataclasses import dataclass
-from math import sqrt
 
 
 @dataclass(frozen=True)

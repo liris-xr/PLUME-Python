@@ -8,7 +8,7 @@ from typing import Optional, Sequence
 from delimited_protobuf import read as read_delimited
 
 from plume.decoder.sample_stream_reader import SampleStreamReader
-from plume.proxy.record_metadata import RecordMetadata, RecorderVersion
+from plume.proxy.record_metadata import RecorderVersion, RecordMetadata
 from plume.sample.record_pb2 import Keyframe, RecordMetrics
 from plume.sample.record_pb2 import RecordMetadata as RecordMetadataSample
 

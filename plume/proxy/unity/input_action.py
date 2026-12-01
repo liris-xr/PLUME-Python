@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Union
 from enum import Enum
+from typing import Any, Dict, List, Optional, Union
 
-
+from plume.proxy.common.quaternion import Quaternion
 from plume.proxy.common.vector2 import Vector2
 from plume.proxy.common.vector3 import Vector3
-from plume.proxy.common.quaternion import Quaternion
 
 
 class InputActionType(Enum):

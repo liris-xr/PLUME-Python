@@ -1,10 +1,10 @@
+import datetime
 import xml.etree.ElementTree as ET
 from enum import Enum
 from io import BytesIO
-from typing import Dict, Optional, Any
+from typing import Any, Dict, Optional
 
 import numpy as np
-import datetime
 
 BYTE_ORDER = "big"
 STR_ENCODING = "utf-8"

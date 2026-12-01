@@ -1,6 +1,5 @@
-from plume.export.xdf_writer import XDFWriter
-
 from plume.decoder.record_reader import RecordReader
+from plume.export.xdf_writer import XDFWriter
 
 XDF_STREAM_XML_HEADER_TEMPLATE = """<?xml version="1.0"?>
 <info>
@@ -70,7 +69,3 @@ def export_xdf_from_record(
                     signal.values,
                     signal.time_s,
                 )
-
-
-if __name__ == "__main__":
-    export_xdf_from_record("tests/record.plm", "example.xdf")

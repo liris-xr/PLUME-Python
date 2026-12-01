@@ -1,14 +1,17 @@
 from __future__ import annotations
+
+from typing import TYPE_CHECKING, List, NamedTuple, Optional, Tuple
+
+from google.protobuf.message import Message
+
+from plume.proxy.state import HasState
+from plume.proxy.unity.asset_collection import AssetCollection
 from plume.proxy.unity.game_object_collection import GameObjectCollection
 from plume.proxy.unity.scene import Scene
 from plume.proxy.unity.scene_collection import SceneCollection
-from plume.proxy.unity.asset_collection import AssetCollection
 from plume.proxy.unity.xritk_interaction_collection import (
     XRITKInteractionCollection,
 )
-from plume.proxy.state import HasState
-from google.protobuf.message import Message
-from typing import List, NamedTuple, Optional, Tuple, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from plume.proxy.unity.component import Component

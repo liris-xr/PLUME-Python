@@ -4,11 +4,10 @@ from typing import (
     TYPE_CHECKING,
     Optional,
 )
-from plume.proxy.unity.component import Component
-from plume.proxy.unity.component import ComponentCollection
-from plume.proxy.unity.component.transform import Transform
-
 from uuid import UUID
+
+from plume.proxy.unity.component import Component, ComponentCollection
+from plume.proxy.unity.component.transform import Transform
 
 if TYPE_CHECKING:
     from plume.proxy.unity.scene import Scene
