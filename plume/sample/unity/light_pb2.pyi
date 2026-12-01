@@ -10,9 +10,19 @@ from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Map
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class LightUnit(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    LIGHT_UNIT_LUMEN: _ClassVar[LightUnit]
+    LIGHT_UNIT_UNSPECIFIED: _ClassVar[LightUnit]
+    LIGHT_UNIT_CANDELA: _ClassVar[LightUnit]
+    LIGHT_UNIT_LUX: _ClassVar[LightUnit]
+    LIGHT_UNIT_NITS: _ClassVar[LightUnit]
+    LIGHT_UNIT_EV100: _ClassVar[LightUnit]
+
 class LightType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     LIGHT_TYPE_SPOT: _ClassVar[LightType]
+    LIGHT_TYPE_UNSPECIFIED: _ClassVar[LightType]
     LIGHT_TYPE_DIRECTIONAL: _ClassVar[LightType]
     LIGHT_TYPE_POINT: _ClassVar[LightType]
     LIGHT_TYPE_AREA: _ClassVar[LightType]
@@ -22,18 +32,21 @@ class LightType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 class LightShape(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     LIGHT_SHAPE_CONE: _ClassVar[LightShape]
+    LIGHT_SHAPE_UNSPECIFIED: _ClassVar[LightShape]
     LIGHT_SHAPE_PYRAMID: _ClassVar[LightShape]
     LIGHT_SHAPE_BOX: _ClassVar[LightShape]
 
 class LightShadowCasterMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     LIGHT_SHADOW_CASTER_MODE_DEFAULT: _ClassVar[LightShadowCasterMode]
+    LIGHT_SHADOW_CASTER_MODE_UNSPECIFIED: _ClassVar[LightShadowCasterMode]
     LIGHT_SHADOW_CASTER_MODE_NON_LIGHTMAPPED_ONLY: _ClassVar[LightShadowCasterMode]
     LIGHT_SHADOW_CASTER_MODE_EVERYTHING: _ClassVar[LightShadowCasterMode]
 
 class LightShadowResolution(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     LIGHT_SHADOW_RESOLUTION_FROM_QUALITY_SETTINGS: _ClassVar[LightShadowResolution]
+    LIGHT_SHADOW_RESOLUTION_UNSPECIFIED: _ClassVar[LightShadowResolution]
     LIGHT_SHADOW_RESOLUTION_LOW: _ClassVar[LightShadowResolution]
     LIGHT_SHADOW_RESOLUTION_MEDIUM: _ClassVar[LightShadowResolution]
     LIGHT_SHADOW_RESOLUTION_HIGH: _ClassVar[LightShadowResolution]
@@ -42,26 +55,38 @@ class LightShadowResolution(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 class LightShadows(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     LIGHT_SHADOWS_NONE: _ClassVar[LightShadows]
+    LIGHT_SHADOWS_UNSPECIFIED: _ClassVar[LightShadows]
     LIGHT_SHADOWS_HARD: _ClassVar[LightShadows]
     LIGHT_SHADOWS_SOFT: _ClassVar[LightShadows]
+LIGHT_UNIT_LUMEN: LightUnit
+LIGHT_UNIT_UNSPECIFIED: LightUnit
+LIGHT_UNIT_CANDELA: LightUnit
+LIGHT_UNIT_LUX: LightUnit
+LIGHT_UNIT_NITS: LightUnit
+LIGHT_UNIT_EV100: LightUnit
 LIGHT_TYPE_SPOT: LightType
+LIGHT_TYPE_UNSPECIFIED: LightType
 LIGHT_TYPE_DIRECTIONAL: LightType
 LIGHT_TYPE_POINT: LightType
 LIGHT_TYPE_AREA: LightType
 LIGHT_TYPE_RECTANGLE: LightType
 LIGHT_TYPE_DISC: LightType
 LIGHT_SHAPE_CONE: LightShape
+LIGHT_SHAPE_UNSPECIFIED: LightShape
 LIGHT_SHAPE_PYRAMID: LightShape
 LIGHT_SHAPE_BOX: LightShape
 LIGHT_SHADOW_CASTER_MODE_DEFAULT: LightShadowCasterMode
+LIGHT_SHADOW_CASTER_MODE_UNSPECIFIED: LightShadowCasterMode
 LIGHT_SHADOW_CASTER_MODE_NON_LIGHTMAPPED_ONLY: LightShadowCasterMode
 LIGHT_SHADOW_CASTER_MODE_EVERYTHING: LightShadowCasterMode
 LIGHT_SHADOW_RESOLUTION_FROM_QUALITY_SETTINGS: LightShadowResolution
+LIGHT_SHADOW_RESOLUTION_UNSPECIFIED: LightShadowResolution
 LIGHT_SHADOW_RESOLUTION_LOW: LightShadowResolution
 LIGHT_SHADOW_RESOLUTION_MEDIUM: LightShadowResolution
 LIGHT_SHADOW_RESOLUTION_HIGH: LightShadowResolution
 LIGHT_SHADOW_RESOLUTION_VERY_HIGH: LightShadowResolution
 LIGHT_SHADOWS_NONE: LightShadows
+LIGHT_SHADOWS_UNSPECIFIED: LightShadows
 LIGHT_SHADOWS_HARD: LightShadows
 LIGHT_SHADOWS_SOFT: LightShadows
 
@@ -78,7 +103,7 @@ class LightDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class LightUpdate(_message.Message):
-    __slots__ = ("component", "enabled", "type", "shape", "intensity", "bounce_intensity", "range", "color", "color_temperature", "use_color_temperature", "spot_angle", "inner_spot_angle", "shadows", "shadow_strength", "shadow_resolution", "shadow_matrix_override", "use_shadow_matrix_override", "shadow_bias", "shadow_normal_bias", "shadow_near_plane", "use_view_frustum_for_shadow_caster_cull", "layer_shadow_cull_distances", "shadow_custom_resolution", "light_shadow_caster_mode", "rendering_layer_mask", "culling_mask", "bounding_sphere_override", "use_bounding_sphere_override", "cookie", "cookie_size", "flare")
+    __slots__ = ("component", "enabled", "type", "shape", "intensity", "bounce_intensity", "range", "color", "color_temperature", "use_color_temperature", "spot_angle", "inner_spot_angle", "shadows", "shadow_strength", "shadow_resolution", "shadow_matrix_override", "use_shadow_matrix_override", "shadow_bias", "shadow_normal_bias", "shadow_near_plane", "use_view_frustum_for_shadow_caster_cull", "layer_shadow_cull_distances", "shadow_custom_resolution", "light_shadow_caster_mode", "rendering_layer_mask", "culling_mask", "bounding_sphere_override", "use_bounding_sphere_override", "cookie", "cookie_size", "flare", "light_unit")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
     ENABLED_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
@@ -110,6 +135,7 @@ class LightUpdate(_message.Message):
     COOKIE_FIELD_NUMBER: _ClassVar[int]
     COOKIE_SIZE_FIELD_NUMBER: _ClassVar[int]
     FLARE_FIELD_NUMBER: _ClassVar[int]
+    LIGHT_UNIT_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
     enabled: bool
     type: LightType
@@ -141,7 +167,8 @@ class LightUpdate(_message.Message):
     cookie: _identifiers_pb2.AssetIdentifier
     cookie_size: float
     flare: _identifiers_pb2.AssetIdentifier
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., enabled: bool = ..., type: _Optional[_Union[LightType, str]] = ..., shape: _Optional[_Union[LightShape, str]] = ..., intensity: _Optional[float] = ..., bounce_intensity: _Optional[float] = ..., range: _Optional[float] = ..., color: _Optional[_Union[_color_pb2.Color, _Mapping]] = ..., color_temperature: _Optional[float] = ..., use_color_temperature: bool = ..., spot_angle: _Optional[float] = ..., inner_spot_angle: _Optional[float] = ..., shadows: _Optional[_Union[LightShadows, str]] = ..., shadow_strength: _Optional[float] = ..., shadow_resolution: _Optional[_Union[LightShadowResolution, str]] = ..., shadow_matrix_override: _Optional[_Union[_matrix4x4_pb2.Matrix4x4, _Mapping]] = ..., use_shadow_matrix_override: bool = ..., shadow_bias: _Optional[float] = ..., shadow_normal_bias: _Optional[float] = ..., shadow_near_plane: _Optional[float] = ..., use_view_frustum_for_shadow_caster_cull: bool = ..., layer_shadow_cull_distances: _Optional[_Union[LayerShadowCullDistances, _Mapping]] = ..., shadow_custom_resolution: _Optional[int] = ..., light_shadow_caster_mode: _Optional[_Union[LightShadowCasterMode, str]] = ..., rendering_layer_mask: _Optional[int] = ..., culling_mask: _Optional[int] = ..., bounding_sphere_override: _Optional[_Union[_vector4_pb2.Vector4, _Mapping]] = ..., use_bounding_sphere_override: bool = ..., cookie: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., cookie_size: _Optional[float] = ..., flare: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ...) -> None: ...
+    light_unit: LightUnit
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., enabled: bool = ..., type: _Optional[_Union[LightType, str]] = ..., shape: _Optional[_Union[LightShape, str]] = ..., intensity: _Optional[float] = ..., bounce_intensity: _Optional[float] = ..., range: _Optional[float] = ..., color: _Optional[_Union[_color_pb2.Color, _Mapping]] = ..., color_temperature: _Optional[float] = ..., use_color_temperature: bool = ..., spot_angle: _Optional[float] = ..., inner_spot_angle: _Optional[float] = ..., shadows: _Optional[_Union[LightShadows, str]] = ..., shadow_strength: _Optional[float] = ..., shadow_resolution: _Optional[_Union[LightShadowResolution, str]] = ..., shadow_matrix_override: _Optional[_Union[_matrix4x4_pb2.Matrix4x4, _Mapping]] = ..., use_shadow_matrix_override: bool = ..., shadow_bias: _Optional[float] = ..., shadow_normal_bias: _Optional[float] = ..., shadow_near_plane: _Optional[float] = ..., use_view_frustum_for_shadow_caster_cull: bool = ..., layer_shadow_cull_distances: _Optional[_Union[LayerShadowCullDistances, _Mapping]] = ..., shadow_custom_resolution: _Optional[int] = ..., light_shadow_caster_mode: _Optional[_Union[LightShadowCasterMode, str]] = ..., rendering_layer_mask: _Optional[int] = ..., culling_mask: _Optional[int] = ..., bounding_sphere_override: _Optional[_Union[_vector4_pb2.Vector4, _Mapping]] = ..., use_bounding_sphere_override: bool = ..., cookie: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., cookie_size: _Optional[float] = ..., flare: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., light_unit: _Optional[_Union[LightUnit, str]] = ...) -> None: ...
 
 class LayerShadowCullDistances(_message.Message):
     __slots__ = ("distances",)

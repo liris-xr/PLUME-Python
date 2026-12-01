@@ -19,6 +19,18 @@ class TMPTextDestroy(_message.Message):
     component: _identifiers_pb2.ComponentIdentifier
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
+class TextMeshProCreate(_message.Message):
+    __slots__ = ("component",)
+    COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    component: _identifiers_pb2.ComponentIdentifier
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
+
+class TextMeshProDestroy(_message.Message):
+    __slots__ = ("component",)
+    COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    component: _identifiers_pb2.ComponentIdentifier
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
+
 class TMPTextUpdate(_message.Message):
     __slots__ = ("component", "text", "font", "font_style", "font_size", "auto_size", "font_size_min", "font_size_max", "color", "character_spacing", "word_spacing", "line_spacing", "paragraph_spacing", "wrapping_enabled", "alignment", "overflow", "horizontal_mapping", "vertical_mapping", "margin")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]

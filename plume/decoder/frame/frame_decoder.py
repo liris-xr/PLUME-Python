@@ -10,6 +10,7 @@ from plume.decoder.frame.frame_data_decoder_registry import (
     get_frame_data_decoder,
 )
 
+from plume.decoder.record_metadata_decoder import find_keyframe_offset
 from plume.decoder.sample_stream_reader import SampleStreamReader
 from plume.proxy.unity.asset import Asset
 from plume.proxy.unity.frame import Frame
@@ -23,7 +24,7 @@ from google.protobuf import symbol_database
 from uuid import UUID
 from warnings import warn
 
-from typing import TypeVar, Type, Iterator
+from typing import TypeVar, Type, Iterator, Optional
 
 symbol_database = symbol_database.Default()
 
@@ -32,12 +33,27 @@ TV = TypeVar("TV", bound=Component)
 
 
 class FrameDecoder(Iterator[Frame]):
+    """Decodes the frames of a record, as the state of the scenes after each.
+
+    The same frame object is updated and returned at each step.
+    """
+
     _stream_reader: SampleStreamReader
     _decoded_frame: Frame
 
-    def __init__(self, filepath: str):
+    def __init__(self, filepath: str, start_ns: Optional[int] = None):
+        """
+        Args:
+            filepath: The record file.
+            start_ns: Time of the first frame to return. Decoding starts from
+                the last keyframe before it, when the record has keyframes.
+        """
         self._filepath = filepath
-        self._stream_reader = SampleStreamReader.open(self._filepath)
+        self._start_ns = start_ns
+        offset = (
+            0 if start_ns is None else find_keyframe_offset(filepath, start_ns)
+        )
+        self._stream_reader = SampleStreamReader.open(self._filepath, offset)
         self._decoded_frame = Frame()
 
     def __enter__(self):
@@ -50,14 +66,18 @@ class FrameDecoder(Iterator[Frame]):
         self._stream_reader.close()
 
     def __next__(self) -> Frame:
-        frame_sample, time_ns = self._stream_reader.parse_next(FrameSample)
+        while True:
+            frame_sample, time_ns = self._stream_reader.parse_next(FrameSample)
 
-        if frame_sample is None:
-            raise StopIteration
+            if frame_sample is None:
+                raise StopIteration
 
-        self._decoded_frame._xritk_interactions._clear()
-        decode_frame(self._decoded_frame, frame_sample, time_ns)
-        return self._decoded_frame
+            self._decoded_frame._xritk_interactions._clear()
+            decode_frame(self._decoded_frame, frame_sample, time_ns)
+
+            # Frames before the start only build the state.
+            if self._start_ns is None or time_ns >= self._start_ns:
+                return self._decoded_frame
 
 
 def decode_frame(frame: Frame, frame_sample: FrameSample, time_ns: int):
@@ -65,10 +85,14 @@ def decode_frame(frame: Frame, frame_sample: FrameSample, time_ns: int):
     frame._time_ns = time_ns
 
     for data in frame_sample.data:
+        # Samples of types without a decoder are not part of the frame model.
         try:
             data_type = symbol_database.GetSymbol(data.TypeName())
             frame_data_decoder = get_frame_data_decoder(data_type)
+        except KeyError:
+            continue
 
+        try:
             parsed_data = data_type()
             success = data.Unpack(parsed_data)
 
@@ -85,9 +109,44 @@ def decode_frame(frame: Frame, frame_sample: FrameSample, time_ns: int):
             )
             continue
 
+    _apply_sibling_indices(frame)
 
-def get_or_create_scene(frame: Frame, scene_id: SceneIdentifier) -> Scene:
-    scene = frame.scenes.with_guid(scene_id.guid)
+
+def _apply_sibling_indices(frame: Frame):
+    """Places the moved transforms at their recorded index.
+
+    Only moved transforms record their index, a position among the final
+    siblings, some of which are created or parented later in the frame. Once
+    the frame is decoded, the moved ones go after their siblings, which keep
+    their order, then to their index in increasing order.
+    """
+    moved = {
+        t: index
+        for t, index in frame._pending_sibling_indices
+        if t in t._siblings()
+    }
+    frame._pending_sibling_indices.clear()
+
+    for t in moved:
+        siblings = t._siblings()
+        siblings.remove(t)
+        siblings.append(t)
+
+    for t, index in sorted(moved.items(), key=lambda m: m[1]):
+        siblings = t._siblings()
+        siblings.remove(t)
+        siblings.insert(index, t)
+
+
+def get_or_create_scene(
+    frame: Frame, scene_id: SceneIdentifier
+) -> Optional[Scene]:
+    """Returns the loaded scene instance, created if not loaded yet.
+
+    Keyframes record the loads of every loaded scene again: a load of a loaded
+    scene returns it.
+    """
+    scene = frame.scenes.with_runtime_id(scene_id.runtime_id)
 
     if scene is None:
         scene_guid = UUID(scene_id.guid)
@@ -99,6 +158,7 @@ def get_or_create_scene(frame: Frame, scene_id: SceneIdentifier) -> Scene:
             guid=scene_guid,
             name=scene_id.name,
             asset_bundle_path=scene_id.asset_bundle_path,
+            runtime_id=scene_id.runtime_id,
         )
         frame.scenes._add(scene)
 
@@ -107,13 +167,12 @@ def get_or_create_scene(frame: Frame, scene_id: SceneIdentifier) -> Scene:
 
 def get_or_create_game_object(
     frame: Frame, game_object_id: GameObjectIdentifier
-) -> GameObject:
-    scene = get_or_create_scene(frame, game_object_id.scene)
+) -> Optional[GameObject]:
+    """Returns the game object with its transform, created if unknown.
 
-    if scene is None:
-        return None
-
-    game_object = scene.game_objects.with_guid(game_object_id.guid)
+    Its scene is set by GameObjectUpdate.scene, recorded with its creation.
+    """
+    game_object = frame.game_objects.with_guid(game_object_id.guid)
 
     if game_object is None:
         game_object_guid = UUID(game_object_id.guid)
@@ -121,11 +180,8 @@ def get_or_create_game_object(
         if game_object_guid == NULL_GUID:
             return None
 
-        game_object = GameObject(
-            guid=game_object_guid,
-            scene=scene,
-        )
-        scene.game_objects._add(game_object)
+        game_object = GameObject(guid=game_object_guid)
+        frame.game_objects._add(game_object)
 
     transform = game_object.components.with_guid(game_object_id.transform_guid)
 
@@ -143,7 +199,9 @@ def get_or_create_component(
     frame: Frame,
     component_id: ComponentIdentifier,
     component_proxy_type: Type[TV],
-) -> TV:
+) -> Optional[TV]:
+    """Returns the component, created if unknown, or None if it has another
+    type."""
     game_object = get_or_create_game_object(frame, component_id.game_object)
 
     if game_object is None:
@@ -151,25 +209,25 @@ def get_or_create_component(
 
     component = game_object.components.with_guid(component_id.guid)
 
-    if component is not None and not isinstance(
-        component, component_proxy_type
-    ):
+    if component is not None:
+        if isinstance(component, component_proxy_type):
+            return component
+
         warn(
             f"Found component with guid {component_id.guid} but it is not of the expected type {component_proxy_type.__name__}"
         )
+        return None
 
-    if component is None:
-        component_guid = UUID(component_id.guid)
+    component_guid = UUID(component_id.guid)
 
-        if component_guid == NULL_GUID:
-            return None
+    if component_guid == NULL_GUID:
+        return None
 
-        component = component_proxy_type(
-            guid=component_guid,
-            game_object=game_object,
-        )
-        game_object.components._add(component)
-
+    component = component_proxy_type(
+        guid=component_guid,
+        game_object=game_object,
+    )
+    game_object.components._add(component)
     return component
 
 
@@ -191,44 +249,85 @@ def get_or_create_asset(frame: Frame, asset_id: AssetIdentifier) -> None:
     return asset
 
 
+def move_game_object_to_scene(game_object: GameObject, scene: Optional[Scene]):
+    if game_object.scene is scene:
+        return
+
+    # Only a root moves among the roots: the scenes of its descendants are
+    # recorded too, and they keep their place under their parent.
+    transform = game_object.transform
+    is_root = transform is not None and transform._parent is None
+    if is_root:
+        _detach(transform)
+
+    if game_object.scene is not None:
+        game_object.scene.game_objects._remove_by_guid(game_object.guid)
+
+    if scene is not None:
+        scene.game_objects._add(game_object)
+
+    game_object._scene = scene
+    if is_root:
+        _attach(transform)
+
+
+def set_parent(transform: Transform, parent: Optional[Transform]) -> None:
+    """Reparents the transform, last among its new siblings."""
+    if transform._parent is parent:
+        return
+
+    _detach(transform)
+    transform._parent = parent
+    _attach(transform)
+    transform._invalidate_cached_world_matrix()
+
+
+def _detach(transform: Optional[Transform]):
+    if transform is not None and transform in transform._siblings():
+        transform._siblings().remove(transform)
+
+
+def _attach(transform: Transform):
+    transform._siblings().append(transform)
+
+
 def destroy_scene(frame: Frame, scene_id: SceneIdentifier) -> bool:
-    scene = frame.scenes.with_guid(scene_id.guid)
+    scene = frame.scenes.with_runtime_id(scene_id.runtime_id)
 
     if scene is None:
         return False
 
-    frame.scenes._remove_by_guid(scene)
+    # Unloading destroys the scene's game objects.
+    for game_object in list(scene.game_objects):
+        _destroy(frame, game_object)
+
+    if frame.active_scene is scene:
+        frame._active_scene = None
+
+    frame.scenes._remove(scene)
     return True
 
 
 def destroy_game_object(
     frame: Frame, game_object_id: GameObjectIdentifier
 ) -> bool:
-    scene = frame.scenes.with_guid(game_object_id.scene.guid)
-
-    if scene is None:
-        return False
-
-    game_object = scene.game_objects.with_guid(game_object_id.guid)
+    game_object = frame.game_objects.with_guid(game_object_id.guid)
 
     if game_object is None:
         return False
 
-    scene.game_objects._remove_by_guid(game_object)
-
-    for component in game_object.components:
-        game_object.components._remove_by_guid(component.guid)
-
+    _destroy(frame, game_object)
     return True
 
 
+def _destroy(frame: Frame, game_object: GameObject):
+    _detach(game_object.transform)
+    move_game_object_to_scene(game_object, None)
+    frame.game_objects._remove_by_guid(game_object.guid)
+
+
 def destroy_component(frame: Frame, component_id: ComponentIdentifier) -> bool:
-    scene = frame.scenes.with_guid(component_id.game_object.scene.guid)
-
-    if scene is None:
-        return False
-
-    game_object = scene.game_objects.with_guid(component_id.game_object.guid)
+    game_object = frame.game_objects.with_guid(component_id.game_object.guid)
 
     if game_object is None:
         return False
@@ -238,5 +337,7 @@ def destroy_component(frame: Frame, component_id: ComponentIdentifier) -> bool:
     if component is None:
         return False
 
-    game_object.components._remove_by_guid(component)
-    return True
+    if isinstance(component, Transform):
+        _detach(component)
+
+    return game_object.components._remove_by_guid(component.guid)

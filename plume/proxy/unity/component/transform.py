@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 class Transform(Component):
     _parent: Optional[Transform]
     _children: List[Transform]
-    _sibling_index: int
     _local_position: Vector3
     _local_rotation: Quaternion
     _local_scale: Vector3
@@ -27,7 +26,6 @@ class Transform(Component):
         game_object: GameObject,
         parent: Optional[Transform] = None,
         children: Optional[List[Transform]] = None,
-        sibling_index: int = 0,
         local_position: Optional[Vector3] = None,
         local_rotation: Optional[Quaternion] = None,
         local_scale: Optional[Vector3] = None,
@@ -35,7 +33,6 @@ class Transform(Component):
         super().__init__(guid, game_object)
         self._parent = parent
         self._children = children if children else []
-        self._sibling_index = sibling_index
         self._local_position = (
             local_position if local_position else Vector3(0, 0, 0)
         )
@@ -95,7 +92,17 @@ class Transform(Component):
 
     @property
     def sibling_index(self) -> int:
-        return self._sibling_index
+        """The index among its parent's children, or its scene's roots."""
+        siblings = self._siblings()
+        return siblings.index(self) if self in siblings else 0
+
+    def _siblings(self) -> List[Transform]:
+        """Its parent's children, or its scene's roots; a new empty list if
+        it has neither."""
+        if self._parent is not None:
+            return self._parent._children
+        scene = self.game_object.scene
+        return scene._roots if scene is not None else []
 
     @property
     def local_position(self) -> Vector3:
@@ -110,4 +117,4 @@ class Transform(Component):
         return self._local_scale
 
     def __repr__(self):
-        return f"Transform(guid={self.guid}, sibling_index={self._sibling_index}, local_position={self._local_position}, local_rotation={self._local_rotation}, local_scale={self._local_scale})"
+        return f"Transform(guid={self.guid}, sibling_index={self.sibling_index}, local_position={self._local_position}, local_rotation={self._local_rotation}, local_scale={self._local_scale})"

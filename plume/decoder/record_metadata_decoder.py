@@ -2,8 +2,13 @@ from plume.proxy.record_metadata import RecordMetadata, RecorderVersion
 
 from plume.decoder.sample_stream_reader import SampleStreamReader
 from plume.sample.record_pb2 import RecordMetadata as RecordMetadataSample
+from plume.sample.record_pb2 import RecordMetrics
 
 import datetime
+from warnings import warn
+
+from delimited_protobuf import read as _read_delimited
+from google.protobuf.message import DecodeError
 
 
 def decode_record_metadata(filepath: str) -> RecordMetadata:
@@ -27,3 +32,34 @@ def decode_record_metadata(filepath: str) -> RecordMetadata:
                 name=metadata_sample.name,
                 extra_metadata=metadata_sample.extra_metadata,
             )
+
+
+def decode_record_metrics(filepath: str) -> RecordMetrics:
+    """Reads the metrics of the record from its .meta file.
+
+    Raises:
+        FileNotFoundError: If the record has no .meta file.
+        DecodeError: If the .meta file is truncated or corrupt.
+    """
+    with open(filepath + ".meta", "rb") as f:
+        _read_delimited(f, RecordMetadataSample)
+        return _read_delimited(f, RecordMetrics)
+
+
+def find_keyframe_offset(filepath: str, time_ns: int) -> int:
+    """Returns the offset in the record file of the last keyframe before the
+    time, from which the record can be decoded, or 0 if there is none."""
+    # The .meta is rewritten in place while recording: a crash can leave it
+    # partly written.
+    try:
+        keyframes = decode_record_metrics(filepath).keyframes
+    except (OSError, DecodeError) as e:
+        warn(
+            f"Unreadable .meta file for {filepath} ({e}): decoding from "
+            "the start."
+        )
+        return 0
+
+    return max(
+        (k.offset for k in keyframes if k.timestamp <= time_ns), default=0
+    )

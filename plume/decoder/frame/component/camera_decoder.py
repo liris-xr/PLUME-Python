@@ -36,6 +36,9 @@ class CameraUpdateDecoder(FrameDataDecoder[CameraUpdate]):
     def decode(self, frame: Frame, data: CameraUpdate):
         camera = get_or_create_component(frame, data.component, Camera)
 
+        if camera is None:
+            return
+
         if data.HasField("near_clip_plane"):
             camera._near_clip_plane = data.near_clip_plane
         if data.HasField("far_clip_plane"):

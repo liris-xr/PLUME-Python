@@ -162,7 +162,6 @@ class XDFWriter:
     def __init__(self, filepath: str, start_time: datetime.datetime):
         self.output = open(filepath, "wb")
         self.next_stream_id = 1  # LSL stream id always starts from 1
-        self.stream_info_to_id: Dict[XDFStreamInfo, int] = {}
         self.id_to_stream_info: Dict[int, XDFStreamInfo] = {}
         self._write_file_header("1.0", start_time)
 
@@ -176,14 +175,9 @@ class XDFWriter:
         self._write_stream_footers()
         self.output.close()
 
-    def get_or_create_stream(self, stream_xml_header: str) -> int:
+    def create_stream(self, stream_xml_header: str) -> int:
         stream_info = XDFStreamInfo(stream_xml_header)
-
-        if stream_info in self.stream_info_to_id:
-            return self.stream_info_to_id[stream_info]
-
         stream_id = self.next_stream_id
-        self.stream_info_to_id[stream_info] = stream_id
         self.id_to_stream_info[stream_id] = stream_info
         self.next_stream_id += 1
 

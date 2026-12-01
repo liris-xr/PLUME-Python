@@ -20,6 +20,7 @@ class LslStreamDecoder(Iterator[LslStreamSample]):
     def __init__(self, filepath: str):
         self._stream_reader = SampleStreamReader.open(filepath)
         self._streams_info: Dict[str, LslStreamInfo] = {}
+        self._unknown_stream_ids = set()
 
     def close(self):
         self._stream_reader.close()
@@ -39,19 +40,28 @@ class LslStreamDecoder(Iterator[LslStreamSample]):
                         self._decode_stream_open(signal_sample)
                     )
             elif isinstance(signal_sample, StreamSample):
-                if signal_sample.stream_id not in self._streams_info:
-                    warn(
-                        f"Stream {signal_sample.stream_id} not found in stream open"
-                    )
-                    stream_info = None
-                else:
-                    stream_info = self._streams_info[signal_sample.stream_id]
-
+                stream_id = signal_sample.stream_id
+                stream_info = self._streams_info.get(stream_id)
                 values_field = signal_sample.WhichOneof("values")
-                values = getattr(signal_sample, values_field).value
+
+                # Without its stream's info (e.g. a truncated record), a sample
+                # cannot be interpreted.
+                if stream_info is None:
+                    if stream_id not in self._unknown_stream_ids:
+                        self._unknown_stream_ids.add(stream_id)
+                        warn(
+                            f"No info for stream {stream_id}: its samples are skipped."
+                        )
+                    continue
+
+                if values_field is None:
+                    continue
 
                 return LslStreamSample(
-                    stream_info=stream_info, time_ns=time_ns, values=values
+                    stream_id=stream_id,
+                    stream_info=stream_info,
+                    time_ns=time_ns,
+                    values=getattr(signal_sample, values_field).value,
                 )
 
     def _decode_stream_open(self, stream_open: StreamOpen) -> LslStreamInfo:

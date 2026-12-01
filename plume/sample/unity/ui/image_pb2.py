@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!plume/sample/unity/ui/image.proto\x12\x15plume.sample.unity.ui\x1a$plume/sample/unity/identifiers.proto\"T\n\x0bImageCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"U\n\x0cImageDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xe5\x01\n\x0bImageUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12@\n\x06sprite\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x06sprite\x88\x01\x01\x12\x39\n\x04type\x18\x03 \x01(\x0e\x32 .plume.sample.unity.ui.ImageTypeH\x01R\x04type\x88\x01\x01\x42\t\n\x07_spriteB\x07\n\x05_type*f\n\tImageType\x12\x15\n\x11IMAGE_TYPE_SIMPLE\x10\x00\x12\x15\n\x11IMAGE_TYPE_SLICED\x10\x01\x12\x14\n\x10IMAGE_TYPE_TILED\x10\x02\x12\x15\n\x11IMAGE_TYPE_FILLED\x10\x03\x42\x18\xaa\x02\x15PLUME.Sample.Unity.UIb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!plume/sample/unity/ui/image.proto\x12\x15plume.sample.unity.ui\x1a$plume/sample/unity/identifiers.proto\"T\n\x0bImageCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"U\n\x0cImageDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\x88\x06\n\x0bImageUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12@\n\x06sprite\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x06sprite\x88\x01\x01\x12\x39\n\x04type\x18\x03 \x01(\x0e\x32 .plume.sample.unity.ui.ImageTypeH\x01R\x04type\x88\x01\x01\x12,\n\x0fpreserve_aspect\x18\x04 \x01(\x08H\x02R\x0epreserveAspect\x88\x01\x01\x12$\n\x0b\x66ill_center\x18\x05 \x01(\x08H\x03R\nfillCenter\x88\x01\x01\x12L\n\x0b\x66ill_method\x18\x06 \x01(\x0e\x32&.plume.sample.unity.ui.ImageFillMethodH\x04R\nfillMethod\x88\x01\x01\x12$\n\x0b\x66ill_amount\x18\x07 \x01(\x02H\x05R\nfillAmount\x88\x01\x01\x12*\n\x0e\x66ill_clockwise\x18\x08 \x01(\x08H\x06R\rfillClockwise\x88\x01\x01\x12$\n\x0b\x66ill_origin\x18\t \x01(\x05H\x07R\nfillOrigin\x88\x01\x01\x12+\n\x0fuse_sprite_mesh\x18\n \x01(\x08H\x08R\ruseSpriteMesh\x88\x01\x01\x12@\n\x1apixels_per_unit_multiplier\x18\x0b \x01(\x02H\tR\x17pixelsPerUnitMultiplier\x88\x01\x01\x42\t\n\x07_spriteB\x07\n\x05_typeB\x12\n\x10_preserve_aspectB\x0e\n\x0c_fill_centerB\x0e\n\x0c_fill_methodB\x0e\n\x0c_fill_amountB\x11\n\x0f_fill_clockwiseB\x0e\n\x0c_fill_originB\x12\n\x10_use_sprite_meshB\x1d\n\x1b_pixels_per_unit_multiplier*\x8b\x01\n\tImageType\x12\x15\n\x11IMAGE_TYPE_SIMPLE\x10\x00\x12#\n\x16IMAGE_TYPE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12\x15\n\x11IMAGE_TYPE_SLICED\x10\x01\x12\x14\n\x10IMAGE_TYPE_TILED\x10\x02\x12\x15\n\x11IMAGE_TYPE_FILLED\x10\x03*\xb8\x01\n\x0fImageFillMethod\x12 \n\x1cIMAGE_FILL_METHOD_HORIZONTAL\x10\x00\x12\x1e\n\x1aIMAGE_FILL_METHOD_VERTICAL\x10\x01\x12\x1f\n\x1bIMAGE_FILL_METHOD_RADIAL_90\x10\x02\x12 \n\x1cIMAGE_FILL_METHOD_RADIAL_180\x10\x03\x12 \n\x1cIMAGE_FILL_METHOD_RADIAL_360\x10\x04\x42\x18\xaa\x02\x15PLUME.Sample.Unity.UIb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,12 +33,14 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.ui.image
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\025PLUME.Sample.Unity.UI'
-  _globals['_IMAGETYPE']._serialized_start=503
-  _globals['_IMAGETYPE']._serialized_end=605
+  _globals['_IMAGETYPE']._serialized_start=1051
+  _globals['_IMAGETYPE']._serialized_end=1190
+  _globals['_IMAGEFILLMETHOD']._serialized_start=1193
+  _globals['_IMAGEFILLMETHOD']._serialized_end=1377
   _globals['_IMAGECREATE']._serialized_start=98
   _globals['_IMAGECREATE']._serialized_end=182
   _globals['_IMAGEDESTROY']._serialized_start=184
   _globals['_IMAGEDESTROY']._serialized_end=269
   _globals['_IMAGEUPDATE']._serialized_start=272
-  _globals['_IMAGEUPDATE']._serialized_end=501
+  _globals['_IMAGEUPDATE']._serialized_end=1048
 # @@protoc_insertion_point(module_scope)

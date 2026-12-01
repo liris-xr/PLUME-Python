@@ -14,11 +14,13 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class Alignment(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     ALIGNMENT_VIEW: _ClassVar[Alignment]
+    ALIGNMENT_UNSPECIFIED: _ClassVar[Alignment]
     ALIGNMENT_TRANSFORM_Z: _ClassVar[Alignment]
 
 class TextureMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     TEXTURE_MODE_STRETCH: _ClassVar[TextureMode]
+    TEXTURE_MODE_UNSPECIFIED: _ClassVar[TextureMode]
     TEXTURE_MODE_TILE: _ClassVar[TextureMode]
     TEXTURE_MODE_DISTRIBUTE_PER_SEGMENT: _ClassVar[TextureMode]
     TEXTURE_MODE_REPEAT_PER_SEGMENT: _ClassVar[TextureMode]
@@ -27,16 +29,20 @@ class TextureMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 class MaskInteraction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     MASK_INTERACTION_NONE: _ClassVar[MaskInteraction]
+    MASK_INTERACTION_UNSPECIFIED: _ClassVar[MaskInteraction]
     MASK_INTERACTION_VISIBLE_INSIDE: _ClassVar[MaskInteraction]
     MASK_INTERACTION_VISIBLE_OUTSIDE: _ClassVar[MaskInteraction]
 ALIGNMENT_VIEW: Alignment
+ALIGNMENT_UNSPECIFIED: Alignment
 ALIGNMENT_TRANSFORM_Z: Alignment
 TEXTURE_MODE_STRETCH: TextureMode
+TEXTURE_MODE_UNSPECIFIED: TextureMode
 TEXTURE_MODE_TILE: TextureMode
 TEXTURE_MODE_DISTRIBUTE_PER_SEGMENT: TextureMode
 TEXTURE_MODE_REPEAT_PER_SEGMENT: TextureMode
 TEXTURE_MODE_STATIC: TextureMode
 MASK_INTERACTION_NONE: MaskInteraction
+MASK_INTERACTION_UNSPECIFIED: MaskInteraction
 MASK_INTERACTION_VISIBLE_INSIDE: MaskInteraction
 MASK_INTERACTION_VISIBLE_OUTSIDE: MaskInteraction
 
@@ -51,6 +57,14 @@ class LineRendererDestroy(_message.Message):
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
+
+class LineRendererPositionsUpdate(_message.Message):
+    __slots__ = ("component", "positions")
+    COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    POSITIONS_FIELD_NUMBER: _ClassVar[int]
+    component: _identifiers_pb2.ComponentIdentifier
+    positions: _containers.RepeatedScalarFieldContainer[float]
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., positions: _Optional[_Iterable[float]] = ...) -> None: ...
 
 class LineRendererUpdate(_message.Message):
     __slots__ = ("component", "loop", "width_curve", "width_multiplier", "positions", "color", "corner_vertices", "end_cap_vertices", "alignment", "texture_mode", "texture_scale", "shadow_bias", "generate_lighting_data", "use_world_space", "mask_interaction")

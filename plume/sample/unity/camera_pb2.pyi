@@ -16,6 +16,7 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class CameraGateFitMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     CAMERA_GATE_FIT_MODE_NONE: _ClassVar[CameraGateFitMode]
+    CAMERA_GATE_FIT_MODE_UNSPECIFIED: _ClassVar[CameraGateFitMode]
     CAMERA_GATE_FIT_MODE_VERTICAL: _ClassVar[CameraGateFitMode]
     CAMERA_GATE_FIT_MODE_HORIZONTAL: _ClassVar[CameraGateFitMode]
     CAMERA_GATE_FIT_MODE_FILL: _ClassVar[CameraGateFitMode]
@@ -24,15 +25,18 @@ class CameraGateFitMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 class CameraStereoTargetEyeMask(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     CAMERA_STEREO_TARGET_EYE_MASK_NONE: _ClassVar[CameraStereoTargetEyeMask]
+    CAMERA_STEREO_TARGET_EYE_MASK_UNSPECIFIED: _ClassVar[CameraStereoTargetEyeMask]
     CAMERA_STEREO_TARGET_EYE_MASK_LEFT: _ClassVar[CameraStereoTargetEyeMask]
     CAMERA_STEREO_TARGET_EYE_MASK_RIGHT: _ClassVar[CameraStereoTargetEyeMask]
     CAMERA_STEREO_TARGET_EYE_MASK_BOTH: _ClassVar[CameraStereoTargetEyeMask]
 CAMERA_GATE_FIT_MODE_NONE: CameraGateFitMode
+CAMERA_GATE_FIT_MODE_UNSPECIFIED: CameraGateFitMode
 CAMERA_GATE_FIT_MODE_VERTICAL: CameraGateFitMode
 CAMERA_GATE_FIT_MODE_HORIZONTAL: CameraGateFitMode
 CAMERA_GATE_FIT_MODE_FILL: CameraGateFitMode
 CAMERA_GATE_FIT_MODE_OVERSCAN: CameraGateFitMode
 CAMERA_STEREO_TARGET_EYE_MASK_NONE: CameraStereoTargetEyeMask
+CAMERA_STEREO_TARGET_EYE_MASK_UNSPECIFIED: CameraStereoTargetEyeMask
 CAMERA_STEREO_TARGET_EYE_MASK_LEFT: CameraStereoTargetEyeMask
 CAMERA_STEREO_TARGET_EYE_MASK_RIGHT: CameraStereoTargetEyeMask
 CAMERA_STEREO_TARGET_EYE_MASK_BOTH: CameraStereoTargetEyeMask

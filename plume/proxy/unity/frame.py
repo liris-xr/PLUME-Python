@@ -1,18 +1,27 @@
 from __future__ import annotations
+from plume.proxy.unity.game_object_collection import GameObjectCollection
+from plume.proxy.unity.scene import Scene
 from plume.proxy.unity.scene_collection import SceneCollection
 from plume.proxy.unity.asset_collection import AssetCollection
 from plume.proxy.unity.xritk_interaction_collection import (
     XRITKInteractionCollection,
 )
-from typing import Optional
+from typing import List, Optional, Tuple, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from plume.proxy.unity.component.transform import Transform
 
 
 class Frame:
     _time_ns: int
     _frame_number: int
     _scenes: SceneCollection
+    _active_scene: Optional[Scene]
+    _game_objects: GameObjectCollection
     _assets: AssetCollection
     _xritk_interactions: XRITKInteractionCollection
+    # Applied once the whole frame is decoded.
+    _pending_sibling_indices: List[Tuple[Transform, int]]
 
     def __init__(
         self,
@@ -25,6 +34,9 @@ class Frame:
         self._time_ns = time_ns
         self._frame_number = frame_number
         self._scenes = scenes if scenes else SceneCollection()
+        self._active_scene = None
+        self._game_objects = GameObjectCollection()
+        self._pending_sibling_indices = []
         self._assets = assets if assets else AssetCollection()
         self._xritk_interactions = (
             xritk_interactions
@@ -39,6 +51,15 @@ class Frame:
     @property
     def scenes(self) -> SceneCollection:
         return self._scenes
+
+    @property
+    def active_scene(self) -> Optional[Scene]:
+        return self._active_scene
+
+    @property
+    def game_objects(self) -> GameObjectCollection:
+        """Every game object, whatever its scene."""
+        return self._game_objects
 
     @property
     def assets(self) -> AssetCollection:

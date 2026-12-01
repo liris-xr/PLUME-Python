@@ -47,7 +47,7 @@ def export_xdf_from_record(
                 channel_format="string",
                 nominal_srate=0.0,
             )
-            markers_stream_id = xdf_writer.get_or_create_stream(
+            markers_stream_id = xdf_writer.create_stream(
                 markers_stream_xml_header
             )
 
@@ -57,12 +57,18 @@ def export_xdf_from_record(
                         markers_stream_id, marker.label, marker.time_s
                     )
 
+            xdf_stream_ids = {}
             for signal in record_reader.signals:
-                stream_id = xdf_writer.get_or_create_stream(
-                    signal.stream_info.raw_xml_header
-                )
+                if signal.stream_id not in xdf_stream_ids:
+                    xdf_stream_ids[signal.stream_id] = (
+                        xdf_writer.create_stream(
+                            signal.stream_info.raw_xml_header
+                        )
+                    )
                 xdf_writer.write_stream_sample(
-                    stream_id, signal.values, signal.time_s
+                    xdf_stream_ids[signal.stream_id],
+                    signal.values,
+                    signal.time_s,
                 )
 
 

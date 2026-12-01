@@ -19,32 +19,26 @@ class SkinnedMeshRendererDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class SkinnedMeshRendererUpdate(_message.Message):
-    __slots__ = ("component", "mesh", "root_bone", "bones", "blend_shape_weights")
+    __slots__ = ("component", "mesh", "root_bone", "bones")
     class Bones(_message.Message):
         __slots__ = ("ids",)
         IDS_FIELD_NUMBER: _ClassVar[int]
         ids: _containers.RepeatedCompositeFieldContainer[_identifiers_pb2.ComponentIdentifier]
         def __init__(self, ids: _Optional[_Iterable[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]]] = ...) -> None: ...
-    class BlendShapeWeights(_message.Message):
-        __slots__ = ("weights",)
-        class BlendShapeWeight(_message.Message):
-            __slots__ = ("index", "weight")
-            INDEX_FIELD_NUMBER: _ClassVar[int]
-            WEIGHT_FIELD_NUMBER: _ClassVar[int]
-            index: int
-            weight: float
-            def __init__(self, index: _Optional[int] = ..., weight: _Optional[float] = ...) -> None: ...
-        WEIGHTS_FIELD_NUMBER: _ClassVar[int]
-        weights: _containers.RepeatedCompositeFieldContainer[SkinnedMeshRendererUpdate.BlendShapeWeights.BlendShapeWeight]
-        def __init__(self, weights: _Optional[_Iterable[_Union[SkinnedMeshRendererUpdate.BlendShapeWeights.BlendShapeWeight, _Mapping]]] = ...) -> None: ...
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
     MESH_FIELD_NUMBER: _ClassVar[int]
     ROOT_BONE_FIELD_NUMBER: _ClassVar[int]
     BONES_FIELD_NUMBER: _ClassVar[int]
-    BLEND_SHAPE_WEIGHTS_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
     mesh: _identifiers_pb2.AssetIdentifier
     root_bone: _identifiers_pb2.ComponentIdentifier
     bones: SkinnedMeshRendererUpdate.Bones
-    blend_shape_weights: SkinnedMeshRendererUpdate.BlendShapeWeights
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., mesh: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., root_bone: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., bones: _Optional[_Union[SkinnedMeshRendererUpdate.Bones, _Mapping]] = ..., blend_shape_weights: _Optional[_Union[SkinnedMeshRendererUpdate.BlendShapeWeights, _Mapping]] = ...) -> None: ...
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., mesh: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., root_bone: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., bones: _Optional[_Union[SkinnedMeshRendererUpdate.Bones, _Mapping]] = ...) -> None: ...
+
+class SkinnedMeshRendererBlendShapeUpdate(_message.Message):
+    __slots__ = ("component", "weights")
+    COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    WEIGHTS_FIELD_NUMBER: _ClassVar[int]
+    component: _identifiers_pb2.ComponentIdentifier
+    weights: _containers.RepeatedScalarFieldContainer[float]
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., weights: _Optional[_Iterable[float]] = ...) -> None: ...

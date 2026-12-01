@@ -8,6 +8,7 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class SpeakerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SPEAKER_MODE_MONO: _ClassVar[SpeakerMode]
+    SPEAKER_MODE_UNSPECIFIED: _ClassVar[SpeakerMode]
     SPEAKER_MODE_STEREO: _ClassVar[SpeakerMode]
     SPEAKER_MODE_QUAD: _ClassVar[SpeakerMode]
     SPEAKER_MODE_SURROUND: _ClassVar[SpeakerMode]
@@ -15,6 +16,7 @@ class SpeakerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SPEAKER_MODE_SURROUND_7POINT1: _ClassVar[SpeakerMode]
     SPEAKER_MODE_PROLOGIC: _ClassVar[SpeakerMode]
 SPEAKER_MODE_MONO: SpeakerMode
+SPEAKER_MODE_UNSPECIFIED: SpeakerMode
 SPEAKER_MODE_STEREO: SpeakerMode
 SPEAKER_MODE_QUAD: SpeakerMode
 SPEAKER_MODE_SURROUND: SpeakerMode

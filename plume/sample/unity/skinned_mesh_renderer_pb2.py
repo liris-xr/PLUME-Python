@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n.plume/sample/unity/skinned_mesh_renderer.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\"b\n\x19SkinnedMeshRendererCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"c\n\x1aSkinnedMeshRendererDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xf2\x05\n\x19SkinnedMeshRendererUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12<\n\x04mesh\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x04mesh\x88\x01\x01\x12I\n\troot_bone\x18\x03 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierH\x01R\x08rootBone\x88\x01\x01\x12N\n\x05\x62ones\x18\x04 \x01(\x0b\x32\x33.plume.sample.unity.SkinnedMeshRendererUpdate.BonesH\x02R\x05\x62ones\x88\x01\x01\x12t\n\x13\x62lend_shape_weights\x18\x05 \x01(\x0b\x32?.plume.sample.unity.SkinnedMeshRendererUpdate.BlendShapeWeightsH\x03R\x11\x62lendShapeWeights\x88\x01\x01\x1a\x42\n\x05\x42ones\x12\x39\n\x03ids\x18\x01 \x03(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\x03ids\x1a\xc1\x01\n\x11\x42lendShapeWeights\x12j\n\x07weights\x18\x01 \x03(\x0b\x32P.plume.sample.unity.SkinnedMeshRendererUpdate.BlendShapeWeights.BlendShapeWeightR\x07weights\x1a@\n\x10\x42lendShapeWeight\x12\x14\n\x05index\x18\x01 \x01(\x05R\x05index\x12\x16\n\x06weight\x18\x02 \x01(\x02R\x06weightB\x07\n\x05_meshB\x0c\n\n_root_boneB\x08\n\x06_bonesB\x16\n\x14_blend_shape_weightsB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n.plume/sample/unity/skinned_mesh_renderer.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\"b\n\x19SkinnedMeshRendererCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"c\n\x1aSkinnedMeshRendererDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xa6\x03\n\x19SkinnedMeshRendererUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12<\n\x04mesh\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x04mesh\x88\x01\x01\x12I\n\troot_bone\x18\x03 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierH\x01R\x08rootBone\x88\x01\x01\x12N\n\x05\x62ones\x18\x04 \x01(\x0b\x32\x33.plume.sample.unity.SkinnedMeshRendererUpdate.BonesH\x02R\x05\x62ones\x88\x01\x01\x1a\x42\n\x05\x42ones\x12\x39\n\x03ids\x18\x01 \x03(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\x03idsB\x07\n\x05_meshB\x0c\n\n_root_boneB\x08\n\x06_bonesJ\x04\x08\x05\x10\x06\"\x8a\x01\n#SkinnedMeshRendererBlendShapeUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x1c\n\x07weights\x18\x02 \x03(\x02\x42\x02\x10\x01R\x07weightsB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,16 +33,16 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.skinned_
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\022PLUME.Sample.Unity'
+  _globals['_SKINNEDMESHRENDERERBLENDSHAPEUPDATE'].fields_by_name['weights']._loaded_options = None
+  _globals['_SKINNEDMESHRENDERERBLENDSHAPEUPDATE'].fields_by_name['weights']._serialized_options = b'\020\001'
   _globals['_SKINNEDMESHRENDERERCREATE']._serialized_start=108
   _globals['_SKINNEDMESHRENDERERCREATE']._serialized_end=206
   _globals['_SKINNEDMESHRENDERERDESTROY']._serialized_start=208
   _globals['_SKINNEDMESHRENDERERDESTROY']._serialized_end=307
   _globals['_SKINNEDMESHRENDERERUPDATE']._serialized_start=310
-  _globals['_SKINNEDMESHRENDERERUPDATE']._serialized_end=1064
-  _globals['_SKINNEDMESHRENDERERUPDATE_BONES']._serialized_start=745
-  _globals['_SKINNEDMESHRENDERERUPDATE_BONES']._serialized_end=811
-  _globals['_SKINNEDMESHRENDERERUPDATE_BLENDSHAPEWEIGHTS']._serialized_start=814
-  _globals['_SKINNEDMESHRENDERERUPDATE_BLENDSHAPEWEIGHTS']._serialized_end=1007
-  _globals['_SKINNEDMESHRENDERERUPDATE_BLENDSHAPEWEIGHTS_BLENDSHAPEWEIGHT']._serialized_start=943
-  _globals['_SKINNEDMESHRENDERERUPDATE_BLENDSHAPEWEIGHTS_BLENDSHAPEWEIGHT']._serialized_end=1007
+  _globals['_SKINNEDMESHRENDERERUPDATE']._serialized_end=732
+  _globals['_SKINNEDMESHRENDERERUPDATE_BONES']._serialized_start=627
+  _globals['_SKINNEDMESHRENDERERUPDATE_BONES']._serialized_end=693
+  _globals['_SKINNEDMESHRENDERERBLENDSHAPEUPDATE']._serialized_start=735
+  _globals['_SKINNEDMESHRENDERERBLENDSHAPEUPDATE']._serialized_end=873
 # @@protoc_insertion_point(module_scope)

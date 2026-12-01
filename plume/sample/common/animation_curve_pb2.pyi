@@ -9,10 +9,12 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class WeightedMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     WEIGHTED_MODE_NONE: _ClassVar[WeightedMode]
+    WEIGHTED_MODE_UNSPECIFIED: _ClassVar[WeightedMode]
     WEIGHTED_MODE_IN: _ClassVar[WeightedMode]
     WEIGHTED_MODE_OUT: _ClassVar[WeightedMode]
     WEIGHTED_MODE_BOTH: _ClassVar[WeightedMode]
 WEIGHTED_MODE_NONE: WeightedMode
+WEIGHTED_MODE_UNSPECIFIED: WeightedMode
 WEIGHTED_MODE_IN: WeightedMode
 WEIGHTED_MODE_OUT: WeightedMode
 WEIGHTED_MODE_BOTH: WeightedMode

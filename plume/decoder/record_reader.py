@@ -10,7 +10,8 @@ from plume.decoder.lsl_stream_decoder import LslStreamDecoder
 from plume.decoder.input_action_decoder import InputActionDecoder
 from plume.decoder.record_metadata_decoder import decode_record_metadata
 
-from typing import Generator
+from copy import deepcopy
+from typing import Generator, Optional
 from functools import cached_property
 
 
@@ -36,11 +37,25 @@ class RecordReader:
 
     @property
     def frames(self) -> Generator[Frame, None, None]:
-        frame_decoder = FrameDecoder(self.filepath)
+        """The state of the scenes after each frame, in a single frame object
+        updated at each step."""
+        return self.frames_from()
+
+    def frames_from(
+        self, start_ns: Optional[int] = None, copy: bool = False
+    ) -> Generator[Frame, None, None]:
+        """The frames from the given time, decoded from the last keyframe before
+        it.
+
+        Args:
+            start_ns: Time of the first frame, None for the first frame.
+            copy: Whether each frame is a copy, to keep it after the next one.
+        """
+        frame_decoder = FrameDecoder(self.filepath, start_ns)
         self._decoders.append(frame_decoder)
         try:
             for frame in frame_decoder:
-                yield frame
+                yield deepcopy(frame) if copy else frame
         finally:
             frame_decoder.close()
             self._decoders.remove(frame_decoder)
@@ -58,6 +73,8 @@ class RecordReader:
 
     @property
     def signals(self) -> Generator[LslStreamSample, None, None]:
+        """The LSL samples, in record order: ordered per stream, not across
+        streams."""
         signal_decoder = LslStreamDecoder(self.filepath)
         self._decoders.append(signal_decoder)
         try:

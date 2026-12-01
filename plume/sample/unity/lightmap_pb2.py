@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!plume/sample/unity/lightmap.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\"\xa4\x01\n\x0fLightmapsUpdate\x12H\n\x0elightmaps_mode\x18\x01 \x01(\x0e\x32!.plume.sample.unity.LightmapsModeR\rlightmapsMode\x12G\n\x0elightmaps_data\x18\x02 \x03(\x0b\x32 .plume.sample.unity.LightmapDataR\rlightmapsData\"\x8a\x03\n\x0cLightmapData\x12^\n\x16lightmap_color_texture\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x14lightmapColorTexture\x88\x01\x01\x12Z\n\x14lightmap_dir_texture\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x01R\x12lightmapDirTexture\x88\x01\x01\x12i\n\x1clightmap_shadow_mask_texture\x18\x03 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x02R\x19lightmapShadowMaskTexture\x88\x01\x01\x42\x19\n\x17_lightmap_color_textureB\x17\n\x15_lightmap_dir_textureB\x1f\n\x1d_lightmap_shadow_mask_texture*\\\n\rLightmapsMode\x12\"\n\x1eLIGHTMAPS_MODE_NON_DIRECTIONAL\x10\x00\x12\'\n#LIGHTMAPS_MODE_COMBINED_DIRECTIONAL\x10\x01\x42\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!plume/sample/unity/lightmap.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\"\x82\x02\n\x0fLightmapsUpdate\x12H\n\x0elightmaps_mode\x18\x01 \x01(\x0e\x32!.plume.sample.unity.LightmapsModeR\rlightmapsMode\x12G\n\x0elightmaps_data\x18\x02 \x03(\x0b\x32 .plume.sample.unity.LightmapDataR\rlightmapsData\x12K\n\x0clight_probes\x18\x03 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x0blightProbes\x88\x01\x01\x42\x0f\n\r_light_probes\"\x8a\x03\n\x0cLightmapData\x12^\n\x16lightmap_color_texture\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x14lightmapColorTexture\x88\x01\x01\x12Z\n\x14lightmap_dir_texture\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x01R\x12lightmapDirTexture\x88\x01\x01\x12i\n\x1clightmap_shadow_mask_texture\x18\x03 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x02R\x19lightmapShadowMaskTexture\x88\x01\x01\x42\x19\n\x17_lightmap_color_textureB\x17\n\x15_lightmap_dir_textureB\x1f\n\x1d_lightmap_shadow_mask_texture*\x85\x01\n\rLightmapsMode\x12\"\n\x1eLIGHTMAPS_MODE_NON_DIRECTIONAL\x10\x00\x12\'\n\x1aLIGHTMAPS_MODE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12\'\n#LIGHTMAPS_MODE_COMBINED_DIRECTIONAL\x10\x01\x42\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,10 +33,10 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.lightmap
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\022PLUME.Sample.Unity'
-  _globals['_LIGHTMAPSMODE']._serialized_start=659
-  _globals['_LIGHTMAPSMODE']._serialized_end=751
+  _globals['_LIGHTMAPSMODE']._serialized_start=754
+  _globals['_LIGHTMAPSMODE']._serialized_end=887
   _globals['_LIGHTMAPSUPDATE']._serialized_start=96
-  _globals['_LIGHTMAPSUPDATE']._serialized_end=260
-  _globals['_LIGHTMAPDATA']._serialized_start=263
-  _globals['_LIGHTMAPDATA']._serialized_end=657
+  _globals['_LIGHTMAPSUPDATE']._serialized_end=354
+  _globals['_LIGHTMAPDATA']._serialized_start=357
+  _globals['_LIGHTMAPDATA']._serialized_end=751
 # @@protoc_insertion_point(module_scope)

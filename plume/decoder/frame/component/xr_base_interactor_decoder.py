@@ -29,6 +29,9 @@ class XRBaseInteractorUpdateDecoder(FrameDataDecoder[XRBaseInteractorUpdate]):
             frame, data.component, XRBaseInteractor
         )
 
+        if interactor is None:
+            return
+
         if data.HasField("enabled"):
             interactor._enabled = data.enabled
 
