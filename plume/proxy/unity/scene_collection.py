@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from plume.proxy.collection import Collection
+from plume.proxy.collection import Collection, to_uuid
 from plume.proxy.unity.scene import Scene
 from typing import Union, Optional
 from uuid import UUID
@@ -16,10 +16,7 @@ class SceneCollection(Collection[Scene]):
 
     def with_guid(self, guid: Union[str, UUID]) -> Optional[Scene]:
         """Returns the first loaded instance of the scene asset."""
-        try:
-            guid = UUID(guid) if isinstance(guid, str) else guid
-        except ValueError:
-            return None
+        guid = to_uuid(guid)
         return self.first_or_default(lambda scene: scene.guid == guid)
 
     def first_with_name(self, name: str) -> Optional[Scene]:

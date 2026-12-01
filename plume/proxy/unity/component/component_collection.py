@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from plume.proxy.collection import Collection
+from plume.proxy.collection import Collection, to_uuid
 from plume.proxy.unity.component import Component
 
 from typing import (
@@ -36,10 +36,7 @@ class ComponentCollection(Collection[TU], Generic[TU]):
             )
 
     def _remove_by_guid(self, guid: Union[str, UUID]) -> bool:
-        try:
-            guid = UUID(guid) if isinstance(guid, str) else guid
-        except ValueError:
-            return False
+        guid = to_uuid(guid)
         component = self._items.get(guid, None)
         if not super()._remove(component):
             return False
@@ -55,10 +52,7 @@ class ComponentCollection(Collection[TU], Generic[TU]):
         return True
 
     def with_guid(self, guid: Union[str, UUID]) -> TU:
-        try:
-            guid = UUID(guid) if isinstance(guid, str) else guid
-        except ValueError:
-            return None
+        guid = to_uuid(guid)
         return self._items.get(guid, None)
 
     def first_with_type(self, component_type: Type[TV]) -> Optional[TV]:

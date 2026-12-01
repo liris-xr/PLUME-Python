@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 from abc import ABC
 from typing import (
     Any,
@@ -11,12 +12,29 @@ from typing import (
     Dict,
     Type,
     Sequence,
+    Union,
     Iterable,
 )
+
+from uuid import UUID
 
 C = TypeVar("C", bound="Collection")
 T = TypeVar("T")
 K = TypeVar("K")
+
+
+def to_uuid(guid: Union[str, UUID]) -> Optional[UUID]:
+    """Returns the guid as a UUID, or None if it is not a valid guid."""
+    return guid if isinstance(guid, UUID) else _parse_uuid(guid)
+
+
+# Records refer to the same objects again and again.
+@functools.cache
+def _parse_uuid(guid: str) -> Optional[UUID]:
+    try:
+        return UUID(guid)
+    except ValueError:
+        return None
 
 
 class Collection(ABC, Generic[T], Iterable[T]):
