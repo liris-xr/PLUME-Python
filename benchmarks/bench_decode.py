@@ -1,0 +1,82 @@
+"""Times the decoding of PLUME records.
+
+Usage: pixi run bench RECORD.plm [RECORD.plm ...] [--profile]
+"""
+
+import argparse
+import cProfile
+import pstats
+import random
+import statistics
+import time
+
+import plume
+
+N_SEEKS = 20
+
+
+def _timed(fn):
+    start = time.perf_counter()
+    result = fn()
+    return time.perf_counter() - start, result
+
+
+def _decode_all_frames(reader: plume.RecordReader) -> tuple[int, int]:
+    n_frames, last_time_ns = 0, 0
+    for frame in reader.frames:
+        n_frames += 1
+        last_time_ns = frame.time_ns
+    return n_frames, last_time_ns
+
+
+def _first_frame_from(reader: plume.RecordReader, time_ns: int) -> None:
+    frames = reader.frames_from(time_ns)
+    next(frames, None)
+    frames.close()
+
+
+def bench(path: str, profile: bool) -> None:
+    print(path)
+    reader = plume.RecordReader(path)
+
+    if profile:
+        profiler = cProfile.Profile()
+        profiler.runcall(_decode_all_frames, reader)
+        pstats.Stats(profiler).sort_stats("tottime").print_stats(25)
+        return
+
+    seconds, (n_frames, end_ns) = _timed(lambda: _decode_all_frames(reader))
+    print(f"  frames         {seconds:8.3f} s  ({n_frames} frames)")
+
+    seconds, n = _timed(lambda: sum(1 for _ in reader.markers))
+    print(f"  markers        {seconds:8.3f} s  ({n})")
+
+    seconds, n = _timed(lambda: sum(1 for _ in reader.input_actions))
+    print(f"  input actions  {seconds:8.3f} s  ({n})")
+
+    rng = random.Random(0)
+    seeks = [
+        _timed(lambda: _first_frame_from(reader, rng.randrange(end_ns)))[0]
+        for _ in range(N_SEEKS)
+    ]
+    print(
+        f"  random seek    {statistics.median(seeks):8.3f} s median, "
+        f"{max(seeks):.3f} s max ({N_SEEKS} seeks)"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("records", nargs="+")
+    parser.add_argument(
+        "--profile",
+        action="store_true",
+        help="profile the frame decoding instead of timing",
+    )
+    args = parser.parse_args()
+    for path in args.records:
+        bench(path, args.profile)
+
+
+if __name__ == "__main__":
+    main()
