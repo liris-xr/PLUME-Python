@@ -63,3 +63,8 @@ def test_raw_value_without_layout_is_skipped(tmp_path):
             values = [input_action.value for input_action in reader.input_actions]
 
     assert values == [None, {"value": 2}]
+
+
+def test_reads_the_input_actions_of_the_test_record():
+    with RecordReader("tests/data/record.plm") as reader:
+        assert len(list(reader.input_actions)) == 446

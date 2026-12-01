@@ -60,7 +60,6 @@ class Quaternion:
         max_idx = q_abs.argmax()
         out = quat_candidates[max_idx]
 
-        # Standardize quaternion
         norm = np.linalg.norm(out)
         if out[0] < 0:
             out = -out

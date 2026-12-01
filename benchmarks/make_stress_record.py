@@ -7,6 +7,7 @@ created and 10 destroyed per frame, and a keyframe every 500 frames.
 Usage: pixi run stress-record OUT.plm
 """
 
+# ruff: noqa: E402
 import argparse
 import pathlib
 import random
@@ -15,7 +16,7 @@ import sys
 # The record builder of the tests writes records as the recorder does.
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "tests"))
 
-from records import (  # noqa: E402
+from records import (
     created,
     frame,
     game_object,
@@ -23,20 +24,20 @@ from records import (  # noqa: E402
     write_record,
 )
 
-from plume.sample.common.quaternion_pb2 import Quaternion  # noqa: E402
-from plume.sample.common.vector3_pb2 import Vector3  # noqa: E402
-from plume.sample.unity.game_object_pb2 import GameObjectDestroy  # noqa: E402
-from plume.sample.unity.identifiers_pb2 import (  # noqa: E402
+from plume.sample.common.quaternion_pb2 import Quaternion
+from plume.sample.common.vector3_pb2 import Vector3
+from plume.sample.unity.game_object_pb2 import GameObjectDestroy
+from plume.sample.unity.identifiers_pb2 import (
     ComponentIdentifier,
     SceneIdentifier,
 )
-from plume.sample.unity.light_pb2 import LightCreate, LightUpdate  # noqa: E402
+from plume.sample.unity.light_pb2 import LightCreate, LightUpdate
 from plume.sample.unity.mesh_renderer_pb2 import (
-    MeshRendererCreate,  # noqa: E402
+    MeshRendererCreate,
 )
-from plume.sample.unity.renderer_pb2 import RendererUpdate  # noqa: E402
-from plume.sample.unity.scene_pb2 import LoadScene  # noqa: E402
-from plume.sample.unity.transform_pb2 import TransformUpdate  # noqa: E402
+from plume.sample.unity.renderer_pb2 import RendererUpdate
+from plume.sample.unity.scene_pb2 import LoadScene
+from plume.sample.unity.transform_pb2 import TransformUpdate
 
 N_OBJECTS = 5000
 N_FRAMES = 2000
