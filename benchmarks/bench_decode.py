@@ -33,12 +33,6 @@ def _decode_frames(
     return n_frames, last_time_ns
 
 
-def _first_frame_from(reader: plume.RecordReader, time_ns: int) -> None:
-    frames = reader.frames_from(time_ns)
-    next(frames, None)
-    frames.close()
-
-
 def bench(path: str, max_frames: int, profile: bool) -> None:
     print(path)
     reader = plume.RecordReader(path)
@@ -62,13 +56,19 @@ def bench(path: str, max_frames: int, profile: bool) -> None:
 
     rng = random.Random(0)
     seeks = [
-        _timed(lambda: _first_frame_from(reader, rng.randrange(end_ns)))[0]
+        _timed(lambda: reader.frame_at(time_ns=rng.randrange(end_ns)))[0]
         for _ in range(N_SEEKS)
     ]
     print(
         f"  random seek    {statistics.median(seeks):8.3f} s median, "
         f"{max(seeks):.3f} s max ({N_SEEKS} seeks)"
     )
+
+    seconds, tracks = _timed(lambda: reader.transform_tracks)
+    print(f"  transform tracks {seconds:6.3f} s  ({len(tracks.guids)})")
+
+    seconds, _ = _timed(lambda: tracks.world_matrices_at(end_ns // 2))
+    print(f"  world matrices {seconds:8.3f} s  (at one time)")
 
 
 def main() -> None:

@@ -2,9 +2,10 @@ from plume.proxy.record_metadata import RecordMetadata, RecorderVersion
 
 from plume.decoder.sample_stream_reader import SampleStreamReader
 from plume.sample.record_pb2 import RecordMetadata as RecordMetadataSample
-from plume.sample.record_pb2 import RecordMetrics
+from plume.sample.record_pb2 import Keyframe, RecordMetrics
 
 import datetime
+from typing import Optional, Sequence
 from warnings import warn
 
 from delimited_protobuf import read as _read_delimited
@@ -46,6 +47,25 @@ def decode_record_metrics(filepath: str) -> RecordMetrics:
         return _read_delimited(f, RecordMetrics)
 
 
+def last_keyframe(
+    keyframes: Sequence[Keyframe],
+    time_ns: Optional[int] = None,
+    frame_number: Optional[int] = None,
+) -> Optional[Keyframe]:
+    """Returns the last keyframe at or before the time or the frame number,
+    or None if there is none."""
+    return max(
+        (
+            k
+            for k in keyframes
+            if (time_ns is None or k.timestamp <= time_ns)
+            and (frame_number is None or k.frame_number <= frame_number)
+        ),
+        key=lambda k: k.offset,
+        default=None,
+    )
+
+
 def find_keyframe_offset(filepath: str, time_ns: int) -> int:
     """Returns the offset in the record file of the last keyframe before the
     time, from which the record can be decoded, or 0 if there is none."""
@@ -60,6 +80,5 @@ def find_keyframe_offset(filepath: str, time_ns: int) -> int:
         )
         return 0
 
-    return max(
-        (k.offset for k in keyframes if k.timestamp <= time_ns), default=0
-    )
+    keyframe = last_keyframe(keyframes, time_ns)
+    return 0 if keyframe is None else keyframe.offset
