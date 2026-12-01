@@ -66,8 +66,9 @@ class HDAdditionalCameraDataDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class HDAdditionalCameraDataUpdate(_message.Message):
-    __slots__ = ("component", "clear_color_mode", "background_color_hdr", "clear_depth", "volume_layer_mask", "volume_anchor_override", "antialiasing", "smaa_quality", "taa_quality", "dithering", "stop_nans", "custom_rendering_settings", "xr_rendering", "focus_distance", "iso", "shutter_speed", "aperture")
+    __slots__ = ("component", "enabled", "clear_color_mode", "background_color_hdr", "clear_depth", "volume_layer_mask", "volume_anchor_override", "antialiasing", "smaa_quality", "taa_quality", "dithering", "stop_nans", "custom_rendering_settings", "xr_rendering", "focus_distance", "iso", "shutter_speed", "aperture")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
     CLEAR_COLOR_MODE_FIELD_NUMBER: _ClassVar[int]
     BACKGROUND_COLOR_HDR_FIELD_NUMBER: _ClassVar[int]
     CLEAR_DEPTH_FIELD_NUMBER: _ClassVar[int]
@@ -85,6 +86,7 @@ class HDAdditionalCameraDataUpdate(_message.Message):
     SHUTTER_SPEED_FIELD_NUMBER: _ClassVar[int]
     APERTURE_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
+    enabled: bool
     clear_color_mode: HDClearColorMode
     background_color_hdr: _color_pb2.Color
     clear_depth: bool
@@ -101,4 +103,4 @@ class HDAdditionalCameraDataUpdate(_message.Message):
     iso: int
     shutter_speed: float
     aperture: float
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., clear_color_mode: _Optional[_Union[HDClearColorMode, str]] = ..., background_color_hdr: _Optional[_Union[_color_pb2.Color, _Mapping]] = ..., clear_depth: bool = ..., volume_layer_mask: _Optional[int] = ..., volume_anchor_override: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., antialiasing: _Optional[_Union[HDCameraAntialiasingMode, str]] = ..., smaa_quality: _Optional[_Union[HDSMAAQualityLevel, str]] = ..., taa_quality: _Optional[_Union[HDTAAQualityLevel, str]] = ..., dithering: bool = ..., stop_nans: bool = ..., custom_rendering_settings: bool = ..., xr_rendering: bool = ..., focus_distance: _Optional[float] = ..., iso: _Optional[int] = ..., shutter_speed: _Optional[float] = ..., aperture: _Optional[float] = ...) -> None: ...
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., enabled: bool = ..., clear_color_mode: _Optional[_Union[HDClearColorMode, str]] = ..., background_color_hdr: _Optional[_Union[_color_pb2.Color, _Mapping]] = ..., clear_depth: bool = ..., volume_layer_mask: _Optional[int] = ..., volume_anchor_override: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., antialiasing: _Optional[_Union[HDCameraAntialiasingMode, str]] = ..., smaa_quality: _Optional[_Union[HDSMAAQualityLevel, str]] = ..., taa_quality: _Optional[_Union[HDTAAQualityLevel, str]] = ..., dithering: bool = ..., stop_nans: bool = ..., custom_rendering_settings: bool = ..., xr_rendering: bool = ..., focus_distance: _Optional[float] = ..., iso: _Optional[int] = ..., shutter_speed: _Optional[float] = ..., aperture: _Optional[float] = ...) -> None: ...

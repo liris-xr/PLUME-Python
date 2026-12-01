@@ -19,18 +19,20 @@ class AnimatorDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class AnimatorUpdate(_message.Message):
-    __slots__ = ("component", "controller", "speed", "parameters", "layers")
+    __slots__ = ("component", "enabled", "controller", "speed", "parameters", "layers")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
     CONTROLLER_FIELD_NUMBER: _ClassVar[int]
     SPEED_FIELD_NUMBER: _ClassVar[int]
     PARAMETERS_FIELD_NUMBER: _ClassVar[int]
     LAYERS_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
+    enabled: bool
     controller: _identifiers_pb2.AssetIdentifier
     speed: float
     parameters: _containers.RepeatedCompositeFieldContainer[AnimatorParameter]
     layers: _containers.RepeatedCompositeFieldContainer[AnimatorLayerState]
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., controller: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., speed: _Optional[float] = ..., parameters: _Optional[_Iterable[_Union[AnimatorParameter, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[AnimatorLayerState, _Mapping]]] = ...) -> None: ...
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., enabled: bool = ..., controller: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., speed: _Optional[float] = ..., parameters: _Optional[_Iterable[_Union[AnimatorParameter, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[AnimatorLayerState, _Mapping]]] = ...) -> None: ...
 
 class AnimatorParameter(_message.Message):
     __slots__ = ("name", "float_value", "int_value", "bool_value")

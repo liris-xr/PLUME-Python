@@ -51,8 +51,9 @@ class HDAdditionalReflectionDataDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class HDAdditionalReflectionDataUpdate(_message.Message):
-    __slots__ = ("component", "mode", "baked_texture", "custom_texture", "multiplier", "weight", "fade_distance", "range_compression_factor", "light_layers", "proxy_volume", "influence_volume")
+    __slots__ = ("component", "enabled", "mode", "baked_texture", "custom_texture", "multiplier", "weight", "fade_distance", "range_compression_factor", "light_layers", "proxy_volume", "influence_volume")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
     MODE_FIELD_NUMBER: _ClassVar[int]
     BAKED_TEXTURE_FIELD_NUMBER: _ClassVar[int]
     CUSTOM_TEXTURE_FIELD_NUMBER: _ClassVar[int]
@@ -64,6 +65,7 @@ class HDAdditionalReflectionDataUpdate(_message.Message):
     PROXY_VOLUME_FIELD_NUMBER: _ClassVar[int]
     INFLUENCE_VOLUME_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
+    enabled: bool
     mode: ProbeMode
     baked_texture: _identifiers_pb2.AssetIdentifier
     custom_texture: _identifiers_pb2.AssetIdentifier
@@ -74,7 +76,7 @@ class HDAdditionalReflectionDataUpdate(_message.Message):
     light_layers: int
     proxy_volume: _identifiers_pb2.ComponentIdentifier
     influence_volume: InfluenceVolume
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., mode: _Optional[_Union[ProbeMode, str]] = ..., baked_texture: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., custom_texture: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., multiplier: _Optional[float] = ..., weight: _Optional[float] = ..., fade_distance: _Optional[float] = ..., range_compression_factor: _Optional[float] = ..., light_layers: _Optional[int] = ..., proxy_volume: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., influence_volume: _Optional[_Union[InfluenceVolume, _Mapping]] = ...) -> None: ...
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., enabled: bool = ..., mode: _Optional[_Union[ProbeMode, str]] = ..., baked_texture: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., custom_texture: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., multiplier: _Optional[float] = ..., weight: _Optional[float] = ..., fade_distance: _Optional[float] = ..., range_compression_factor: _Optional[float] = ..., light_layers: _Optional[int] = ..., proxy_volume: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., influence_volume: _Optional[_Union[InfluenceVolume, _Mapping]] = ...) -> None: ...
 
 class InfluenceVolume(_message.Message):
     __slots__ = ("shape", "box_size", "box_blend_distance_positive", "box_blend_distance_negative", "box_blend_normal_distance_positive", "box_blend_normal_distance_negative", "box_side_fade_positive", "box_side_fade_negative", "sphere_radius", "sphere_blend_distance", "sphere_blend_normal_distance")
@@ -115,13 +117,15 @@ class ReflectionProxyVolumeDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class ReflectionProxyVolumeUpdate(_message.Message):
-    __slots__ = ("component", "shape", "box_size", "sphere_radius")
+    __slots__ = ("component", "enabled", "shape", "box_size", "sphere_radius")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
     SHAPE_FIELD_NUMBER: _ClassVar[int]
     BOX_SIZE_FIELD_NUMBER: _ClassVar[int]
     SPHERE_RADIUS_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
+    enabled: bool
     shape: ProxyShape
     box_size: _vector3_pb2.Vector3
     sphere_radius: float
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., shape: _Optional[_Union[ProxyShape, str]] = ..., box_size: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., sphere_radius: _Optional[float] = ...) -> None: ...
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., enabled: bool = ..., shape: _Optional[_Union[ProxyShape, str]] = ..., box_size: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., sphere_radius: _Optional[float] = ...) -> None: ...

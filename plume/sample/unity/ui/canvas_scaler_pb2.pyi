@@ -57,8 +57,9 @@ class CanvasScalerDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class CanvasScalerUpdate(_message.Message):
-    __slots__ = ("component", "ui_scale_mode", "reference_pixels_per_unit", "scale_factor", "reference_resolution", "screen_match_mode", "match_width_or_height", "physical_unit", "fallback_screen_dpi", "default_sprite_dpi", "dynamic_pixels_per_unit")
+    __slots__ = ("component", "enabled", "ui_scale_mode", "reference_pixels_per_unit", "scale_factor", "reference_resolution", "screen_match_mode", "match_width_or_height", "physical_unit", "fallback_screen_dpi", "default_sprite_dpi", "dynamic_pixels_per_unit")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
     UI_SCALE_MODE_FIELD_NUMBER: _ClassVar[int]
     REFERENCE_PIXELS_PER_UNIT_FIELD_NUMBER: _ClassVar[int]
     SCALE_FACTOR_FIELD_NUMBER: _ClassVar[int]
@@ -70,6 +71,7 @@ class CanvasScalerUpdate(_message.Message):
     DEFAULT_SPRITE_DPI_FIELD_NUMBER: _ClassVar[int]
     DYNAMIC_PIXELS_PER_UNIT_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
+    enabled: bool
     ui_scale_mode: ScaleMode
     reference_pixels_per_unit: float
     scale_factor: float
@@ -80,4 +82,4 @@ class CanvasScalerUpdate(_message.Message):
     fallback_screen_dpi: float
     default_sprite_dpi: float
     dynamic_pixels_per_unit: float
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., ui_scale_mode: _Optional[_Union[ScaleMode, str]] = ..., reference_pixels_per_unit: _Optional[float] = ..., scale_factor: _Optional[float] = ..., reference_resolution: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., screen_match_mode: _Optional[_Union[ScreenMatchMode, str]] = ..., match_width_or_height: _Optional[float] = ..., physical_unit: _Optional[_Union[Unit, str]] = ..., fallback_screen_dpi: _Optional[float] = ..., default_sprite_dpi: _Optional[float] = ..., dynamic_pixels_per_unit: _Optional[float] = ...) -> None: ...
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., enabled: bool = ..., ui_scale_mode: _Optional[_Union[ScaleMode, str]] = ..., reference_pixels_per_unit: _Optional[float] = ..., scale_factor: _Optional[float] = ..., reference_resolution: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., screen_match_mode: _Optional[_Union[ScreenMatchMode, str]] = ..., match_width_or_height: _Optional[float] = ..., physical_unit: _Optional[_Union[Unit, str]] = ..., fallback_screen_dpi: _Optional[float] = ..., default_sprite_dpi: _Optional[float] = ..., dynamic_pixels_per_unit: _Optional[float] = ...) -> None: ...
