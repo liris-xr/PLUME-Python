@@ -23,6 +23,7 @@ from plume.decoder.sample_stream_reader import (
     find_message_type,
 )
 from plume.proxy.unity.asset import Asset
+from plume.proxy.collection import to_uuid
 from plume.proxy.state import HasState
 from plume.proxy.unity.frame import ComponentEvent, Frame
 from plume.proxy.unity.scene import Scene
@@ -209,14 +210,13 @@ def get_or_create_game_object(
         game_object = GameObject(guid=game_object_guid)
         frame.game_objects._add(game_object)
 
-    transform = game_object.components.with_guid(game_object_id.transform_guid)
-
-    if transform is None:
-        transform = Transform(
-            guid=game_object_id.transform_guid,
-            game_object=game_object,
+    if to_uuid(game_object_id.transform_guid) not in frame._components:
+        _add_component(
+            frame,
+            Transform(
+                guid=game_object_id.transform_guid, game_object=game_object
+            ),
         )
-        game_object.components._add(transform)
 
     return game_object
 
@@ -232,12 +232,18 @@ def get_or_create_component(
     A component of any type is requested as Component, and created as a
     GenericComponent if unknown.
     """
-    game_object = get_or_create_game_object(frame, component_id.game_object)
+    component = frame._components.get(to_uuid(component_id.guid))
 
-    if game_object is None:
-        return None
+    if component is None:
+        game_object = get_or_create_game_object(
+            frame, component_id.game_object
+        )
 
-    component = game_object.components.with_guid(component_id.guid)
+        if game_object is None:
+            return None
+
+        # Creating a game object creates its transform.
+        component = frame._components.get(to_uuid(component_id.guid))
 
     if component is not None:
         if isinstance(component, component_proxy_type):
@@ -260,8 +266,13 @@ def get_or_create_component(
         guid=component_guid,
         game_object=game_object,
     )
-    game_object.components._add(component)
+    _add_component(frame, component)
     return component
+
+
+def _add_component(frame: Frame, component: Component):
+    component.game_object.components._add(component)
+    frame._components[component.guid] = component
 
 
 def get_or_create_asset(
@@ -359,17 +370,14 @@ def _destroy(frame: Frame, game_object: GameObject):
     _detach(game_object.transform)
     move_game_object_to_scene(game_object, None)
     frame.game_objects._remove_by_guid(game_object.guid)
+    for component in game_object.components:
+        del frame._components[component.guid]
 
 
 def find_component(
     frame: Frame, component_id: ComponentIdentifier
 ) -> Optional[Component]:
-    game_object = frame.game_objects.with_guid(component_id.game_object.guid)
-
-    if game_object is None:
-        return None
-
-    return game_object.components.with_guid(component_id.guid)
+    return frame._components.get(to_uuid(component_id.guid))
 
 
 def destroy_component(frame: Frame, component_id: ComponentIdentifier) -> bool:
@@ -381,6 +389,7 @@ def destroy_component(frame: Frame, component_id: ComponentIdentifier) -> bool:
     if isinstance(component, Transform):
         _detach(component)
 
+    del frame._components[component.guid]
     return component.game_object.components._remove_by_guid(component.guid)
 
 
