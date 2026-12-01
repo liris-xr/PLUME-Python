@@ -84,9 +84,9 @@ def test_a_component_recorded_under_several_types_has_them_all(tmp_path):
     )
 
     [game_object] = state.game_objects
-    [toggle] = game_object.components.with_type_name("Selectable")
+    toggle = game_object.component("Selectable")
     assert toggle.type_names == ("Selectable", "Toggle")
-    assert toggle is game_object.components.with_type_name("Toggle")[0]
+    assert toggle is game_object.component("Toggle")
     assert toggle.is_on
 
 

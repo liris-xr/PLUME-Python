@@ -153,7 +153,11 @@ class Record:
             if o.created <= self._end
             and (o.destroyed is None or o.destroyed > self._start)
         ]
-        return select(existing, query, tag=tag, component=component)
+        return [
+            o
+            for o in select(existing, query, tag=tag)
+            if component is None or component in o.components
+        ]
 
     def object(self, query: Union[str, UUID]) -> Object:
         """The only game object matching a query (see objects()).
@@ -204,7 +208,7 @@ class Record:
             if start_ns > 0:
                 frames.decode_until(time_ns=start_ns - 1)
             for frame in frames:
-                if frame.time_s > end_s:
+                if frame.time > end_s:
                     return
                 yield frame
 

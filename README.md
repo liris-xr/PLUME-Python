@@ -57,13 +57,13 @@ plume.intervals(near)            # start | end | duration
 
 # The state of the scenes at a time, decoded from the nearest keyframe.
 frame = record.at(12.0)  # Or record.at("trial_start"), record.at(frame=600).
-sun = frame.game_objects.first_with_name("Sun")
-light = sun.components.with_type_name("Light")[0]
-print(light.intensity, sun.transform.world_position)
+sun = frame.object("Sun")  # Same queries as record.object().
+print(sun.component("Light").intensity, sun.transform.world_position)
+frame.to_df()  # guid | name | path | tag | ... | x y z | qx qy qz qw
 
 # The state after each frame (one object updated in place).
 for frame in record.frames(start=10.0, end=20.0):
-    print(frame.time_s, len(frame.game_objects))
+    print(frame.time, len(frame.game_objects))
 
 # Tables (pandas DataFrames).
 record.markers()                 # time | label

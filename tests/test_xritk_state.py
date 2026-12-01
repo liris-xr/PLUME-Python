@@ -58,16 +58,15 @@ def objects():
 
 def held(state):
     """The names of the interactors hovering and selecting the cup."""
-    cup = state.game_objects.first_with_name("cup")
-    interactable = cup.components.with_type_name("XRBaseInteractable")[0]
+    interactable = state.object("cup").component("XRBaseInteractable")
 
     def names(interactors):
         if interactors is None:
             return None
-        game_objects = state.game_objects.with_guids(
-            [i.game_object.guid for i in interactors.ids]
-        )
-        return [g.name for g in game_objects]
+        return [
+            state.game_objects.with_guid(i.game_object.guid).name
+            for i in interactors.ids
+        ]
 
     # Not an attribute before the first update.
     return (
