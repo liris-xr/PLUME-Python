@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import importlib.util
+import importlib
+import pkgutil
 from typing import TypeVar, Dict, Type, Callable
 from google.protobuf.message import Message
-from pathlib import Path
-from glob import glob
-import importlib
 
 from plume.decoder.frame.frame_data_decoder import FrameDataDecoder
 
@@ -31,19 +29,11 @@ def get_frame_data_decoder(type: Type[T]):
 
 
 def _register_all_frame_data_decoders():
-    path = Path(__file__).parent
-
-    modules_path = [
-        p
-        for p in glob(f"{path}/**/*.py", recursive=True)
-        if p != str(Path(__file__))
-    ]
-
-    for module_path in modules_path:
-        module_name = Path(module_path).stem
-        spec = importlib.util.spec_from_file_location(module_name, module_path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+    package = importlib.import_module("plume.decoder.frame")
+    for module in pkgutil.walk_packages(
+        package.__path__, package.__name__ + "."
+    ):
+        importlib.import_module(module.name)
 
 
 _register_all_frame_data_decoders()

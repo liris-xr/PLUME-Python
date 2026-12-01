@@ -9,24 +9,35 @@ from plume.sample.unity.identifiers_pb2 import (
 from plume.decoder.frame.frame_data_decoder_registry import (
     get_frame_data_decoder,
 )
+from plume.decoder.frame.generic import (
+    Kind,
+    classify,
+    merge,
+    state_key,
+    type_name_of,
+)
 
 from plume.decoder.record_metadata_decoder import find_keyframe_offset
-from plume.decoder.sample_stream_reader import SampleStreamReader
+from plume.decoder.sample_stream_reader import (
+    SampleStreamReader,
+    find_message_type,
+)
 from plume.proxy.unity.asset import Asset
-from plume.proxy.unity.frame import Frame
+from plume.proxy.state import HasState
+from plume.proxy.unity.frame import ComponentEvent, Frame
 from plume.proxy.unity.scene import Scene
 from plume.proxy.unity.game_object import GameObject
 from plume.proxy.unity.component import Component
+from plume.proxy.unity.component.generic_component import GenericComponent
 from plume.proxy.unity.component.transform import Transform
 
-from google.protobuf import symbol_database
+from google.protobuf.message import Message
 
+import functools
 from uuid import UUID
 from warnings import warn
 
-from typing import TypeVar, Type, Iterator, Optional
-
-symbol_database = symbol_database.Default()
+from typing import Callable, TypeVar, Type, Iterator, Optional, Tuple
 
 NULL_GUID = UUID(int=0)
 TV = TypeVar("TV", bound=Component)
@@ -72,7 +83,6 @@ class FrameDecoder(Iterator[Frame]):
             if frame_sample is None:
                 raise StopIteration
 
-            self._decoded_frame._xritk_interactions._clear()
             decode_frame(self._decoded_frame, frame_sample, time_ns)
 
             # Frames before the start only build the state.
@@ -83,33 +93,49 @@ class FrameDecoder(Iterator[Frame]):
 def decode_frame(frame: Frame, frame_sample: FrameSample, time_ns: int):
     frame._frame_number = frame_sample.frame_number
     frame._time_ns = time_ns
+    frame._events.clear()
+    frame._xritk_interactions._clear()
 
     for data in frame_sample.data:
-        # Samples of types without a decoder are not part of the frame model.
-        try:
-            data_type = symbol_database.GetSymbol(data.TypeName())
-            frame_data_decoder = get_frame_data_decoder(data_type)
-        except KeyError:
+        handler = _get_handler(data.type_url)
+        if handler is None:
             continue
 
+        message_type, decode = handler
         try:
-            parsed_data = data_type()
-            success = data.Unpack(parsed_data)
-
-            if not success:
-                raise ValueError(
-                    f"Error while unpacking data with type {data.TypeName()}"
-                )
-
-            frame_data_decoder.decode(frame, parsed_data)
-
-        except Exception:
+            decode(frame, message_type.FromString(data.value))
+        except Exception as e:
             warn(
-                f"Unable to decode data with type {data.TypeName()}. Skipping."
+                f"Unable to decode data with type {data.TypeName()} ({e!r})."
+                " Skipping."
             )
-            continue
 
     _apply_sibling_indices(frame)
+
+
+Handler = Callable[[Frame, Message], None]
+
+
+@functools.cache
+def _get_handler(type_url: str) -> Optional[Tuple[Type[Message], Handler]]:
+    """Returns the class and the decoding function of a frame data type: its
+    typed decoder, else the generic one of its kind."""
+    type_name = type_url.rsplit("/", 1)[-1]
+    message_type = find_message_type(type_name)
+    if message_type is None:
+        warn(f"Unknown frame data type {type_name}. Skipping.")
+        return None
+
+    try:
+        return message_type, get_frame_data_decoder(message_type).decode
+    except KeyError:
+        pass
+
+    decode = _GENERIC_DECODERS.get(classify(message_type.DESCRIPTOR))
+    if decode is None:
+        warn(f"No decoder for frame data type {type_name}. Skipping.")
+        return None
+    return message_type, decode
 
 
 def _apply_sibling_indices(frame: Frame):
@@ -201,7 +227,11 @@ def get_or_create_component(
     component_proxy_type: Type[TV],
 ) -> Optional[TV]:
     """Returns the component, created if unknown, or None if it has another
-    type."""
+    type.
+
+    A component of any type is requested as Component, and created as a
+    GenericComponent if unknown.
+    """
     game_object = get_or_create_game_object(frame, component_id.game_object)
 
     if game_object is None:
@@ -223,6 +253,9 @@ def get_or_create_component(
     if component_guid == NULL_GUID:
         return None
 
+    if component_proxy_type is Component:
+        component_proxy_type = GenericComponent
+
     component = component_proxy_type(
         guid=component_guid,
         game_object=game_object,
@@ -231,7 +264,9 @@ def get_or_create_component(
     return component
 
 
-def get_or_create_asset(frame: Frame, asset_id: AssetIdentifier) -> None:
+def get_or_create_asset(
+    frame: Frame, asset_id: AssetIdentifier
+) -> Optional[Asset]:
     asset = frame.assets.with_guid(asset_id.guid)
 
     if asset is None:
@@ -326,13 +361,19 @@ def _destroy(frame: Frame, game_object: GameObject):
     frame.game_objects._remove_by_guid(game_object.guid)
 
 
-def destroy_component(frame: Frame, component_id: ComponentIdentifier) -> bool:
+def find_component(
+    frame: Frame, component_id: ComponentIdentifier
+) -> Optional[Component]:
     game_object = frame.game_objects.with_guid(component_id.game_object.guid)
 
     if game_object is None:
-        return False
+        return None
 
-    component = game_object.components.with_guid(component_id.guid)
+    return game_object.components.with_guid(component_id.guid)
+
+
+def destroy_component(frame: Frame, component_id: ComponentIdentifier) -> bool:
+    component = find_component(frame, component_id)
 
     if component is None:
         return False
@@ -340,4 +381,69 @@ def destroy_component(frame: Frame, component_id: ComponentIdentifier) -> bool:
     if isinstance(component, Transform):
         _detach(component)
 
-    return game_object.components._remove_by_guid(component.guid)
+    return component.game_object.components._remove_by_guid(component.guid)
+
+
+def store_state(proxy: HasState, message: Message) -> None:
+    """Merges the message into the state of the proxy that it updates."""
+    key = state_key(message)
+    # Re-inserted last: the most recently updated state is read first.
+    proxy._states[key] = merge(proxy._states.pop(key, None), message)
+
+
+def _create_component(frame: Frame, message: Message):
+    component = get_or_create_component(frame, message.component, Component)
+
+    if component is None:
+        return
+
+    type_name = type_name_of(message.DESCRIPTOR)
+    if type_name not in component._type_names:
+        component._type_names.append(type_name)
+
+    # Some creations record settings, e.g. whether a shadow is an outline.
+    if len(message.DESCRIPTOR.fields) > 1:
+        store_state(component, message)
+
+
+def _update_component(frame: Frame, message: Message):
+    component = get_or_create_component(frame, message.component, Component)
+
+    if component is not None:
+        store_state(component, message)
+
+
+def _add_component_event(frame: Frame, message: Message):
+    component = find_component(frame, message.component)
+    frame._events.append(ComponentEvent(component, message))
+
+
+def _destroy_component(frame: Frame, message: Message):
+    destroy_component(frame, message.component)
+
+
+def _asset_id(message: Message) -> AssetIdentifier:
+    return getattr(message, message.DESCRIPTOR.fields[0].name)
+
+
+def _update_asset(frame: Frame, message: Message):
+    asset = get_or_create_asset(frame, _asset_id(message))
+
+    if asset is not None:
+        store_state(asset, message)
+
+
+def _destroy_asset(frame: Frame, message: Message):
+    frame.assets._remove_by_guid(_asset_id(message).guid)
+
+
+_GENERIC_DECODERS: dict[Kind, Handler] = {
+    Kind.COMPONENT_CREATE: _create_component,
+    Kind.COMPONENT_DESTROY: _destroy_component,
+    Kind.COMPONENT_UPDATE: _update_component,
+    Kind.COMPONENT_EVENT: _add_component_event,
+    Kind.ASSET_CREATE: _update_asset,
+    Kind.ASSET_UPDATE: _update_asset,
+    Kind.ASSET_DESTROY: _destroy_asset,
+    Kind.GLOBAL: store_state,
+}

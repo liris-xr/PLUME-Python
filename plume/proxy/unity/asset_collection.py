@@ -27,6 +27,7 @@ class AssetCollection(Collection[Asset]):
         if not super()._add(asset):
             return False
         self._guid_to_asset[asset.guid] = asset
+        return True
 
     def _remove_by_guid(self, guid: Union[str, UUID]) -> bool:
         asset = self.with_guid(guid)

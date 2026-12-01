@@ -1,16 +1,38 @@
 from __future__ import annotations
 
+import importlib
 import io
+from pathlib import Path
 from typing import Union, Type, TypeVar, Optional, Sequence, Tuple
 from delimited_protobuf import read as _read_delimited
 from plume.sample import packed_sample_pb2
 from google.protobuf.message import Message
-from google.protobuf import symbol_database
+from google.protobuf import descriptor_pool, message_factory
 from warnings import warn
 
 import lz4.frame
 
-symbol_database = symbol_database.Default()
+
+def _import_all_sample_modules():
+    """Registers every sample type, so that any recorded type resolves."""
+    package_root = Path(__file__).parents[1]
+    for path in (package_root / "sample").rglob("*_pb2.py"):
+        module = path.relative_to(package_root).with_suffix("")
+        importlib.import_module(".".join(("plume",) + module.parts))
+
+
+_import_all_sample_modules()
+
+
+def find_message_type(type_name: str) -> Optional[Type[Message]]:
+    """Returns the class of a recorded type, or None if it is unknown."""
+    try:
+        return message_factory.GetMessageClass(
+            descriptor_pool.Default().FindMessageTypeByName(type_name)
+        )
+    except KeyError:
+        return None
+
 
 LZ4_MAGIC_NUMBER = bytes.fromhex("184d2204")
 
@@ -86,21 +108,14 @@ class SampleStreamReader:
                     continue
 
             type_name = packed_sample.payload.TypeName()
-            try:
-                parsed_payload = symbol_database.GetSymbol(type_name)()
-            except KeyError:
+            message_type = find_message_type(type_name)
+            if message_type is None:
                 if type_name not in self._unknown_type_names:
                     self._unknown_type_names.add(type_name)
                     warn(f"Unknown sample type {type_name}. Skipping.")
                 continue
 
-            if not packed_sample.payload.Unpack(parsed_payload):
-                warn(
-                    f"Failed to unpack a sample of type {type_name}. Skipping."
-                )
-                continue
-
-            return parsed_payload, (
+            return message_type.FromString(packed_sample.payload.value), (
                 packed_sample.timestamp
                 if packed_sample.HasField("timestamp")
                 else None
