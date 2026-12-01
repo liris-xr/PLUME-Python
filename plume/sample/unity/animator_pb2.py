@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!plume/sample/unity/animator.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\"W\n\x0e\x41nimatorCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"X\n\x0f\x41nimatorDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xdc\x02\n\x0e\x41nimatorUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12H\n\ncontroller\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\ncontroller\x88\x01\x01\x12\x19\n\x05speed\x18\x03 \x01(\x02H\x01R\x05speed\x88\x01\x01\x12\x45\n\nparameters\x18\x04 \x03(\x0b\x32%.plume.sample.unity.AnimatorParameterR\nparameters\x12>\n\x06layers\x18\x05 \x03(\x0b\x32&.plume.sample.unity.AnimatorLayerStateR\x06layersB\r\n\x0b_controllerB\x08\n\x06_speed\"\x93\x01\n\x11\x41nimatorParameter\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12!\n\x0b\x66loat_value\x18\x02 \x01(\x02H\x00R\nfloatValue\x12\x1d\n\tint_value\x18\x03 \x01(\x05H\x00R\x08intValue\x12\x1f\n\nbool_value\x18\x04 \x01(\x08H\x00R\tboolValueB\x07\n\x05value\"\x87\x01\n\x12\x41nimatorLayerState\x12\x14\n\x05layer\x18\x01 \x01(\x05R\x05layer\x12/\n\x14state_full_path_hash\x18\x02 \x01(\x05R\x11stateFullPathHash\x12\x12\n\x04\x63lip\x18\x03 \x01(\tR\x04\x63lip\x12\x16\n\x06weight\x18\x04 \x01(\x02R\x06weight\"\x85\x03\n\x13\x41nimationEventFired\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12#\n\rfunction_name\x18\x02 \x01(\tR\x0c\x66unctionName\x12\x12\n\x04\x63lip\x18\x03 \x01(\tR\x04\x63lip\x12\x12\n\x04time\x18\x04 \x01(\x02R\x04time\x12)\n\x10string_parameter\x18\x05 \x01(\tR\x0fstringParameter\x12\'\n\x0f\x66loat_parameter\x18\x06 \x01(\x02R\x0e\x66loatParameter\x12#\n\rint_parameter\x18\x07 \x01(\x05R\x0cintParameter\x12\x61\n\x1aobject_reference_parameter\x18\x08 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x18objectReferenceParameterB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!plume/sample/unity/animator.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\"W\n\x0e\x41nimatorCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"X\n\x0f\x41nimatorDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\x87\x03\n\x0e\x41nimatorUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x1d\n\x07\x65nabled\x18\x06 \x01(\x08H\x00R\x07\x65nabled\x88\x01\x01\x12H\n\ncontroller\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x01R\ncontroller\x88\x01\x01\x12\x19\n\x05speed\x18\x03 \x01(\x02H\x02R\x05speed\x88\x01\x01\x12\x45\n\nparameters\x18\x04 \x03(\x0b\x32%.plume.sample.unity.AnimatorParameterR\nparameters\x12>\n\x06layers\x18\x05 \x03(\x0b\x32&.plume.sample.unity.AnimatorLayerStateR\x06layersB\n\n\x08_enabledB\r\n\x0b_controllerB\x08\n\x06_speed\"\x93\x01\n\x11\x41nimatorParameter\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12!\n\x0b\x66loat_value\x18\x02 \x01(\x02H\x00R\nfloatValue\x12\x1d\n\tint_value\x18\x03 \x01(\x05H\x00R\x08intValue\x12\x1f\n\nbool_value\x18\x04 \x01(\x08H\x00R\tboolValueB\x07\n\x05value\"\x87\x01\n\x12\x41nimatorLayerState\x12\x14\n\x05layer\x18\x01 \x01(\x05R\x05layer\x12/\n\x14state_full_path_hash\x18\x02 \x01(\x05R\x11stateFullPathHash\x12\x12\n\x04\x63lip\x18\x03 \x01(\tR\x04\x63lip\x12\x16\n\x06weight\x18\x04 \x01(\x02R\x06weight\"\x85\x03\n\x13\x41nimationEventFired\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12#\n\rfunction_name\x18\x02 \x01(\tR\x0c\x66unctionName\x12\x12\n\x04\x63lip\x18\x03 \x01(\tR\x04\x63lip\x12\x12\n\x04time\x18\x04 \x01(\x02R\x04time\x12)\n\x10string_parameter\x18\x05 \x01(\tR\x0fstringParameter\x12\'\n\x0f\x66loat_parameter\x18\x06 \x01(\x02R\x0e\x66loatParameter\x12#\n\rint_parameter\x18\x07 \x01(\x05R\x0cintParameter\x12\x61\n\x1aobject_reference_parameter\x18\x08 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x18objectReferenceParameterB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -38,11 +38,11 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_ANIMATORDESTROY']._serialized_start=184
   _globals['_ANIMATORDESTROY']._serialized_end=272
   _globals['_ANIMATORUPDATE']._serialized_start=275
-  _globals['_ANIMATORUPDATE']._serialized_end=623
-  _globals['_ANIMATORPARAMETER']._serialized_start=626
-  _globals['_ANIMATORPARAMETER']._serialized_end=773
-  _globals['_ANIMATORLAYERSTATE']._serialized_start=776
-  _globals['_ANIMATORLAYERSTATE']._serialized_end=911
-  _globals['_ANIMATIONEVENTFIRED']._serialized_start=914
-  _globals['_ANIMATIONEVENTFIRED']._serialized_end=1303
+  _globals['_ANIMATORUPDATE']._serialized_end=666
+  _globals['_ANIMATORPARAMETER']._serialized_start=669
+  _globals['_ANIMATORPARAMETER']._serialized_end=816
+  _globals['_ANIMATORLAYERSTATE']._serialized_start=819
+  _globals['_ANIMATORLAYERSTATE']._serialized_end=954
+  _globals['_ANIMATIONEVENTFIRED']._serialized_start=957
+  _globals['_ANIMATIONEVENTFIRED']._serialized_end=1346
 # @@protoc_insertion_point(module_scope)

@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n1plume/sample/unity/hdrp/static_lighting_sky.proto\x12\x17plume.sample.unity.hdrp\x1a$plume/sample/unity/identifiers.proto\"`\n\x17StaticLightingSkyCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"a\n\x18StaticLightingSkyDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\x8b\x03\n\x17StaticLightingSkyUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x42\n\x07profile\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x07profile\x88\x01\x01\x12\x45\n\x1dstatic_lighting_sky_unique_id\x18\x03 \x01(\x05H\x01R\x19staticLightingSkyUniqueId\x88\x01\x01\x12K\n static_lighting_clouds_unique_id\x18\x04 \x01(\x05H\x02R\x1cstaticLightingCloudsUniqueId\x88\x01\x01\x42\n\n\x08_profileB \n\x1e_static_lighting_sky_unique_idB#\n!_static_lighting_clouds_unique_idB\x1a\xaa\x02\x17PLUME.Sample.Unity.HDRPb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n1plume/sample/unity/hdrp/static_lighting_sky.proto\x12\x17plume.sample.unity.hdrp\x1a$plume/sample/unity/identifiers.proto\"`\n\x17StaticLightingSkyCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"a\n\x18StaticLightingSkyDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xb6\x03\n\x17StaticLightingSkyUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x1d\n\x07\x65nabled\x18\x05 \x01(\x08H\x00R\x07\x65nabled\x88\x01\x01\x12\x42\n\x07profile\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x01R\x07profile\x88\x01\x01\x12\x45\n\x1dstatic_lighting_sky_unique_id\x18\x03 \x01(\x05H\x02R\x19staticLightingSkyUniqueId\x88\x01\x01\x12K\n static_lighting_clouds_unique_id\x18\x04 \x01(\x05H\x03R\x1cstaticLightingCloudsUniqueId\x88\x01\x01\x42\n\n\x08_enabledB\n\n\x08_profileB \n\x1e_static_lighting_sky_unique_idB#\n!_static_lighting_clouds_unique_idB\x1a\xaa\x02\x17PLUME.Sample.Unity.HDRPb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -38,5 +38,5 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_STATICLIGHTINGSKYDESTROY']._serialized_start=214
   _globals['_STATICLIGHTINGSKYDESTROY']._serialized_end=311
   _globals['_STATICLIGHTINGSKYUPDATE']._serialized_start=314
-  _globals['_STATICLIGHTINGSKYUPDATE']._serialized_end=709
+  _globals['_STATICLIGHTINGSKYUPDATE']._serialized_end=752
 # @@protoc_insertion_point(module_scope)

@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n/plume/sample/unity/ui/content_size_fitter.proto\x12\x15plume.sample.unity.ui\x1a$plume/sample/unity/identifiers.proto\"`\n\x17\x43ontentSizeFitterCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"a\n\x18\x43ontentSizeFitterDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\x98\x02\n\x17\x43ontentSizeFitterUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12J\n\x0ehorizontal_fit\x18\x02 \x01(\x0e\x32\x1e.plume.sample.unity.ui.FitModeH\x00R\rhorizontalFit\x88\x01\x01\x12\x46\n\x0cvertical_fit\x18\x03 \x01(\x0e\x32\x1e.plume.sample.unity.ui.FitModeH\x01R\x0bverticalFit\x88\x01\x01\x42\x11\n\x0f_horizontal_fitB\x0f\n\r_vertical_fit*w\n\x07\x46itMode\x12\x1a\n\x16\x46IT_MODE_UNCONSTRAINED\x10\x00\x12!\n\x14\x46IT_MODE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12\x15\n\x11\x46IT_MODE_MIN_SIZE\x10\x01\x12\x16\n\x12\x46IT_MODE_PREF_SIZE\x10\x02\x42\x18\xaa\x02\x15PLUME.Sample.Unity.UIb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n/plume/sample/unity/ui/content_size_fitter.proto\x12\x15plume.sample.unity.ui\x1a$plume/sample/unity/identifiers.proto\"`\n\x17\x43ontentSizeFitterCreate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"a\n\x18\x43ontentSizeFitterDestroy\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\"\xc3\x02\n\x17\x43ontentSizeFitterUpdate\x12\x45\n\tcomponent\x18\x01 \x01(\x0b\x32\'.plume.sample.unity.ComponentIdentifierR\tcomponent\x12\x1d\n\x07\x65nabled\x18\x04 \x01(\x08H\x00R\x07\x65nabled\x88\x01\x01\x12J\n\x0ehorizontal_fit\x18\x02 \x01(\x0e\x32\x1e.plume.sample.unity.ui.FitModeH\x01R\rhorizontalFit\x88\x01\x01\x12\x46\n\x0cvertical_fit\x18\x03 \x01(\x0e\x32\x1e.plume.sample.unity.ui.FitModeH\x02R\x0bverticalFit\x88\x01\x01\x42\n\n\x08_enabledB\x11\n\x0f_horizontal_fitB\x0f\n\r_vertical_fit*w\n\x07\x46itMode\x12\x1a\n\x16\x46IT_MODE_UNCONSTRAINED\x10\x00\x12!\n\x14\x46IT_MODE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12\x15\n\x11\x46IT_MODE_MIN_SIZE\x10\x01\x12\x16\n\x12\x46IT_MODE_PREF_SIZE\x10\x02\x42\x18\xaa\x02\x15PLUME.Sample.Unity.UIb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,12 +33,12 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.ui.conte
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\025PLUME.Sample.Unity.UI'
-  _globals['_FITMODE']._serialized_start=592
-  _globals['_FITMODE']._serialized_end=711
+  _globals['_FITMODE']._serialized_start=635
+  _globals['_FITMODE']._serialized_end=754
   _globals['_CONTENTSIZEFITTERCREATE']._serialized_start=112
   _globals['_CONTENTSIZEFITTERCREATE']._serialized_end=208
   _globals['_CONTENTSIZEFITTERDESTROY']._serialized_start=210
   _globals['_CONTENTSIZEFITTERDESTROY']._serialized_end=307
   _globals['_CONTENTSIZEFITTERUPDATE']._serialized_start=310
-  _globals['_CONTENTSIZEFITTERUPDATE']._serialized_end=590
+  _globals['_CONTENTSIZEFITTERUPDATE']._serialized_end=633
 # @@protoc_insertion_point(module_scope)

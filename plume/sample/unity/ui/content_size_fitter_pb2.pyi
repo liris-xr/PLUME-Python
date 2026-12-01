@@ -30,11 +30,13 @@ class ContentSizeFitterDestroy(_message.Message):
     def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ...) -> None: ...
 
 class ContentSizeFitterUpdate(_message.Message):
-    __slots__ = ("component", "horizontal_fit", "vertical_fit")
+    __slots__ = ("component", "enabled", "horizontal_fit", "vertical_fit")
     COMPONENT_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
     HORIZONTAL_FIT_FIELD_NUMBER: _ClassVar[int]
     VERTICAL_FIT_FIELD_NUMBER: _ClassVar[int]
     component: _identifiers_pb2.ComponentIdentifier
+    enabled: bool
     horizontal_fit: FitMode
     vertical_fit: FitMode
-    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., horizontal_fit: _Optional[_Union[FitMode, str]] = ..., vertical_fit: _Optional[_Union[FitMode, str]] = ...) -> None: ...
+    def __init__(self, component: _Optional[_Union[_identifiers_pb2.ComponentIdentifier, _Mapping]] = ..., enabled: bool = ..., horizontal_fit: _Optional[_Union[FitMode, str]] = ..., vertical_fit: _Optional[_Union[FitMode, str]] = ...) -> None: ...
