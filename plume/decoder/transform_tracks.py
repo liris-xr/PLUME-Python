@@ -248,10 +248,7 @@ def read_transform_tracks(filepath: str) -> TransformTracks:
     """
     tracks = _TrackBuilder()
     with SampleStreamReader.open(filepath) as reader:
-        while True:
-            frame, time_ns = reader.parse_next(FrameSample)
-            if frame is None:
-                break
+        for time_ns, frame in reader.samples(FrameSample):
             for data in frame.data:
                 message_type = _TYPES.get(data.type_url.rsplit("/", 1)[-1])
                 if message_type is not None:
