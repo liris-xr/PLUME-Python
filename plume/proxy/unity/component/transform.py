@@ -6,7 +6,11 @@ from uuid import UUID
 
 import numpy as np
 
-from plume.proxy.common.quaternion import Quaternion, rotation_matrices
+from plume.proxy.common.quaternion import (
+    Quaternion,
+    quaternion_products,
+    rotation_matrices,
+)
 from plume.proxy.common.vector3 import Vector3
 from plume.proxy.unity.component.component import Component
 
@@ -55,10 +59,16 @@ class Transform(Component):
 
     @property
     def world_rotation(self) -> Quaternion:
-        rotation_and_scale = self.world_matrix[:3, :3]
-        return Quaternion.from_matrix(
-            rotation_and_scale / np.linalg.norm(rotation_and_scale, axis=0)
-        )
+        """As in Unity, the product of the local rotations of the transform
+        and its ancestors, whatever their scales."""
+        rotation = self._local_rotation.numpy()[None]
+        parent = self._parent
+        while parent is not None:
+            rotation = quaternion_products(
+                parent._local_rotation.numpy()[None], rotation
+            )
+            parent = parent._parent
+        return Quaternion(*map(float, rotation[0]))
 
     @property
     def world_scale(self) -> Vector3:

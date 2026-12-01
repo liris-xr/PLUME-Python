@@ -212,3 +212,42 @@ def test_objects_created_again_have_a_lifetime_each(tmp_path):
     assert list(first.trajectory().x) == [0]
     assert list(second.trajectory().x) == [5, 5]
     assert record.between(3.5).object("Ball").created == 3
+
+
+def test_world_rotations_ignore_the_scales_of_the_ancestors(tmp_path):
+    """A child turned about z under a parent turned about z and stretched
+    along x: its world matrix is skewed, its rotation is not."""
+    path = tmp_path / "record.plm"
+    eighth_turn_about_z = Quaternion(z=np.sin(np.pi / 8), w=np.cos(np.pi / 8))
+    write_record(
+        path,
+        [
+            [
+                (
+                    frame(
+                        1,
+                        *created(1, None, "Parent"),
+                        TransformUpdate(
+                            component=transform(1),
+                            local_rotation=eighth_turn_about_z,
+                            local_scale=Vector3(x=2, y=1, z=1),
+                        ),
+                        *created(2, None, "Child"),
+                        TransformUpdate(
+                            component=transform(2),
+                            parent_transform=transform(1),
+                            local_rotation=eighth_turn_about_z,
+                        ),
+                    ),
+                    1 * S,
+                ),
+            ]
+        ],
+    )
+    record = plume.load(path)
+
+    snapshot = record.at(1).object("Child").transform.world_rotation.numpy()
+    trajectory = record.object("Child").trajectory()
+    expected = trajectory[["qx", "qy", "qz", "qw"]].iloc[0].to_numpy()
+    assert abs(np.dot(snapshot, expected)) == pytest.approx(1, abs=1e-6)
+    np.testing.assert_allclose(abs(expected[2]), np.sqrt(0.5), atol=1e-6)
