@@ -1,71 +1,32 @@
 import numpy as np
 
 import plume
-from plume.decoder.transform_tracks import (
-    hierarchy_depths,
-    read_transform_tracks,
-)
+from plume.proxy.common.quaternion import rotation_matrices
 from plume.proxy.unity.component.transform import trs_matrices
-from plume.sample.common.vector3_pb2 import Vector3
-from plume.sample.unity.game_object_pb2 import GameObjectDestroy
-from plume.sample.unity.transform_pb2 import TransformUpdate
-from records import created, frame, game_object, transform, write_record
 
 
-def test_world_matrices_are_those_of_the_proxies():
-    reader = plume.load("tests/data/record.plm")
-    tracks = read_transform_tracks(reader.path)
-    index = {guid: i for i, guid in enumerate(tracks.guids)}
-    times = [f.time_ns for f in reader.frames()]
-    for time_ns in times[::500] + [times[-1]]:
-        state = reader.at(time_ns / 1e9)
-        world = tracks.world_matrices_at(time_ns)
-        alive = tracks.local_at(time_ns).alive
-        transforms = [g.transform for g in state.game_objects]
+def test_trajectories_are_the_world_transforms_of_the_states():
+    record = plume.load("tests/data/record.plm")
+    trajectories = {o.guid: o.trajectory() for o in record.objects()}
+    times = [f.time_ns / 1e9 for f in record.frames()]
+    for time in times[::500] + [times[-1]]:
+        state = record.at(time)
+        objects = record.between(time, time).objects()
 
-        assert {tracks.guids[i] for i in np.flatnonzero(alive)} == {
-            t.guid for t in transforms
+        assert {o.guid for o in objects} == {
+            g.guid for g in state.game_objects
         }
-        for t in transforms:
+        for game_object in state.game_objects:
+            pose = trajectories[game_object.guid].loc[time]
+            world = game_object.transform.world_matrix
             np.testing.assert_allclose(
-                world[index[t.guid]], t.world_matrix, atol=1e-4
+                pose[["x", "y", "z"]], world[:3, 3], atol=1e-4
             )
-
-
-def test_destroyed_transforms_are_not_alive(tmp_path):
-    path = tmp_path / "record.plm"
-    write_record(
-        path,
-        [
-            [
-                (
-                    frame(
-                        1,
-                        *created(1, None, "parent"),
-                        *created(2, None, "child"),
-                        TransformUpdate(
-                            component=transform(2),
-                            parent_transform=transform(1),
-                            local_position=Vector3(x=1),
-                        ),
-                    ),
-                    10,
-                ),
-                (frame(2, GameObjectDestroy(id=game_object(2))), 20),
-            ]
-        ],
-    )
-
-    reader = plume.load(str(path))
-    tracks = read_transform_tracks(reader.path)
-
-    assert tracks.names == ["parent", "child"]
-    local = tracks.local_at(15)
-    assert list(local.alive) == [True, True]
-    assert list(local.parent) == [-1, 0]
-    assert list(tracks.local_at(20).alive) == [True, False]
-    assert list(tracks.local_at(5).alive) == [False, False]
-    np.testing.assert_allclose(tracks.world_matrices_at(15)[1, :3, 3], [1, 0, 0])
+            np.testing.assert_allclose(
+                rotation_matrices([pose[["qx", "qy", "qz", "qw"]]])[0],
+                world[:3, :3] / np.linalg.norm(world[:3, :3], axis=0),
+                atol=1e-4,
+            )
 
 
 def test_trs_matrices_translate_rotate_then_scale():
@@ -78,13 +39,3 @@ def test_trs_matrices_translate_rotate_then_scale():
     )
 
     np.testing.assert_allclose(matrix @ [1, 0, 0, 1], [1, 4, 3, 1], atol=1e-9)
-
-
-def test_hierarchy_depths():
-    assert list(hierarchy_depths(np.array([-1, 0, 1, 0, -1]))) == [
-        0,
-        1,
-        2,
-        1,
-        0,
-    ]

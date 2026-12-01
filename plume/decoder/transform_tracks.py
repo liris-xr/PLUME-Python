@@ -1,31 +1,26 @@
 """The transforms of a record over time, as arrays.
 
 The tracks store the local transforms (relative to the parent) as recorded,
-with the parent of each transform. World transforms are composed from them at
-the queried time, as an object moves with its ancestors and when reparented.
-
-Read once, the tracks give the local and world transforms of every transform
-at any time in a few milliseconds, without decoding the frames up to it: for
-analyses sampling many times (trajectories, gaze, distances). For the full
-state of the scenes at a time (components, materials, events), use
-Record.at.
-
-Example:
-    tracks = read_transform_tracks(path)
-    world = tracks.world_matrices_at(time_ns)
-    for i in np.flatnonzero(tracks.local_at(time_ns).alive):
-        print(tracks.names[i], world[i, :3, 3])  # World position.
+with the parent of each transform, and what identifies each game object: its
+name, path, tag, layer and components. World transforms are composed from them at
+the queried times, as an object moves with its ancestors and when reparented.
 """
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
-from typing import List, NamedTuple
+from typing import Dict, List, NamedTuple, Tuple
 from uuid import UUID
 
 import numpy as np
 
-from plume.decoder.sample_stream_reader import SampleStreamReader
+from plume.decoder.frame.generic import Kind, classify, type_name_of
+from plume.decoder.sample_stream_reader import (
+    SampleStreamReader,
+    all_message_types,
+)
+from plume.proxy.common.quaternion import quaternion_products
 from plume.proxy.unity.component.transform import trs_matrices
 from plume.sample.unity.frame_pb2 import Frame as FrameSample
 from plume.sample.unity.game_object_pb2 import (
@@ -33,13 +28,8 @@ from plume.sample.unity.game_object_pb2 import (
     GameObjectDestroy,
     GameObjectUpdate,
 )
-from plume.sample.unity.transform_pb2 import (
-    TransformCreate,
-    TransformDestroy,
-    TransformUpdate,
-)
+from plume.sample.unity.transform_pb2 import TransformDestroy, TransformUpdate
 from plume.sample.unity.ui.rect_transform_pb2 import (
-    RectTransformCreate,
     RectTransformDestroy,
     RectTransformUpdate,
 )
@@ -49,17 +39,15 @@ NULL_GUID = UUID(int=0)
 
 
 class LocalTransforms(NamedTuple):
-    """The local transforms at a time, row i for the transform i of the tracks.
-
-    Local transforms are relative to the parent. The rows of the transforms
-    not alive at that time are meaningless.
+    """Local transforms, relative to the parent.
 
     Attributes:
-        position: (T, 3) local positions.
-        rotation: (T, 4) local rotations, as x y z w quaternions.
-        scale: (T, 3) local scales.
-        parent: (T,) index of the parent transform, -1 for a root.
-        alive: (T,) whether the transform exists at that time.
+        position: (N, 3) local positions.
+        rotation: (N, 4) local rotations, as x y z w quaternions.
+        scale: (N, 3) local scales.
+        parent: (N,) index of the parent transform, -1 for a root.
+        alive: (N,) whether the transform exists. The other values of the
+            transforms not alive are meaningless.
     """
 
     position: np.ndarray
@@ -71,18 +59,25 @@ class LocalTransforms(NamedTuple):
 
 @dataclass(frozen=True, eq=False)
 class TransformTracks:
-    """The local transforms of every transform of a record over time.
+    """The transforms of the game objects of a record over time.
 
     Transform i is described by the i-th item of the per-transform
     attributes. Each row holds the full local transform (relative to the
     parent) of a transform after one of its changes; rows are sorted by
-    transform, then time. World transforms are given by world_matrices_at.
+    transform, then time.
 
     Attributes:
+        frame_times_ns: Time of each frame.
         guids: Guid of each transform.
         game_object_guids: Guid of the game object of each transform.
-        names: Last recorded name of the game object of each transform.
-        created_ns: Time of the creation of each transform.
+        names: Name of the game object when it was created.
+        paths: Path of the game object in the hierarchy when it was created,
+            e.g. "XR Origin/Camera Offset/Main Camera".
+        tags: Tag of the game object when it was created.
+        layers: Layer of the game object when it was created.
+        components: Type names of the components of the game object.
+        created_ns: Time of the creation of each transform, or the maximum
+            int64 for a transform only referenced as a parent.
         destroyed_ns: Time of the destruction of each transform, or the
             maximum int64 if it is never destroyed.
         row_transform: (N,) index of the transform of each row.
@@ -94,9 +89,14 @@ class TransformTracks:
             for a root.
     """
 
+    frame_times_ns: np.ndarray
     guids: List[UUID]
     game_object_guids: List[UUID]
     names: List[str]
+    paths: List[str]
+    tags: List[str]
+    layers: List[int]
+    components: List[Tuple[str, ...]]
     created_ns: np.ndarray
     destroyed_ns: np.ndarray
     row_transform: np.ndarray
@@ -106,31 +106,71 @@ class TransformTracks:
     row_scale: np.ndarray
     row_parent: np.ndarray
 
-    def local_at(self, time_ns: int) -> LocalTransforms:
-        """Returns the local transforms of every transform at a time.
+    def local_poses(
+        self, transform: int, times_ns: np.ndarray
+    ) -> LocalTransforms:
+        """Returns the local transforms of a transform at the given times."""
+        return self._local(np.full(len(times_ns), transform), times_ns)
 
-        Args:
-            time_ns: Time since the start of the record, in nanoseconds.
+    def world_poses(
+        self, transform: int, times_ns: np.ndarray
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """Returns the (N, 3) world positions and (N, 4) world rotations (x y z
+        w) of a transform at the given times, NaN where it is not alive.
 
-        Returns:
-            The local transforms after the last change at or before the
-            time, and which transforms are alive.
+        As in Unity, the world rotation is the product of the local rotations
+        of the transform and its ancestors, whatever their scales.
         """
-        n_transforms = len(self.guids)
-        transforms = np.arange(n_transforms)
+        local = self.local_poses(transform, times_ns)
+        matrices = trs_matrices(local.position, local.rotation, local.scale)
+        rotations = local.rotation.astype(np.float64)
+        parents = local.parent
+        for _ in range(len(self.guids)):
+            rows = np.flatnonzero(parents >= 0)
+            if len(rows) == 0:
+                break
+            parent = self._local(parents[rows], times_ns[rows])
+            matrices[rows] = (
+                trs_matrices(parent.position, parent.rotation, parent.scale)
+                @ matrices[rows]
+            )
+            rotations[rows] = quaternion_products(
+                parent.rotation, rotations[rows]
+            )
+            parents = parents.copy()
+            parents[rows] = parent.parent
+        positions = matrices[:, :3, 3].copy()
+        positions[~local.alive] = np.nan
+        rotations[~local.alive] = np.nan
+        return positions, rotations
+
+    @functools.cached_property
+    def _row_keys(self) -> Tuple[int, int, np.ndarray]:
+        """The rows sorted by transform then time are sorted by the key
+        transform * span + time - start_ns, for one search of many pairs."""
         start_ns = self.row_time_ns.min(initial=0)
         span = self.row_time_ns.max(initial=0) - start_ns + 2
-        # One search for all transforms: rows are sorted by transform then
-        # time, hence by this key.
-        keys = self.row_transform * span + (self.row_time_ns - start_ns)
-        query = transforms * span + np.clip(time_ns - start_ns, -1, span - 2)
+        return (
+            start_ns,
+            span,
+            self.row_transform * span + self.row_time_ns - start_ns,
+        )
+
+    def _local(
+        self, transforms: np.ndarray, times_ns: np.ndarray
+    ) -> LocalTransforms:
+        """The local transforms of the transforms at the times, pairwise."""
+        # The keys overflow numpy's default int32 on Windows.
+        transforms = transforms.astype(np.int64)
+        start_ns, span, keys = self._row_keys
+        query = transforms * span + np.clip(times_ns - start_ns, -1, span - 2)
         rows = np.searchsorted(keys, query, side="right") - 1
         rows_in_range = np.clip(rows, 0, None)
         found = (rows >= 0) & (self.row_transform[rows_in_range] == transforms)
         alive = (
             found
-            & (self.created_ns <= time_ns)
-            & (time_ns < self.destroyed_ns)
+            & (self.created_ns[transforms] <= times_ns)
+            & (times_ns < self.destroyed_ns[transforms])
         )
         return LocalTransforms(
             self.row_position[rows_in_range],
@@ -140,90 +180,47 @@ class TransformTracks:
             alive,
         )
 
-    def world_matrices_at(self, time_ns: int) -> np.ndarray:
-        """Returns the world matrices of every transform at a time.
-
-        The local transforms at that time are composed along the hierarchy
-        at that time.
-
-        Args:
-            time_ns: Time since the start of the record, in nanoseconds.
-
-        Returns:
-            (T, 4, 4) matrices from the local space of each transform to the
-            world space, as Transform.world_matrix: NaN for the transforms
-            that are not alive. The world position of transform i is
-            matrices[i, :3, 3].
-        """
-        local = self.local_at(time_ns)
-        local_matrices = trs_matrices(
-            local.position, local.rotation, local.scale
-        )
-        world = np.full_like(local_matrices, np.nan)
-        depths = hierarchy_depths(local.parent)
-        for depth in range(depths.max(initial=-1) + 1):
-            rows = np.flatnonzero(local.alive & (depths == depth))
-            if depth == 0:
-                world[rows] = local_matrices[rows]
-            else:
-                parents = local.parent[rows]
-                world[rows] = world[parents] @ local_matrices[rows]
-        return world
-
-
-def hierarchy_depths(parent: np.ndarray) -> np.ndarray:
-    """Returns the depth of each node of a forest.
-
-    Args:
-        parent: (N,) index of the parent of each node, -1 for a root.
-
-    Returns:
-        (N,) depth of each node, 0 for a root.
-    """
-    depths = np.zeros(len(parent), dtype=np.int64)
-    ancestors = parent.copy()
-    for _ in range(len(parent)):
-        has_ancestor = ancestors >= 0
-        if not has_ancestor.any():
-            break
-        depths[has_ancestor] += 1
-        ancestors[has_ancestor] = parent[ancestors[has_ancestor]]
-    return depths
-
-
-_CREATES = (GameObjectCreate, TransformCreate, RectTransformCreate)
-_UPDATES = (TransformUpdate, RectTransformUpdate)
-_DESTROYS = (GameObjectDestroy, TransformDestroy, RectTransformDestroy)
-_TYPES = {
-    t.DESCRIPTOR.full_name: t
-    for t in (*_CREATES, *_UPDATES, *_DESTROYS, GameObjectUpdate)
-}
-
 
 def read_transform_tracks(filepath: str) -> TransformTracks:
     """Reads the transform tracks of a record.
 
-    One pass over the record decodes only the transform and game object
-    samples of its frames.
-
-    Args:
-        filepath: The record file.
-
-    Returns:
-        The tracks of every transform of the record.
+    One pass over the record decodes only the samples of its frames about
+    game objects and transforms, and the creations of components.
     """
+    types = _types()
     tracks = _TrackBuilder()
     with SampleStreamReader.open(filepath) as reader:
         for time_ns, frame in reader.samples(FrameSample):
+            tracks.frame_times_ns.append(time_ns)
             for data in frame.data:
-                message_type = _TYPES.get(data.type_url.rsplit("/", 1)[-1])
+                message_type = types.get(data.type_url.rsplit("/", 1)[-1])
                 if message_type is not None:
                     tracks.add(message_type.FromString(data.value), time_ns)
     return tracks.build()
 
 
+@functools.cache
+def _types() -> Dict[str, type]:
+    types = [
+        GameObjectCreate,
+        GameObjectUpdate,
+        GameObjectDestroy,
+        TransformUpdate,
+        RectTransformUpdate,
+        TransformDestroy,
+        RectTransformDestroy,
+    ]
+    types += [
+        t
+        for t in all_message_types()
+        if classify(t.DESCRIPTOR) is Kind.COMPONENT_CREATE
+    ]
+    return {t.DESCRIPTOR.full_name: t for t in types}
+
+
 class _TrackBuilder:
     def __init__(self):
+        self.frame_times_ns = []
         self._index = {}
         self._guids = []
         self._game_object_guids = []
@@ -231,43 +228,62 @@ class _TrackBuilder:
         self._destroyed_ns = []
         # Current local transform: position, rotation, scale, parent.
         self._states = []
-        self._names = {}
+        self._creation_parents = []
+        # The first name, tag and layer of each game object.
+        self._identities = {"name": {}, "tag": {}, "layer": {}}
+        self._components: Dict[str, List[str]] = {}
         self._rows = []
 
     def add(self, message, time_ns: int):
-        if isinstance(message, GameObjectUpdate):
-            if message.HasField("name"):
-                self._names[message.id.guid] = message.name
-            return
-
-        if isinstance(message, (GameObjectCreate, GameObjectDestroy)):
-            transform = self._transform(
-                message.id.transform_guid, message.id.guid
-            )
-        else:
-            transform = self._transform(
-                message.component.guid, message.component.game_object.guid
-            )
-
-        if isinstance(message, _DESTROYS):
-            self._destroyed_ns[transform] = time_ns
-            return
-
-        if isinstance(message, _CREATES):
-            # Keyframes record the creations of live transforms again.
-            alive = self._created_ns[transform] is not None
-            if alive and self._destroyed_ns[transform] == NEVER_NS:
-                return
-            # shortcut: one lifetime per transform, a recreated transform
-            # is alive since its first creation; split its rows into
-            # lifetimes if a record reuses guids.
-            self._destroyed_ns[transform] = NEVER_NS
-        else:
+        if isinstance(message, (TransformUpdate, RectTransformUpdate)):
+            transform = self._component_transform(message)
             self._update(transform, message)
+            if time_ns == self._created_ns[transform]:
+                self._creation_parents[transform] = self._states[transform][3]
+            self._add_row(transform, time_ns)
+        elif isinstance(message, GameObjectUpdate):
+            for field, values in self._identities.items():
+                if message.HasField(field):
+                    values.setdefault(message.id.guid, getattr(message, field))
+        elif isinstance(message, GameObjectCreate):
+            self._create(self._game_object_transform(message), time_ns)
+        elif isinstance(message, GameObjectDestroy):
+            transform = self._game_object_transform(message)
+            self._destroyed_ns[transform] = time_ns
+        elif isinstance(message, (TransformDestroy, RectTransformDestroy)):
+            transform = self._component_transform(message)
+            self._destroyed_ns[transform] = time_ns
+        else:
+            type_name = type_name_of(message.DESCRIPTOR)
+            game_object = message.component.game_object.guid
+            types = self._components.setdefault(game_object, [])
+            if type_name not in types:
+                types.append(type_name)
+            if type_name in ("Transform", "RectTransform"):
+                self._create(self._component_transform(message), time_ns)
 
+    def _create(self, transform: int, time_ns: int):
+        # Keyframes record the creations of live transforms again.
+        alive = self._created_ns[transform] is not None
+        if alive and self._destroyed_ns[transform] == NEVER_NS:
+            return
+        # shortcut: one lifetime per transform, a recreated transform is
+        # alive since its first creation; split its rows into lifetimes if a
+        # record reuses guids.
+        self._destroyed_ns[transform] = NEVER_NS
+        self._add_row(transform, time_ns)
+
+    def _add_row(self, transform: int, time_ns: int):
         if self._created_ns[transform] is None:
             self._created_ns[transform] = time_ns
         self._rows.append((transform, time_ns, *self._states[transform]))
+
+    def _game_object_transform(self, message) -> int:
+        return self._transform(message.id.transform_guid, message.id.guid)
+
+    def _component_transform(self, message) -> int:
+        component = message.component
+        return self._transform(component.guid, component.game_object.guid)
 
     def _transform(self, guid: str, game_object_guid: str) -> int:
         transform = self._index.get(guid)
@@ -278,6 +294,7 @@ class _TrackBuilder:
             self._created_ns.append(None)
             self._destroyed_ns.append(NEVER_NS)
             self._states.append([(0, 0, 0), (0, 0, 0, 1), (1, 1, 1), -1])
+            self._creation_parents.append(-1)
         return transform
 
     def _update(self, transform: int, message):
@@ -299,12 +316,29 @@ class _TrackBuilder:
                 else self._transform(parent.guid, parent.game_object.guid)
             )
 
+    def _path(self, transform: int) -> str:
+        names = []
+        for _ in range(len(self._guids)):
+            game_object = self._game_object_guids[transform]
+            names.append(self._identities["name"].get(game_object, ""))
+            transform = self._creation_parents[transform]
+            if transform < 0:
+                break
+        return "/".join(reversed(names))
+
     def build(self) -> TransformTracks:
         rows = sorted(self._rows, key=lambda row: (row[0], row[1]))
+        guids = self._game_object_guids
+        names, tags, layers = self._identities.values()
         return TransformTracks(
+            frame_times_ns=np.array(self.frame_times_ns, dtype=np.int64),
             guids=[UUID(g) for g in self._guids],
-            game_object_guids=[UUID(g) for g in self._game_object_guids],
-            names=[self._names.get(g, "") for g in self._game_object_guids],
+            game_object_guids=[UUID(g) for g in guids],
+            names=[names.get(g, "") for g in guids],
+            paths=[self._path(t) for t in range(len(guids))],
+            tags=[tags.get(g, "") for g in guids],
+            layers=[layers.get(g, 0) for g in guids],
+            components=[tuple(self._components.get(g, ())) for g in guids],
             created_ns=np.array(
                 [NEVER_NS if t is None else t for t in self._created_ns],
                 dtype=np.int64,

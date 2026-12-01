@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import copy
 import fnmatch
 import math
 import os
 from functools import cached_property
-from typing import Iterator, Optional, Tuple, Type, Union
+from typing import Iterator, List, Optional, Tuple, Type, Union
 from uuid import UUID
 from warnings import warn
 
+import numpy as np
 import pandas as pd
 from google.protobuf.message import DecodeError, Message
 
@@ -22,8 +24,14 @@ from plume.decoder.record_metadata_decoder import (
     last_keyframe,
 )
 from plume.decoder.sample_stream_reader import SampleStreamReader
+from plume.decoder.transform_tracks import (
+    NEVER_NS,
+    TransformTracks,
+    read_transform_tracks,
+)
 from plume.decoder.values import enum_name
 from plume.export.xdf_writer import MARKERS_STREAM_XML_HEADER, XDFWriter
+from plume.objects import Object, select, select_one
 from plume.proxy.record_metadata import RecordMetadata
 from plume.proxy.unity.frame import Frame
 from plume.sample.common.marker_pb2 import Marker
@@ -56,23 +64,25 @@ class Record:
     results that you use several times.
     """
 
-    def __init__(self, path: str, start: float = 0.0, end: float = math.inf):
+    def __init__(self, path: str):
         self.path = path
-        self._start = start
-        self._end = end
+        self._file = _RecordFile(path)
+        self._start = 0.0
+        self._end = math.inf
 
     def __repr__(self) -> str:
         return f"Record({self.path!r}, start={self._start}, end={self._end})"
 
-    @cached_property
+    @property
     def metadata(self) -> RecordMetadata:
-        return decode_record_metadata(self.path)
+        return self._file.metadata
 
     @cached_property
     def duration(self) -> float:
         """The duration of the record, or of its time window, in seconds."""
-        if self._metrics is not None and self._metrics.duration:
-            last_ns = self._metrics.duration
+        metrics = self._file.metrics
+        if metrics is not None and metrics.duration:
+            last_ns = metrics.duration
         else:
             with self._open() as reader:
                 times = (t for t, _ in reader.samples() if t is not None)
@@ -84,13 +94,53 @@ class Record:
     ) -> Record:
         """The part of the record between two times, both included: a record
         whose methods only give the data of that time window."""
-        return Record(
-            self.path,
-            self._start
-            if start is None
-            else max(self._start, self._time(start)),
-            self._end if end is None else min(self._end, self._time(end)),
-        )
+        window = copy.copy(self)
+        for cached in ("duration", "_objects"):
+            window.__dict__.pop(cached, None)
+        if start is not None:
+            window._start = max(self._start, self._time(start))
+        if end is not None:
+            window._end = min(self._end, self._time(end))
+        return window
+
+    def objects(
+        self,
+        query: Optional[Union[str, UUID]] = None,
+        *,
+        tag: Optional[str] = None,
+        component: Optional[str] = None,
+    ) -> List[Object]:
+        """The game objects existing in the time window of the record that
+        match every given criterion, in creation order.
+
+        The first call reads the transforms of the record, in one pass.
+
+        Args:
+            query: A guid, or a name or path, with * and ? wildcards within
+                names and ** for any number of names in a path: "Head" (any
+                object named Head), "Player/Head" (a Head whose parent is
+                named Player), "/XR Origin/**/Head" (a Head under the root XR
+                Origin).
+            tag: The tag of the objects.
+            component: The type name of one of their components, e.g.
+                "Light".
+        """
+        existing = [
+            o
+            for o in self._objects
+            if o.created <= self._end
+            and (o.destroyed is None or o.destroyed > self._start)
+        ]
+        return select(existing, query, tag=tag, component=component)
+
+    def object(self, query: Union[str, UUID]) -> Object:
+        """The only game object matching a query (see objects()).
+
+        Raises:
+            ObjectNotFound: If no object matches, with the closest names.
+            AmbiguousObject: If several objects match, with their paths.
+        """
+        return select_one(self.objects(), query, _describe)
 
     def at(
         self, time: Optional[Time] = None, *, frame: Optional[int] = None
@@ -255,36 +305,48 @@ class Record:
                         xdf_streams[stream], values, time_ns / NS_PER_S
                     )
 
-    @cached_property
-    def _metrics(self) -> Optional[RecordMetrics]:
-        try:
-            return decode_record_metrics(self.path)
-        except (OSError, DecodeError) as e:
-            # The .meta is rewritten in place while recording: a crash can
-            # leave it partly written.
-            warn(
-                f"Unreadable .meta file for {self.path} ({e}): seeking "
-                "decodes from the start."
-            )
-            return None
+    @property
+    def _tracks(self) -> TransformTracks:
+        return self._file.tracks
 
     @cached_property
-    def _marker_times(self) -> dict:
-        times = {}
-        with self._open() as reader:
-            for time_ns, marker in reader.samples(Marker):
-                times.setdefault(marker.label, time_ns / NS_PER_S)
-        return times
+    def _objects(self) -> List[Object]:
+        """The game objects of the record, in creation order."""
+        tracks = self._tracks
+        return [
+            Object(
+                guid=tracks.game_object_guids[i],
+                name=tracks.names[i],
+                path=tracks.paths[i],
+                tag=tracks.tags[i],
+                layer=tracks.layers[i],
+                components=tracks.components[i],
+                created=tracks.created_ns[i] / NS_PER_S,
+                destroyed=(
+                    None
+                    if tracks.destroyed_ns[i] == NEVER_NS
+                    else tracks.destroyed_ns[i] / NS_PER_S
+                ),
+                _record=self,
+                _transform=int(i),
+            )
+            for i in np.argsort(tracks.created_ns, kind="stable")
+            if tracks.created_ns[i] != NEVER_NS
+        ]
+
+    def _window_ns(self) -> Tuple[int, float]:
+        return _to_ns(self._start), self._end * NS_PER_S
 
     def _time(self, time: Time) -> float:
         """Returns a time in seconds, given as such or by a marker label."""
         if not isinstance(time, str):
             return float(time)
-        if time not in self._marker_times:
+        marker_times = self._file.marker_times
+        if time not in marker_times:
             raise ValueError(
-                f"No marker {time!r}, among {sorted(self._marker_times)}."
+                f"No marker {time!r}, among {sorted(marker_times)}."
             )
-        return self._marker_times[time]
+        return marker_times[time]
 
     def _contains(self, time_ns: int) -> bool:
         return self._start <= time_ns / NS_PER_S <= self._end
@@ -302,7 +364,8 @@ class Record:
     def _last_keyframe(
         self, time_ns: Optional[int] = None, frame: Optional[int] = None
     ) -> Optional[Keyframe]:
-        keyframes = self._metrics.keyframes if self._metrics else []
+        metrics = self._file.metrics
+        keyframes = metrics.keyframes if metrics else []
         return last_keyframe(keyframes, time_ns, frame)
 
     def _open(self, keyframe: Optional[Keyframe] = None) -> SampleStreamReader:
@@ -312,3 +375,47 @@ class Record:
 
 def _to_ns(time_s: float) -> int:
     return round(time_s * NS_PER_S)
+
+
+def _describe(game_object: Object) -> str:
+    destroyed = "" if game_object.destroyed is None else game_object.destroyed
+    return (
+        f"{game_object.path!r} ({game_object.guid}, "
+        f"{game_object.created}-{destroyed} s)"
+    )
+
+
+class _RecordFile:
+    """What is read once from a record file, shared by its time windows."""
+
+    def __init__(self, path: str):
+        self.path = path
+
+    @cached_property
+    def metadata(self) -> RecordMetadata:
+        return decode_record_metadata(self.path)
+
+    @cached_property
+    def metrics(self) -> Optional[RecordMetrics]:
+        try:
+            return decode_record_metrics(self.path)
+        except (OSError, DecodeError) as e:
+            # The .meta is rewritten in place while recording: a crash can
+            # leave it partly written.
+            warn(
+                f"Unreadable .meta file for {self.path} ({e}): seeking "
+                "decodes from the start."
+            )
+            return None
+
+    @cached_property
+    def marker_times(self) -> dict:
+        times = {}
+        with SampleStreamReader.open(self.path) as reader:
+            for time_ns, marker in reader.samples(Marker):
+                times.setdefault(marker.label, time_ns / NS_PER_S)
+        return times
+
+    @cached_property
+    def tracks(self) -> TransformTracks:
+        return read_transform_tracks(self.path)
