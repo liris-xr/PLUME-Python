@@ -247,3 +247,17 @@ def test_moved_transforms_keep_the_recorded_sibling_order(tmp_path):
         [("c", 0), ("d", 1), ("e", 2), ("b", 3)],
     ]
 
+
+def test_seeking_with_an_unreadable_meta_decodes_from_the_start(tmp_path):
+    path = tmp_path / "record.plm"
+    write_record(
+        path,
+        [[(frame(1, LoadScene(scene=SCENE), *created(1, SCENE, "a")), 10)]],
+    )
+    with open(str(path) + ".meta", "r+b") as meta:
+        meta.write(bytes([0xFF, 0xFF, 0xFF]))
+
+    with RecordReader(str(path)) as reader:
+        frames = list(reader.frames_from(start_ns=10, copy=True))
+
+    assert [f.time_ns for f in frames] == [10]

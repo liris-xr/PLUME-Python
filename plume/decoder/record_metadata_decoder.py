@@ -7,8 +7,9 @@ from plume.sample.record_pb2 import RecordMetrics
 from delimited_protobuf import read as _read_delimited
 from warnings import warn
 
+from google.protobuf.message import DecodeError
+
 import datetime
-import os
 
 
 def decode_record_metadata(filepath: str) -> RecordMetadata:
@@ -48,11 +49,16 @@ def decode_record_metrics(filepath: str) -> RecordMetrics:
 def find_keyframe_offset(filepath: str, time_ns: int) -> int:
     """Returns the offset in the record file of the last keyframe before the
     time, from which the record can be decoded, or 0 if there is none."""
-    if not os.path.exists(filepath + ".meta"):
-        warn(f"No .meta file for {filepath}: decoding from the start.")
+    # Rewritten in place while recording: a crash can leave it partly written.
+    try:
+        keyframes = decode_record_metrics(filepath).keyframes
+    except (OSError, DecodeError) as e:
+        warn(
+            f"Unreadable .meta file for {filepath} ({e}): decoding from "
+            "the start."
+        )
         return 0
 
-    keyframes = decode_record_metrics(filepath).keyframes
     return max(
         (k.offset for k in keyframes if k.timestamp <= time_ns), default=0
     )
