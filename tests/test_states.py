@@ -8,6 +8,7 @@ from plume.sample.unity.identifiers_pb2 import (
     AssetIdentifier,
     ComponentIdentifier,
 )
+from plume.sample.unity.game_object_pb2 import GameObjectDestroy
 from plume.sample.unity.light_pb2 import LightCreate, LightType, LightUpdate
 from plume.sample.unity.material_pb2 import MaterialUpdate
 from plume.sample.unity.time_pb2 import TimeUpdate
@@ -96,6 +97,32 @@ def test_states_in_a_window_start_with_the_states_before(record):
 
     assert list(lights.time) == [2.5]
     assert list(lights.intensity) == [2]
+
+
+def test_states_in_a_window_skip_the_destroyed_objects(tmp_path):
+    path = tmp_path / "record.plm"
+    light = ComponentIdentifier(
+        guid="00000000-0000-0000-0002-000000000003", game_object=game_object(3)
+    )
+    write_record(
+        path,
+        [
+            [
+                (
+                    frame(
+                        1,
+                        *created(3, None, "Old"),
+                        LightUpdate(component=light, intensity=1),
+                    ),
+                    1 * S,
+                ),
+                (frame(2, GameObjectDestroy(id=game_object(3))), 2 * S),
+                (frame(3), 3 * S),
+            ]
+        ],
+    )
+
+    assert plume.load(path).between(2.5).states("Light").empty
 
 
 def test_states_of_objects(record):
