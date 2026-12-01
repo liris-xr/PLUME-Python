@@ -25,9 +25,9 @@ class SampleStreamReader:
     """
 
     def __init__(self, stream: Union[io.RawIOBase, io.BufferedIOBase]):
-        assert isinstance(stream, (io.RawIOBase, io.BufferedIOBase)), (
-            "Expected a binary stream"
-        )
+        assert isinstance(
+            stream, (io.RawIOBase, io.BufferedIOBase)
+        ), "Expected a binary stream"
 
         prev_pos = stream.tell()
         magic_number = stream.read(4)[::-1]
