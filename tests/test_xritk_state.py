@@ -1,7 +1,4 @@
 from plume.decoder.record_reader import RecordReader
-from plume.proxy.unity.component.xr_base_interactable import (
-    XRBaseInteractable,
-)
 from plume.proxy.unity.xritk_interaction import XRITKInteractionType
 from plume.sample.unity.identifiers_pb2 import (
     ComponentIdentifier,
@@ -61,16 +58,22 @@ def objects():
 
 def held(state):
     """The names of the interactors hovering and selecting the cup."""
-    cup = next(
-        g for g in state.game_objects if g.name == "cup"
-    ).components.first_with_type(XRBaseInteractable)
+    cup = state.game_objects.first_with_name("cup")
+    interactable = cup.components.with_type_name("XRBaseInteractable")[0]
 
     def names(interactors):
         if interactors is None:
             return None
-        return [i.game_object.name for i in interactors]
+        game_objects = state.game_objects.with_guids(
+            [i.game_object.guid for i in interactors.ids]
+        )
+        return [g.name for g in game_objects]
 
-    return names(cup.hovering_interactors), names(cup.selecting_interactors)
+    # Not an attribute before the first update.
+    return (
+        names(getattr(interactable, "hovering", None)),
+        names(getattr(interactable, "selecting", None)),
+    )
 
 
 def test_interaction_state_is_read_and_seeked(tmp_path):
