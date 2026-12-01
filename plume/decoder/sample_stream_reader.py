@@ -13,6 +13,7 @@ from google.protobuf import descriptor_pool, message_factory
 from google.protobuf.message import Message
 
 from plume.sample.packed_sample_pb2 import PackedSample
+from plume.sample.unity.frame_pb2 import Frame as FrameSample
 
 LZ4_MAGIC_NUMBER = bytes.fromhex("184d2204")
 
@@ -111,3 +112,21 @@ class SampleStreamReader:
                 yield time_ns, payload
             else:
                 yield time_ns, message_type.FromString(payload.value)
+
+    def items(
+        self, *message_types: Type[Message]
+    ) -> Iterator[Tuple[Optional[int], Message]]:
+        """Reads the samples of the given types, also inside the frames, as
+        (time in ns, message).
+
+        Only the samples of the given types are decoded.
+        """
+        types_by_name = {t.DESCRIPTOR.full_name: t for t in message_types}
+        for time_ns, sample in self.samples(FrameSample, *message_types):
+            if not isinstance(sample, FrameSample):
+                yield time_ns, sample
+                continue
+            for item in sample.data:
+                message_type = types_by_name.get(item.TypeName())
+                if message_type is not None:
+                    yield time_ns, message_type.FromString(item.value)

@@ -2,7 +2,7 @@ import hashlib
 
 from google.protobuf.timestamp_pb2 import Timestamp
 
-from plume.export.xdf_exporter import export_xdf_from_record
+import plume
 from plume.sample.common.marker_pb2 import Marker
 from plume.sample.lsl.lsl_stream_pb2 import StreamOpen, StreamSample
 from plume.sample.record_pb2 import RecordMetadata
@@ -45,6 +45,6 @@ def test_xdf_export_gives_the_same_file(tmp_path):
     )
     output = tmp_path / "record.xdf"
 
-    export_xdf_from_record(str(record), str(output))
+    plume.load(record).export_xdf(str(output))
 
     assert hashlib.sha1(output.read_bytes()).hexdigest() == EXPECTED_SHA1

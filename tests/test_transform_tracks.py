@@ -1,7 +1,10 @@
 import numpy as np
 
-from plume.decoder.record_reader import RecordReader
-from plume.decoder.transform_tracks import hierarchy_depths
+import plume
+from plume.decoder.transform_tracks import (
+    hierarchy_depths,
+    read_transform_tracks,
+)
 from plume.proxy.unity.component.transform import trs_matrices
 from plume.sample.common.vector3_pb2 import Vector3
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
@@ -10,23 +13,23 @@ from records import created, frame, game_object, transform, write_record
 
 
 def test_world_matrices_are_those_of_the_proxies():
-    with RecordReader("tests/data/record.plm") as reader:
-        tracks = reader.transform_tracks()
-        index = {guid: i for i, guid in enumerate(tracks.guids)}
-        times = [f.time_ns for f in reader.frames]
-        for time_ns in times[::500] + [times[-1]]:
-            state = reader.frame_at(time_ns=time_ns)
-            world = tracks.world_matrices_at(time_ns)
-            alive = tracks.local_at(time_ns).alive
-            transforms = [g.transform for g in state.game_objects]
+    reader = plume.load("tests/data/record.plm")
+    tracks = read_transform_tracks(reader.path)
+    index = {guid: i for i, guid in enumerate(tracks.guids)}
+    times = [f.time_ns for f in reader.frames()]
+    for time_ns in times[::500] + [times[-1]]:
+        state = reader.at(time_ns / 1e9)
+        world = tracks.world_matrices_at(time_ns)
+        alive = tracks.local_at(time_ns).alive
+        transforms = [g.transform for g in state.game_objects]
 
-            assert {tracks.guids[i] for i in np.flatnonzero(alive)} == {
-                t.guid for t in transforms
-            }
-            for t in transforms:
-                np.testing.assert_allclose(
-                    world[index[t.guid]], t.world_matrix, atol=1e-4
-                )
+        assert {tracks.guids[i] for i in np.flatnonzero(alive)} == {
+            t.guid for t in transforms
+        }
+        for t in transforms:
+            np.testing.assert_allclose(
+                world[index[t.guid]], t.world_matrix, atol=1e-4
+            )
 
 
 def test_destroyed_transforms_are_not_alive(tmp_path):
@@ -53,8 +56,8 @@ def test_destroyed_transforms_are_not_alive(tmp_path):
         ],
     )
 
-    with RecordReader(str(path)) as reader:
-        tracks = reader.transform_tracks()
+    reader = plume.load(str(path))
+    tracks = read_transform_tracks(reader.path)
 
     assert tracks.names == ["parent", "child"]
     local = tracks.local_at(15)

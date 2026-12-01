@@ -2,52 +2,51 @@
 
 from __future__ import annotations
 
-from typing import Dict, Iterator
+from typing import Any, Dict, Iterator
 from warnings import warn
 
 from plume.decoder.raw_value_decoder import RawValueDecoder
 from plume.decoder.sample_stream_reader import SampleStreamReader
+from plume.decoder.values import enum_name
 from plume.proxy.common.quaternion import Quaternion
 from plume.proxy.common.vector2 import Vector2
 from plume.proxy.common.vector3 import Vector3
-from plume.proxy.unity.input_action import (
-    InputAction,
-    InputActionPhase,
-    InputActionType,
-)
 from plume.sample.common.quaternion_pb2 import Quaternion as QuaternionSample
 from plume.sample.common.vector2_pb2 import Vector2 as Vector2Sample
 from plume.sample.common.vector3_pb2 import Vector3 as Vector3Sample
 from plume.sample.unity.input_action_pb2 import (
-    InputAction as InputActionSample,
+    InputAction,
+    InputActionPhase,
+    InputActionType,
+    RawValue,
+    RawValueLayout,
 )
-from plume.sample.unity.input_action_pb2 import RawValue, RawValueLayout
 
 
-def read_input_actions(reader: SampleStreamReader) -> Iterator[InputAction]:
-    """Reads the input actions, decoding their raw values with the layouts
-    recorded before them."""
+def read_input_actions(reader: SampleStreamReader) -> Iterator[Dict[str, Any]]:
+    """Reads the input actions as rows, decoding their raw values with the
+    layouts recorded before them."""
     raw_value_decoders: Dict[str, RawValueDecoder] = {}
-    for time_ns, sample in reader.samples(InputActionSample, RawValueLayout):
+    for time_ns, sample in reader.samples(InputAction, RawValueLayout):
         if isinstance(sample, RawValueLayout):
             raw_value_decoders[sample.type] = RawValueDecoder(sample)
             continue
 
-        yield InputAction(
-            time_ns=time_ns,
-            name=sample.name,
-            binding_paths=sample.binding_paths,
-            type=InputActionType(sample.type),
-            phase=InputActionPhase(sample.phase),
-            value=_decode_value(sample, raw_value_decoders),
-            press_point=(
+        yield {
+            "time_ns": time_ns,
+            "action": sample.name,
+            "type": enum_name(InputActionType.DESCRIPTOR, sample.type),
+            "phase": enum_name(InputActionPhase.DESCRIPTOR, sample.phase),
+            "value": _decode_value(sample, raw_value_decoders),
+            "press_point": (
                 sample.press_point if sample.HasField("press_point") else None
             ),
-        )
+            "binding_paths": list(sample.binding_paths),
+        }
 
 
 def _decode_value(
-    sample: InputActionSample, raw_value_decoders: Dict[str, RawValueDecoder]
+    sample: InputAction, raw_value_decoders: Dict[str, RawValueDecoder]
 ):
     field = sample.WhichOneof("value")
     value = None if field is None else getattr(sample, field)

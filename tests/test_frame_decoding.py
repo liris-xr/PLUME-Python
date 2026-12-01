@@ -1,6 +1,7 @@
+from copy import deepcopy
 import pytest
 
-from plume.decoder.record_reader import RecordReader
+import plume
 from plume.sample.unity.game_object_pb2 import (
     GameObjectDestroy,
     GameObjectUpdate,
@@ -43,14 +44,14 @@ def test_game_objects_follow_their_scene_and_are_destroyed(tmp_path):
         ],
     )
 
-    with RecordReader(str(path)) as reader:
-        states = [
-            (
-                [g.name for g in f.game_objects],
-                [len(s.game_objects) for s in f.scenes],
-            )
-            for f in reader.frames
-        ]
+    reader = plume.load(str(path))
+    states = [
+        (
+            [g.name for g in f.game_objects],
+            [len(s.game_objects) for s in f.scenes],
+        )
+        for f in reader.frames()
+    ]
 
     assert states == [
         (["a"], [1]),
@@ -75,8 +76,8 @@ def test_unloading_a_scene_destroys_its_game_objects(tmp_path):
         ],
     )
 
-    with RecordReader(str(path)) as reader:
-        last = list(reader.frames_from(copy=True))[-1]
+    reader = plume.load(str(path))
+    last = list([deepcopy(f) for f in reader.frames()])[-1]
 
     assert len(last.game_objects) == 0 and len(last.scenes) == 0
 
@@ -120,9 +121,9 @@ def test_seeking_from_a_keyframe_gives_the_state_of_a_full_read(tmp_path):
             (f.time_ns, sorted(g.name for g in f.game_objects)) for f in frames
         ]
 
-    with RecordReader(str(path)) as reader:
-        full = names_by_time(reader.frames_from(copy=True))
-        sought = names_by_time(reader.frames_from(start_ns=35, copy=True))
+    reader = plume.load(str(path))
+    full = names_by_time([deepcopy(f) for f in reader.frames()])
+    sought = names_by_time([deepcopy(f) for f in reader.frames(start=35 / 1e9)])
 
     assert full == [
         (10, ["a"]),
@@ -170,8 +171,8 @@ def test_moved_transforms_keep_the_recorded_sibling_order(tmp_path):
         parent = state.game_objects.with_guid(game_object(10).guid).transform
         return [(c.game_object.name, c.sibling_index) for c in parent.children]
 
-    with RecordReader(str(path)) as reader:
-        states = [children(s) for s in reader.frames_from(copy=True)]
+    reader = plume.load(str(path))
+    states = [children(s) for s in [deepcopy(f) for f in reader.frames()]]
 
     assert states == [
         [("a", 0), ("b", 1), ("c", 2), ("d", 3), ("e", 4)],
@@ -190,7 +191,7 @@ def test_seeking_with_an_unreadable_meta_decodes_from_the_start(tmp_path):
         meta.write(bytes([0xFF, 0xFF, 0xFF]))
 
     with pytest.warns(UserWarning, match="Unreadable .meta"):
-        with RecordReader(str(path)) as reader:
-            frames = list(reader.frames_from(start_ns=10, copy=True))
+        reader = plume.load(str(path))
+        frames = list([deepcopy(f) for f in reader.frames(start=10 / 1e9)])
 
     assert [f.time_ns for f in frames] == [10]

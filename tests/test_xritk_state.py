@@ -1,4 +1,4 @@
-from plume.decoder.record_reader import RecordReader
+import plume
 from plume.proxy.unity.xritk_interaction import XRITKInteractionType
 from plume.sample.unity.identifiers_pb2 import (
     ComponentIdentifier,
@@ -117,22 +117,22 @@ def test_interaction_state_is_read_and_seeked(tmp_path):
         ],
     )
 
-    with RecordReader(str(path)) as reader:
-        states = [held(f) for f in reader.frames]
-        assert states == [
-            (None, None),
-            (["left"], ["left"]),
-            (["left", "right"], ["left", "right"]),
-            (["right"], []),
-            (["right"], []),
-            (["right"], []),
-        ]
+    reader = plume.load(str(path))
+    states = [held(f) for f in reader.frames()]
+    assert states == [
+        (None, None),
+        (["left"], ["left"]),
+        (["left", "right"], ["left", "right"]),
+        (["right"], []),
+        (["right"], []),
+        (["right"], []),
+    ]
 
-        # The keyframe alone tells the cup is hovered.
-        assert held(reader.frame_at(frame_number=5)) == (["right"], [])
+    # The keyframe alone tells the cup is hovered.
+    assert held(reader.at(frame=5)) == (["right"], [])
 
-        # State is not turned into events, and events stay per frame.
-        with_events = reader.frame_at(frame_number=3)
-        assert [i.type for i in with_events.xritk_interactions] == [
-            XRITKInteractionType.SELECT_ENTER
-        ]
+    # State is not turned into events, and events stay per frame.
+    with_events = reader.at(frame=3)
+    assert [i.type for i in with_events.xritk_interactions] == [
+        XRITKInteractionType.SELECT_ENTER
+    ]
