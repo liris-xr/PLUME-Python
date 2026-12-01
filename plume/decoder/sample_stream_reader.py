@@ -1,16 +1,20 @@
+"""Reading of the samples of a record file."""
+
 from __future__ import annotations
 
 import importlib
 import io
 from pathlib import Path
-from typing import Union, Type, TypeVar, Optional, Sequence, Tuple
-from delimited_protobuf import read as _read_delimited
-from plume.sample import packed_sample_pb2
-from google.protobuf.message import Message
-from google.protobuf import descriptor_pool, message_factory
-from warnings import warn
+from typing import Iterator, Optional, Tuple, Type
 
 import lz4.frame
+from delimited_protobuf import read as read_delimited
+from google.protobuf import descriptor_pool, message_factory
+from google.protobuf.message import Message
+
+from plume.sample.packed_sample_pb2 import PackedSample
+
+LZ4_MAGIC_NUMBER = bytes.fromhex("184d2204")
 
 
 def _import_all_sample_modules():
@@ -18,7 +22,7 @@ def _import_all_sample_modules():
     package_root = Path(__file__).parents[1]
     for path in (package_root / "sample").rglob("*_pb2.py"):
         module = path.relative_to(package_root).with_suffix("")
-        importlib.import_module(".".join(("plume",) + module.parts))
+        importlib.import_module(".".join(("plume", *module.parts)))
 
 
 _import_all_sample_modules()
@@ -34,34 +38,26 @@ def find_message_type(type_name: str) -> Optional[Type[Message]]:
         return None
 
 
-LZ4_MAGIC_NUMBER = bytes.fromhex("184d2204")
-
-T = TypeVar("T", bound=Message)
-
-
 class SampleStreamReader:
-    """Reads the samples of a record from the current position of a stream.
+    """Reads the samples of a record from a position of its file.
 
     A compressed record is a sequence of LZ4 frames, decoded one after the
     other.
     """
 
-    def __init__(self, stream: Union[io.RawIOBase, io.BufferedIOBase]):
-        assert isinstance(
-            stream, (io.RawIOBase, io.BufferedIOBase)
-        ), "Expected a binary stream"
+    def __init__(self, file: io.BufferedIOBase):
+        position = file.tell()
+        is_compressed = file.read(4)[::-1] == LZ4_MAGIC_NUMBER
+        file.seek(position)
+        self._file = file
+        self._stream = lz4.frame.LZ4FrameFile(file) if is_compressed else file
 
-        prev_pos = stream.tell()
-        magic_number = stream.read(4)[::-1]
-        stream.seek(prev_pos)
-
-        self._file = stream
-        self._unknown_type_names = set()
-
-        if magic_number == LZ4_MAGIC_NUMBER:
-            self._stream = lz4.frame.LZ4FrameFile(stream)
-        else:
-            self._stream = stream
+    @staticmethod
+    def open(filepath: str, offset: int = 0) -> SampleStreamReader:
+        """Opens a record file at the given offset, e.g. of a keyframe."""
+        file = open(filepath, "rb")
+        file.seek(offset)
+        return SampleStreamReader(file)
 
     def __enter__(self):
         return self
@@ -69,66 +65,49 @@ class SampleStreamReader:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.close()
 
-    def read_next(self) -> packed_sample_pb2.PackedSample:
-        try:
-            packed_sample = _read_delimited(
-                self._stream, packed_sample_pb2.PackedSample
-            )
-        except EOFError:
-            return None
-        return packed_sample
-
-    def parse_next(
-        self, type_filter: Optional[Union[Type[T], Sequence[Type[T]]]] = None
-    ) -> Tuple[T, Optional[int]]:
-        """
-        Parse the next sample of the given type from the stream.
-
-        Args:
-            type_filter: The type of the sample to parse. If None, any sample will be parsed.
-
-        Returns:
-            A tuple containing the parsed sample and an optional timestamp of the sample in nanoseconds.
-        """
-
-        while True:
-            packed_sample = self.read_next()
-
-            if packed_sample is None:
-                return None, None
-
-            if type_filter is not None:
-                expected_type_names = (
-                    [t.DESCRIPTOR.full_name for t in type_filter]
-                    if isinstance(type_filter, Sequence)
-                    else [type_filter.DESCRIPTOR.full_name]
-                )
-
-                if packed_sample.payload.TypeName() not in expected_type_names:
-                    continue
-
-            type_name = packed_sample.payload.TypeName()
-            message_type = find_message_type(type_name)
-            if message_type is None:
-                if type_name not in self._unknown_type_names:
-                    self._unknown_type_names.add(type_name)
-                    warn(f"Unknown sample type {type_name}. Skipping.")
-                continue
-
-            return message_type.FromString(packed_sample.payload.value), (
-                packed_sample.timestamp
-                if packed_sample.HasField("timestamp")
-                else None
-            )
-
-    @staticmethod
-    def open(file: str, offset: int = 0) -> SampleStreamReader:
-        """Opens a record file at the given offset, e.g. of a keyframe."""
-        stream = io.open(file, "rb")
-        stream.seek(offset)
-        return SampleStreamReader(stream)
-
     def close(self):
         # Closing the LZ4 reader leaves the file it reads open.
         self._stream.close()
         self._file.close()
+
+    def samples(
+        self, *message_types: Type[Message]
+    ) -> Iterator[Tuple[Optional[int], Message]]:
+        """Reads the samples, as (time in ns, message).
+
+        Timeless samples have no time. They are repeated at the start of each
+        segment of the record, and read once. A sample of an unknown type is
+        read as a google.protobuf.Any.
+
+        Args:
+            message_types: The types of the samples to read, all if none.
+        """
+        type_names = {t.DESCRIPTOR.full_name for t in message_types}
+        timeless = set()
+        while True:
+            # None at the end of the file, EOFError in a truncated sample.
+            try:
+                packed_sample = read_delimited(self._stream, PackedSample)
+            except EOFError:
+                return
+            if packed_sample is None:
+                return
+
+            payload = packed_sample.payload
+            type_name = payload.TypeName()
+            if type_names and type_name not in type_names:
+                continue
+
+            time_ns = None
+            if packed_sample.HasField("timestamp"):
+                time_ns = packed_sample.timestamp
+            elif (type_name, payload.value) in timeless:
+                continue
+            else:
+                timeless.add((type_name, payload.value))
+
+            message_type = find_message_type(type_name)
+            if message_type is None:
+                yield time_ns, payload
+            else:
+                yield time_ns, message_type.FromString(payload.value)

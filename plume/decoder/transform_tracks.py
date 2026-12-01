@@ -26,6 +26,7 @@ from uuid import UUID
 import numpy as np
 
 from plume.decoder.sample_stream_reader import SampleStreamReader
+from plume.proxy.unity.component.transform import trs_matrices
 from plume.sample.unity.frame_pb2 import Frame as FrameSample
 from plume.sample.unity.game_object_pb2 import (
     GameObjectCreate,
@@ -170,41 +171,6 @@ class TransformTracks:
         return world
 
 
-def trs_matrices(
-    position: np.ndarray, rotation: np.ndarray, scale: np.ndarray
-) -> np.ndarray:
-    """Returns the matrices of transforms, as Transform.world_matrix.
-
-    Args:
-        position: (N, 3) translations.
-        rotation: (N, 4) rotations, as x y z w quaternions.
-        scale: (N, 3) scales.
-
-    Returns:
-        (N, 4, 4) matrices scaling, then rotating, then translating a point.
-    """
-    x, y, z, w = rotation.T
-    rotations = np.stack(
-        [
-            w * w + x * x - y * y - z * z,
-            2 * (x * y - w * z),
-            2 * (x * z + w * y),
-            2 * (x * y + w * z),
-            w * w - x * x + y * y - z * z,
-            2 * (y * z - w * x),
-            2 * (x * z - w * y),
-            2 * (y * z + w * x),
-            w * w - x * x - y * y + z * z,
-        ],
-        axis=-1,
-    ).reshape(-1, 3, 3)
-    matrices = np.zeros((len(position), 4, 4))
-    matrices[:, :3, :3] = rotations * scale[:, np.newaxis, :]
-    matrices[:, :3, 3] = position
-    matrices[:, 3, 3] = 1
-    return matrices
-
-
 def hierarchy_depths(parent: np.ndarray) -> np.ndarray:
     """Returns the depth of each node of a forest.
 
@@ -248,10 +214,7 @@ def read_transform_tracks(filepath: str) -> TransformTracks:
     """
     tracks = _TrackBuilder()
     with SampleStreamReader.open(filepath) as reader:
-        while True:
-            frame, time_ns = reader.parse_next(FrameSample)
-            if frame is None:
-                break
+        for time_ns, frame in reader.samples(FrameSample):
             for data in frame.data:
                 message_type = _TYPES.get(data.type_url.rsplit("/", 1)[-1])
                 if message_type is not None:

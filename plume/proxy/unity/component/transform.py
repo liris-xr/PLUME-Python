@@ -1,13 +1,14 @@
 from __future__ import annotations
 
-from plume.proxy.unity.component import Component
-from plume.proxy.common.vector3 import Vector3
-from plume.proxy.common.quaternion import Quaternion
-
-from typing import Union, Optional, TYPE_CHECKING, List
-from uuid import UUID
-import numpy as np
 import functools
+from typing import TYPE_CHECKING, List, Optional, Union
+from uuid import UUID
+
+import numpy as np
+
+from plume.proxy.common.quaternion import Quaternion, rotation_matrices
+from plume.proxy.common.vector3 import Vector3
+from plume.proxy.unity.component.component import Component
 
 if TYPE_CHECKING:
     from plume.proxy.unity.game_object import GameObject
@@ -20,26 +21,13 @@ class Transform(Component):
     _local_rotation: Quaternion
     _local_scale: Vector3
 
-    def __init__(
-        self,
-        guid: Union[str, UUID],
-        game_object: GameObject,
-        parent: Optional[Transform] = None,
-        children: Optional[List[Transform]] = None,
-        local_position: Optional[Vector3] = None,
-        local_rotation: Optional[Quaternion] = None,
-        local_scale: Optional[Vector3] = None,
-    ):
+    def __init__(self, guid: Union[str, UUID], game_object: GameObject):
         super().__init__(guid, game_object)
-        self._parent = parent
-        self._children = children if children else []
-        self._local_position = (
-            local_position if local_position else Vector3(0, 0, 0)
-        )
-        self._local_rotation = (
-            local_rotation if local_rotation else Quaternion(0, 0, 0, 1)
-        )
-        self._local_scale = local_scale if local_scale else Vector3(1, 1, 1)
+        self._parent = None
+        self._children = []
+        self._local_position = Vector3(0, 0, 0)
+        self._local_rotation = Quaternion(0, 0, 0, 1)
+        self._local_scale = Vector3(1, 1, 1)
 
     def _invalidate_cached_world_matrix(self):
         # A cached matrix caches those of its parents: without one, no
@@ -51,39 +39,30 @@ class Transform(Component):
 
     @functools.cached_property
     def world_matrix(self) -> np.ndarray:
-        T = np.eye(4, dtype=np.float32)
-        T[:3, 3] = self._local_position.numpy()
-
-        R = np.eye(4, dtype=np.float32)
-        R[:3, :3] = self._local_rotation.as_matrix()
-
-        S = np.eye(4, dtype=np.float32)
-        S[:3, :3] *= self._local_scale.numpy()
-
-        local_matrix = T @ R @ S
-
-        if self._parent:
-            return self._parent.world_matrix @ local_matrix
-
-        return local_matrix
+        """The (4, 4) matrix from the local space to the world space."""
+        [local] = trs_matrices(
+            np.array([self._local_position]),
+            np.array([self._local_rotation]),
+            np.array([self._local_scale]),
+        )
+        if self._parent is None:
+            return local
+        return self._parent.world_matrix @ local
 
     @property
     def world_position(self) -> Vector3:
-        x = self.world_matrix[0, 3]
-        y = self.world_matrix[1, 3]
-        z = self.world_matrix[2, 3]
-        return Vector3(x, y, z)
+        return Vector3(*self.world_matrix[:3, 3])
 
     @property
     def world_rotation(self) -> Quaternion:
-        return Quaternion.from_matrix(self.world_matrix[:3, :3])
+        rotation_and_scale = self.world_matrix[:3, :3]
+        return Quaternion.from_matrix(
+            rotation_and_scale / np.linalg.norm(rotation_and_scale, axis=0)
+        )
 
     @property
     def world_scale(self) -> Vector3:
-        scale_x = np.linalg.norm(self.world_matrix[:3, 0])
-        scale_y = np.linalg.norm(self.world_matrix[:3, 1])
-        scale_z = np.linalg.norm(self.world_matrix[:3, 2])
-        return Vector3(scale_x, scale_y, scale_z)
+        return Vector3(*np.linalg.norm(self.world_matrix[:3, :3], axis=0))
 
     @property
     def parent(self) -> Optional[Transform]:
@@ -121,3 +100,25 @@ class Transform(Component):
 
     def __repr__(self):
         return f"Transform(guid={self.guid}, sibling_index={self.sibling_index}, local_position={self._local_position}, local_rotation={self._local_rotation}, local_scale={self._local_scale})"
+
+
+def trs_matrices(
+    position: np.ndarray, rotation: np.ndarray, scale: np.ndarray
+) -> np.ndarray:
+    """Returns the matrices of local transforms.
+
+    Args:
+        position: (N, 3) translations.
+        rotation: (N, 4) rotations, as x y z w quaternions.
+        scale: (N, 3) scales.
+
+    Returns:
+        (N, 4, 4) matrices scaling, then rotating, then translating a point.
+    """
+    matrices = np.zeros((len(position), 4, 4))
+    matrices[:, :3, :3] = (
+        rotation_matrices(rotation) * np.asarray(scale)[:, np.newaxis, :]
+    )
+    matrices[:, :3, 3] = position
+    matrices[:, 3, 3] = 1
+    return matrices

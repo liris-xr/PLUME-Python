@@ -3,9 +3,7 @@ import pathlib
 
 import pytest
 
-from plume.decoder.frame.frame_data_decoder_registry import (
-    get_frame_data_decoder,
-)
+from plume.decoder.frame.decoders import TYPED_DECODERS
 from plume.decoder.frame.generic import (
     Kind,
     classify,
@@ -76,7 +74,7 @@ def names_of_kind(kind):
 def test_samples_identifying_game_objects_or_scenes_have_a_typed_decoder():
     for descriptor in frame_sample_descriptors():
         if classify(descriptor) is Kind.OTHER:
-            assert get_frame_data_decoder(descriptor._concrete_class)
+            assert descriptor._concrete_class in TYPED_DECODERS
 
 
 def test_events_and_runtime_assets_are_classified():

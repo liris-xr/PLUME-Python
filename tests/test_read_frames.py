@@ -1,15 +1,5 @@
-import pytest
 import plume
-
-
-def test_load():
-    reader = plume.RecordReader("tests/data/record.plm")
-
-    try:
-        for frame in reader.frames:
-            pass
-    except Exception as e:
-        pytest.fail("Failed to read frames: " + str(e))
+from plume.decoder.record_metadata_decoder import decode_record_metrics
 
 
 def _positions(frame):
@@ -20,8 +10,6 @@ def _positions(frame):
 
 
 def test_seeking_from_each_keyframe_gives_the_state_of_a_full_read():
-    from plume.decoder.record_metadata_decoder import decode_record_metrics
-
     path = "tests/data/record.plm"
     keyframes = decode_record_metrics(path).keyframes
     assert len(keyframes) > 1

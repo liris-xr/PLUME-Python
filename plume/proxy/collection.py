@@ -4,18 +4,17 @@ import functools
 from abc import ABC
 from typing import (
     Any,
+    Callable,
+    Dict,
     Generic,
     Hashable,
-    TypeVar,
-    Callable,
-    Optional,
-    Dict,
-    Type,
-    Sequence,
-    Union,
     Iterable,
+    List,
+    Optional,
+    Sequence,
+    TypeVar,
+    Union,
 )
-
 from uuid import UUID
 
 C = TypeVar("C", bound="Collection")
@@ -38,20 +37,15 @@ def _parse_uuid(guid: str) -> Optional[UUID]:
 
 
 class Collection(ABC, Generic[T], Iterable[T]):
-    # Items by key, in insertion order: adding and removing take O(1).
+    """An insertion-ordered set of items, with query methods."""
+
+    # Items by key: adding and removing take O(1).
     _items: Dict[Hashable, T]
 
     def __init__(self, items: Optional[Sequence[T]] = None):
         self._items = {}
-
-        if items is not None:
-            for item in items:
-                self._items.setdefault(self._key(item), item)
-
-        self.__post_init__()
-
-    def __post_init__(self):
-        pass
+        for item in items or []:
+            self._items.setdefault(self._key(item), item)
 
     @staticmethod
     def _key(item: T) -> Any:
@@ -90,88 +84,88 @@ class Collection(ABC, Generic[T], Iterable[T]):
     def where(self: C, predicate: Callable[[T], bool]) -> C:
         return type(self)([item for item in self if predicate(item)])
 
+    def except_with(self: C, predicate: Callable[[T], bool]) -> C:
+        return self.where(lambda item: not predicate(item))
+
     def first_or_default(
         self,
         predicate: Optional[Callable[[T], bool]] = None,
         default: Optional[T] = None,
     ) -> Optional[T]:
-        for item in self:
-            if predicate is None or predicate(item):
-                return item
-        return default
+        return next(_matching(self, predicate), default)
 
     def last_or_default(
         self,
         predicate: Optional[Callable[[T], bool]] = None,
         default: Optional[T] = None,
     ) -> Optional[T]:
-        for item in reversed(self._items.values()):
-            if predicate is None or predicate(item):
-                return item
-        return default
+        items = reversed(self._items.values())
+        return next(_matching(items, predicate), default)
 
-    def first(
-        self, predicate: Optional[Callable[[T], bool]] = None
-    ) -> Optional[T]:
-        for item in self:
-            if predicate is None or predicate(item):
-                return item
-        raise ValueError("Sequence contains no matching element")
+    def first(self, predicate: Optional[Callable[[T], bool]] = None) -> T:
+        """Raises: ValueError: If no item matches."""
+        for item in _matching(self, predicate):
+            return item
+        raise ValueError("No item matches.")
 
-    def last(self, predicate: Optional[Callable[[T], bool]]) -> Optional[T]:
-        for item in reversed(self._items.values()):
-            if predicate is None or predicate(item):
-                return item
-        raise ValueError("Sequence contains no matching element")
+    def last(self, predicate: Optional[Callable[[T], bool]] = None) -> T:
+        """Raises: ValueError: If no item matches."""
+        for item in _matching(reversed(self._items.values()), predicate):
+            return item
+        raise ValueError("No item matches.")
 
-    def sort_by(self: C, key: Callable[[T], int], reverse: bool = False) -> C:
+    def sort_by(self: C, key: Callable[[T], Any], reverse: bool = False) -> C:
         return type(self)(sorted(self, key=key, reverse=reverse))
 
-    def group_by(self: C, key: Callable[[T], K]) -> Dict[Type[K], C]:
-        groups: Dict[K, C] = {}
+    def group_by(self: C, key: Callable[[T], K]) -> Dict[K, C]:
+        groups: Dict[K, List[T]] = {}
         for item in self:
-            key = key(item)
-            if key in groups:
-                groups[key]._add(item)
-            else:
-                groups[key] = type(self)([item])
-        return groups
+            groups.setdefault(key(item), []).append(item)
+        return {k: type(self)(items) for k, items in groups.items()}
 
-    def except_with(self: C, predicate: Callable[[T], bool]) -> C:
-        return type(self)({item for item in self if not predicate(item)})
+    def __or__(self: C, value) -> C:
+        return type(self)([*self, *_items_of(value)])
 
-    def __or__(self, value):
-        if isinstance(value, (list, set, tuple, Collection)):
-            return type(self)(set(self) | set(value))
-        else:
-            return type(self)(set(self) | {value})
+    def __and__(self: C, value) -> C:
+        others = set(_items_of(value))
+        return self.where(lambda item: item in others)
 
-    def __and__(self, value):
-        if isinstance(value, (list, set, tuple, Collection)):
-            return type(self)(set(self) & set(value))
-        else:
-            return type(self)(set(self) & {value})
+    def __sub__(self: C, value) -> C:
+        others = set(_items_of(value))
+        return self.where(lambda item: item not in others)
 
-    def __sub__(self, value):
-        if isinstance(value, (list, set, tuple, Collection)):
-            return type(self)(set(self) - set(value))
-        else:
-            return type(self)(set(self) - {value})
+    def __xor__(self: C, value) -> C:
+        return (self - value) | (type(self)(_items_of(value)) - self)
 
-    def __xor__(self, value):
-        if isinstance(value, (list, set, tuple, Collection)):
-            return type(self)(set(self) ^ set(value))
-        else:
-            return type(self)(set(self) ^ {value})
-
-    def __eq__(self, value):
-        if isinstance(value, Collection):
-            return list(self) == list(value)
-        else:
-            return False
+    def __eq__(self, value) -> bool:
+        return isinstance(value, Collection) and list(self) == list(value)
 
     def __str__(self):
         return f"[{', '.join(str(item) for item in self)}]"
 
     def __repr__(self):
         return f"{type(self).__name__}(items={list(self)})"
+
+
+class GuidCollection(Collection[T]):
+    """A collection of objects identified by their guid."""
+
+    @staticmethod
+    def _key(item: T) -> UUID:
+        return item.guid
+
+    def with_guid(self, guid: Union[str, UUID]) -> Optional[T]:
+        return self._items.get(to_uuid(guid))
+
+    def _remove_by_guid(self, guid: Union[str, UUID]) -> bool:
+        return self._remove(self.with_guid(guid))
+
+
+def _matching(items: Iterable[T], predicate: Optional[Callable[[T], bool]]):
+    return (item for item in items if predicate is None or predicate(item))
+
+
+def _items_of(value) -> Iterable:
+    if isinstance(value, (list, set, tuple, Collection)):
+        return value
+    return [value]

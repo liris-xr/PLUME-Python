@@ -1,15 +1,13 @@
 from __future__ import annotations
 
 from typing import (
-    Union,
     TYPE_CHECKING,
     Optional,
 )
-from plume.proxy.unity.component import Component
-from plume.proxy.unity.component import ComponentCollection
-from plume.proxy.unity.component.transform import Transform
-
 from uuid import UUID
+
+from plume.proxy.unity.component import Component, ComponentCollection
+from plume.proxy.unity.component.transform import Transform
 
 if TYPE_CHECKING:
     from plume.proxy.unity.scene import Scene
@@ -25,23 +23,14 @@ class GameObject:
     _layer: int
     _components: ComponentCollection
 
-    def __init__(
-        self,
-        guid: Union[str, UUID],
-        scene: Optional[Scene] = None,
-        name: str = "GameObject",
-        active: bool = True,
-        tag: str = "",
-        layer: int = 0,
-        components: Optional[ComponentCollection] = None,
-    ):
-        self._guid = UUID(guid) if isinstance(guid, str) else guid
-        self._scene = scene
-        self._name = name
-        self._active = active
-        self._tag = tag
-        self._layer = layer
-        self._components = components if components else ComponentCollection()
+    def __init__(self, guid: UUID):
+        self._guid = guid
+        self._scene = None
+        self._name = "GameObject"
+        self._active = True
+        self._tag = ""
+        self._layer = 0
+        self._components = ComponentCollection()
 
     @property
     def guid(self) -> UUID:
