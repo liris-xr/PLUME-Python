@@ -43,30 +43,19 @@ class Frame(HasState):
     # Applied once the whole frame is decoded.
     _pending_sibling_indices: List[Tuple[Transform, int]]
 
-    def __init__(
-        self,
-        time_ns: int = 0,
-        frame_number: int = 0,
-        scenes: Optional[SceneCollection] = None,
-        assets: Optional[AssetCollection] = None,
-        xritk_interactions: Optional[XRITKInteractionCollection] = None,
-    ):
-        self._time_ns = time_ns
-        self._frame_number = frame_number
-        self._scenes = scenes if scenes else SceneCollection()
+    def __init__(self):
+        self._time_ns = 0
+        self._frame_number = 0
+        self._scenes = SceneCollection()
         self._active_scene = None
         self._game_objects = GameObjectCollection()
-        self._pending_sibling_indices = []
-        self._events = []
-        self._states = {}
         # Every component by guid, to find it without its game object.
         self._components = {}
-        self._assets = assets if assets else AssetCollection()
-        self._xritk_interactions = (
-            xritk_interactions
-            if xritk_interactions
-            else XRITKInteractionCollection()
-        )
+        self._assets = AssetCollection()
+        self._xritk_interactions = XRITKInteractionCollection()
+        self._events = []
+        self._states = {}
+        self._pending_sibling_indices = []
 
     @property
     def frame_number(self) -> int:

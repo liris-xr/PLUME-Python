@@ -84,21 +84,23 @@ class Quaternion:
         return Vector3(roll, pitch, yaw)
 
     def as_matrix(self) -> np.ndarray:
-        r, i, j, k = self.w, self.x, self.y, self.z
+        return rotation_matrices(np.array([self]))[0]
 
-        m00 = r**2 + i**2 - j**2 - k**2
-        m01 = 2 * (i * j - r * k)
-        m02 = 2 * (i * k + r * j)
 
-        m10 = 2 * (i * j + r * k)
-        m11 = r**2 - i**2 + j**2 - k**2
-        m12 = 2 * (j * k - r * i)
-
-        m20 = 2 * (i * k - r * j)
-        m21 = 2 * (j * k + r * i)
-        m22 = r**2 - i**2 - j**2 + k**2
-
-        return np.array(
-            [[m00, m01, m02], [m10, m11, m12], [m20, m21, m22]],
-            dtype=np.float32,
-        )
+def rotation_matrices(quaternions: np.ndarray) -> np.ndarray:
+    """Returns the (N, 3, 3) rotation matrices of (N, 4) x y z w quaternions."""
+    x, y, z, w = np.asarray(quaternions, dtype=np.float64).T
+    return np.stack(
+        [
+            w * w + x * x - y * y - z * z,
+            2 * (x * y - w * z),
+            2 * (x * z + w * y),
+            2 * (x * y + w * z),
+            w * w - x * x + y * y - z * z,
+            2 * (y * z - w * x),
+            2 * (x * z - w * y),
+            2 * (y * z + w * x),
+            w * w - x * x - y * y + z * z,
+        ],
+        axis=-1,
+    ).reshape(-1, 3, 3)

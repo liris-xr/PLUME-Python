@@ -10,7 +10,7 @@ class Vector2:
     y: float = 0.0
 
     def numpy(self) -> np.ndarray:
-        return np.array([self._x, self._y], dtype=np.float32)
+        return np.array([self.x, self.y], dtype=np.float32)
 
     def __array__(self) -> np.ndarray:
         return self.numpy()

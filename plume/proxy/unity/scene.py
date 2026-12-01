@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Union, Optional, List, TYPE_CHECKING
+from typing import List, TYPE_CHECKING
 from plume.proxy.unity.game_object_collection import GameObjectCollection
 from uuid import UUID
 
@@ -24,20 +24,13 @@ class Scene:
     _roots: List[Transform]
 
     def __init__(
-        self,
-        guid: Union[str, UUID],
-        name: str,
-        asset_bundle_path: str,
-        runtime_id: int = 0,
-        game_objects: Optional[GameObjectCollection] = None,
+        self, guid: UUID, name: str, asset_bundle_path: str, runtime_id: int
     ):
-        self._guid = UUID(guid) if isinstance(guid, str) else guid
+        self._guid = guid
         self._name = name
         self._asset_bundle_path = asset_bundle_path
         self._runtime_id = runtime_id
-        self._game_objects = (
-            game_objects if game_objects else GameObjectCollection()
-        )
+        self._game_objects = GameObjectCollection()
         self._roots = []
 
     @property

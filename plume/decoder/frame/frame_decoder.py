@@ -7,6 +7,9 @@ from plume.decoder.frame.decoders import get_decoder
 from plume.decoder.frame.scene_graph import apply_sibling_indices
 from plume.decoder.sample_stream_reader import SampleStreamReader
 from plume.proxy.unity.frame import Frame
+from plume.proxy.unity.xritk_interaction_collection import (
+    XRITKInteractionCollection,
+)
 from plume.sample.unity.frame_pb2 import Frame as FrameSample
 
 
@@ -72,7 +75,7 @@ def decode_frame(frame: Frame, frame_sample: FrameSample, time_ns: int):
     frame._frame_number = frame_sample.frame_number
     frame._time_ns = time_ns
     frame._events.clear()
-    frame._xritk_interactions._clear()
+    frame._xritk_interactions = XRITKInteractionCollection()
 
     for data in frame_sample.data:
         decoder = get_decoder(data.type_url)

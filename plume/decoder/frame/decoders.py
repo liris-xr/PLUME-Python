@@ -63,9 +63,6 @@ def _update_game_object(frame: Frame, data: GameObjectUpdate):
     if game_object is None:
         return
     if data.HasField("name"):
-        frame.game_objects._rename(game_object, data.name)
-        if game_object.scene is not None:
-            game_object.scene.game_objects._rename(game_object, data.name)
         game_object._name = data.name
     if data.HasField("tag"):
         game_object._tag = data.tag
