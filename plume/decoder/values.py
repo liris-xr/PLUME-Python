@@ -4,8 +4,19 @@ from __future__ import annotations
 
 import functools
 import os
+from typing import Any, Dict
 
-from google.protobuf.descriptor import EnumDescriptor
+from google.protobuf.descriptor import EnumDescriptor, FieldDescriptor
+from google.protobuf.message import Message
+
+from plume.proxy.collection import to_uuid
+
+IDENTIFIERS = (
+    "AssetIdentifier",
+    "ComponentIdentifier",
+    "GameObjectIdentifier",
+    "SceneIdentifier",
+)
 
 
 def enum_name(descriptor: EnumDescriptor, value: int) -> str:
@@ -25,3 +36,43 @@ def _prefix(descriptor: EnumDescriptor) -> str:
     names = [value.name for value in descriptor.values]
     common = os.path.commonprefix(names) if len(names) > 1 else ""
     return common[: common.rfind("_") + 1]
+
+
+def flatten(message: Message, prefix: str = "") -> Dict[str, Any]:
+    """Returns the fields of a message as Python values, by name.
+
+    The fields of nested messages are given as "field.subfield", identifiers
+    as the UUID of what they identify, enums by name, repeated fields as
+    lists and unset optional fields as None.
+    """
+    values = {}
+    for field in message.DESCRIPTOR.fields:
+        name = prefix + field.name
+        value = getattr(message, field.name)
+        if field.label == FieldDescriptor.LABEL_REPEATED:
+            values[name] = [_value(field, item) for item in value]
+        elif field.has_presence and not message.HasField(field.name):
+            if field.message_type is None:
+                values[name] = None
+        elif _is_nested(field):
+            values.update(flatten(value, name + "."))
+        else:
+            values[name] = _value(field, value)
+    return values
+
+
+def _is_nested(field: FieldDescriptor) -> bool:
+    return (
+        field.message_type is not None
+        and field.message_type.name not in IDENTIFIERS
+    )
+
+
+def _value(field: FieldDescriptor, value: Any) -> Any:
+    if field.enum_type is not None:
+        return enum_name(field.enum_type, value)
+    if field.message_type is None:
+        return value
+    if field.message_type.name in IDENTIFIERS:
+        return to_uuid(value.guid)
+    return flatten(value)
