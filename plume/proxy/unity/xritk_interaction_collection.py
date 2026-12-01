@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from plume.proxy.unity.component.xr_base_interactable import XRBaseInteractable
-from plume.proxy.unity.component.xr_base_interactor import XRBaseInteractor
+
+from plume.proxy.unity.component import Component
 from plume.proxy.unity.xritk_interaction import (
     XRITKInteraction,
     XRITKInteractionType,
@@ -21,7 +21,7 @@ class XRITKInteractionCollection(Collection[XRITKInteraction]):
         )
 
     def with_interactor(
-        self, interactor: XRBaseInteractor
+        self, interactor: Component
     ) -> XRITKInteractionCollection:
         return XRITKInteractionCollection(
             [
@@ -32,7 +32,7 @@ class XRITKInteractionCollection(Collection[XRITKInteraction]):
         )
 
     def with_interactors(
-        self, interactors: List[XRBaseInteractor]
+        self, interactors: List[Component]
     ) -> XRITKInteractionCollection:
         interactors_guids = [interactor.guid for interactor in interactors]
         return XRITKInteractionCollection(
@@ -44,7 +44,7 @@ class XRITKInteractionCollection(Collection[XRITKInteraction]):
         )
 
     def with_interactable(
-        self, interactable: XRBaseInteractable
+        self, interactable: Component
     ) -> XRITKInteractionCollection:
         return XRITKInteractionCollection(
             [
@@ -55,7 +55,7 @@ class XRITKInteractionCollection(Collection[XRITKInteraction]):
         )
 
     def with_interactables(
-        self, interactables: List[XRBaseInteractable]
+        self, interactables: List[Component]
     ) -> XRITKInteractionCollection:
         interactables_guids = [
             interactable.guid for interactable in interactables
@@ -69,7 +69,7 @@ class XRITKInteractionCollection(Collection[XRITKInteraction]):
         )
 
     def with_interactor_and_interactable(
-        self, interactor: XRBaseInteractor, interactable: XRBaseInteractable
+        self, interactor: Component, interactable: Component
     ) -> XRITKInteractionCollection:
         return XRITKInteractionCollection(
             [
