@@ -4,10 +4,21 @@ from __future__ import annotations
 
 import copy
 import fnmatch
+import functools
 import math
 import os
 from functools import cached_property
-from typing import Iterator, List, Optional, Tuple, Type, Union
+from typing import (
+    Any,
+    Dict,
+    Iterable,
+    Iterator,
+    List,
+    Optional,
+    Tuple,
+    Type,
+    Union,
+)
 from uuid import UUID
 from warnings import warn
 
@@ -16,6 +27,13 @@ import pandas as pd
 from google.protobuf.message import DecodeError, Message
 
 from plume.decoder.frame.frame_decoder import FrameDecoder
+from plume.decoder.frame.generic import (
+    Kind,
+    classify,
+    merge,
+    state_key,
+    type_name_of,
+)
 from plume.decoder.input_action_decoder import read_input_actions
 from plume.decoder.lsl_stream_decoder import read_lsl_samples, stream_info
 from plume.decoder.record_metadata_decoder import (
@@ -23,15 +41,19 @@ from plume.decoder.record_metadata_decoder import (
     decode_record_metrics,
     last_keyframe,
 )
-from plume.decoder.sample_stream_reader import SampleStreamReader
+from plume.decoder.sample_stream_reader import (
+    SampleStreamReader,
+    all_message_types,
+)
 from plume.decoder.transform_tracks import (
     NEVER_NS,
     TransformTracks,
     read_transform_tracks,
 )
-from plume.decoder.values import enum_name
+from plume.decoder.values import enum_name, flatten
 from plume.export.xdf_writer import MARKERS_STREAM_XML_HEADER, XDFWriter
 from plume.objects import Object, select, select_one
+from plume.proxy.collection import to_uuid
 from plume.proxy.record_metadata import RecordMetadata
 from plume.proxy.unity.frame import Frame
 from plume.sample.common.marker_pb2 import Marker
@@ -227,6 +249,93 @@ class Record:
         columns = ["time", "type", "interactor", "interactable"]
         return pd.DataFrame(rows, columns=columns)
 
+    def states(
+        self,
+        type_name: str,
+        objects: Optional[Union[str, UUID, Object, Iterable[Object]]] = None,
+    ) -> pd.DataFrame:
+        """The states of a recorded type over time: one row per change, with
+        the full state after it.
+
+        In a time window, the states set before its start are given at its
+        start.
+
+        Args:
+            type_name: The type of a component ("Light", "Camera"), an asset
+                ("Material") or of the scenes ("RenderSettings", "Time").
+            objects: For a component type, the objects of the components, or
+                a query selecting them (see objects()).
+
+        Returns:
+            Columns time, then object (path), guid (of the object) and
+            component (guid) for a component type, or guid for an asset
+            type, then the recorded fields, nested ones as "color.r".
+
+        Raises:
+            ValueError: If no type has this name.
+        """
+        message_type = _lookup(_state_types(), type_name)
+        kind = classify(message_type.DESCRIPTOR)
+        guids = None if objects is None else self._guids(objects)
+        states: Dict[Any, Tuple[dict, Message]] = {}
+        at_start = None
+        rows = []
+        with self._open() as reader:
+            for time_ns, update in reader.items(message_type):
+                time = (time_ns or 0) / NS_PER_S
+                if time > self._end:
+                    break
+                if at_start is None and time >= self._start:
+                    at_start = dict(states)
+                ids = self._ids(kind, update)
+                if guids is not None and ids.get("guid") not in guids:
+                    continue
+                key = (
+                    ids.get("component", ids.get("guid")),
+                    state_key(update),
+                )
+                previous = states.get(key, (None, None))[1]
+                state = merge(previous, update)
+                # Keyframes record the states again.
+                if state == previous:
+                    continue
+                states[key] = ids, state
+                if at_start is not None:
+                    rows.append((time, ids, state))
+        if at_start is None:
+            at_start = states
+        rows = [(self._start, *v) for v in at_start.values()] + rows
+        return pd.DataFrame(
+            [{"time": t, **ids, **_fields(s)} for t, ids, s in rows],
+            columns=None if rows else ["time", *_ID_COLUMNS[kind]],
+        )
+
+    def events(self, type_name: Optional[str] = None) -> pd.DataFrame:
+        """The events of the components, all or of one type (e.g.
+        "ButtonClick", "AudioSourceEvent").
+
+        Returns:
+            Columns time, type, object (path), guid (of the object) and
+            component (guid), then the recorded fields of the events.
+
+        Raises:
+            ValueError: If no event type has this name.
+        """
+        types = _event_types()
+        if type_name is not None:
+            types = {type_name: _lookup(types, type_name)}
+        rows = [
+            {
+                "time": time_ns / NS_PER_S,
+                "type": type_name_of(event.DESCRIPTOR),
+                **self._ids(Kind.COMPONENT_EVENT, event),
+                **_fields(event),
+            }
+            for time_ns, event in self._read(*types.values())
+        ]
+        columns = ["time", "type", *_ID_COLUMNS[Kind.COMPONENT_EVENT]]
+        return pd.DataFrame(rows, columns=None if rows else columns)
+
     def streams(self) -> pd.DataFrame:
         """The LSL streams: one row per stream, with its stream_id and the
         info of its XML header (name, type, channel_count, nominal_srate,
@@ -334,6 +443,26 @@ class Record:
             if tracks.created_ns[i] != NEVER_NS
         ]
 
+    def _guids(self, objects) -> set:
+        if isinstance(objects, (str, UUID)):
+            objects = self.objects(objects)
+        elif isinstance(objects, Object):
+            objects = [objects]
+        return {o.guid for o in objects}
+
+    def _ids(self, kind: Kind, message: Message) -> dict:
+        """The columns identifying what a message is about."""
+        if kind is Kind.ASSET_UPDATE:
+            return {"guid": to_uuid(message.ListFields()[0][1].guid)}
+        if kind is Kind.GLOBAL:
+            return {}
+        guid = to_uuid(message.component.game_object.guid)
+        return {
+            "object": self._file.paths.get(guid),
+            "guid": guid,
+            "component": to_uuid(message.component.guid),
+        }
+
     def _window_ns(self) -> Tuple[int, float]:
         return _to_ns(self._start), self._end * NS_PER_S
 
@@ -375,6 +504,48 @@ class Record:
 
 def _to_ns(time_s: float) -> int:
     return round(time_s * NS_PER_S)
+
+
+_ID_COLUMNS = {
+    Kind.COMPONENT_UPDATE: ["object", "guid", "component"],
+    Kind.COMPONENT_EVENT: ["object", "guid", "component"],
+    Kind.ASSET_UPDATE: ["guid"],
+    Kind.GLOBAL: [],
+}
+
+
+@functools.cache
+def _state_types() -> Dict[str, Type[Message]]:
+    return {
+        type_name_of(t.DESCRIPTOR): t
+        for t in all_message_types()
+        if classify(t.DESCRIPTOR)
+        in (Kind.COMPONENT_UPDATE, Kind.ASSET_UPDATE, Kind.GLOBAL)
+        and t.DESCRIPTOR.name.endswith(("Update", "Settings"))
+    }
+
+
+@functools.cache
+def _event_types() -> Dict[str, Type[Message]]:
+    return {
+        type_name_of(t.DESCRIPTOR): t
+        for t in all_message_types()
+        if classify(t.DESCRIPTOR) is Kind.COMPONENT_EVENT
+    }
+
+
+def _lookup(types: Dict[str, Type[Message]], type_name: str) -> Type[Message]:
+    if type_name not in types:
+        raise ValueError(f"No type {type_name!r}, among {sorted(types)}.")
+    return types[type_name]
+
+
+def _fields(message: Message) -> dict:
+    """The recorded fields of a message, without what it is about."""
+    fields = flatten(message)
+    if classify(message.DESCRIPTOR) is not Kind.GLOBAL:
+        fields.pop(message.DESCRIPTOR.fields[0].name, None)
+    return fields
 
 
 def _describe(game_object: Object) -> str:
@@ -419,3 +590,8 @@ class _RecordFile:
     @cached_property
     def tracks(self) -> TransformTracks:
         return read_transform_tracks(self.path)
+
+    @cached_property
+    def paths(self) -> Dict[UUID, str]:
+        """The path of each game object."""
+        return dict(zip(self.tracks.game_object_guids, self.tracks.paths))

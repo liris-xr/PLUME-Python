@@ -71,6 +71,9 @@ record.inputs("*/Activate")      # time | action | type | phase | value | ...
 record.interactions()            # time | type | interactor | interactable
 record.streams()                 # LSL streams and their info
 record.signal("EEG")             # one column per channel, indexed by time
+record.states("Light")           # time | object | guid | component | intensity | color.r | ...
+record.states("RenderSettings")  # any component, asset or scene type
+record.events("ButtonClick")     # time | type | object | guid | component | ...
 
 # The same API on a time window.
 task = record.between("task_start", "task_end")

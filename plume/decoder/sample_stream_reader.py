@@ -140,6 +140,8 @@ class SampleStreamReader:
                 yield time_ns, sample
                 continue
             for item in sample.data:
-                message_type = types_by_name.get(item.TypeName())
+                message_type = types_by_name.get(
+                    item.type_url.rsplit("/", 1)[-1]
+                )
                 if message_type is not None:
                     yield time_ns, message_type.FromString(item.value)
