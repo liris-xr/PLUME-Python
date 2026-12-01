@@ -1,0 +1,16 @@
+[workspace]
+name = "plume-python"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[dependencies]
+python = "3.12.*"
+
+[pypi-dependencies]
+plume-python = { path = ".", editable = true }
+pytest = "*"
+pre-commit = "*"
+
+[tasks]
+test = "pytest"
+lint = "pre-commit run --all-files"
