@@ -9,7 +9,12 @@ from plume.sample.unity.identifiers_pb2 import (
     ComponentIdentifier,
 )
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
-from plume.sample.unity.light_pb2 import LightCreate, LightType, LightUpdate
+from plume.sample.unity.light_pb2 import (
+    LightCreate,
+    LightDestroy,
+    LightType,
+    LightUpdate,
+)
 from plume.sample.unity.material_pb2 import MaterialUpdate
 from plume.sample.unity.time_pb2 import TimeUpdate
 from plume.sample.unity.ui.button_pb2 import ButtonClick
@@ -165,3 +170,29 @@ def test_events(record):
     ]
     assert record.events("ButtonClick").equals(events)
     assert record.between(3).events().empty
+
+
+def test_states_in_a_window_skip_the_destroyed_components(tmp_path):
+    path = tmp_path / "record.plm"
+    write_record(
+        path,
+        [
+            [
+                (
+                    frame(
+                        1,
+                        *created(1, None, "Lamp"),
+                        LightUpdate(component=LIGHT, intensity=1),
+                    ),
+                    1 * S,
+                ),
+                (frame(2, LightDestroy(component=LIGHT)), 2 * S),
+                (frame(3, LightUpdate(component=LIGHT, range=4)), 3 * S),
+            ]
+        ],
+    )
+    record = plume.load(path)
+
+    assert record.between(2.5, 2.9).states("Light").empty
+    # A component created again starts from an empty state.
+    assert record.states("Light").intensity.isna().tolist() == [False, True]

@@ -59,6 +59,7 @@ from plume.proxy.unity.frame import Frame
 from plume.sample.common.marker_pb2 import Marker
 from plume.sample.lsl.lsl_stream_pb2 import StreamOpen
 from plume.sample.record_pb2 import Keyframe, RecordMetrics
+from plume.sample.unity.game_object_pb2 import GameObjectDestroy
 from plume.sample.unity.xritk.xritk_interaction_pb2 import (
     XRITKInteraction,
     XRITKInteractionType,
@@ -287,15 +288,23 @@ class Record:
         kind = classify(message_type.DESCRIPTOR)
         guids = None if objects is None else self._guids(objects)
         states: Dict[Any, Tuple[dict, Message]] = {}
+        # The keys of the states of each component, object or asset.
+        owned: Dict[UUID, set] = {}
         at_start = None
         rows = []
+        destroys = _destroy_types(kind)
         with self._open() as reader:
-            for time_ns, update in reader.items(message_type):
+            for time_ns, update in reader.items(message_type, *destroys):
                 time = (time_ns or 0) / NS_PER_S
                 if time > self._end:
                     break
                 if at_start is None and time >= self._start:
                     at_start = dict(states)
+                if isinstance(update, destroys):
+                    guid = to_uuid(update.ListFields()[0][1].guid)
+                    for key in owned.pop(guid, ()):
+                        states.pop(key, None)
+                    continue
                 ids = self._ids(kind, update)
                 if guids is not None and ids.get("guid") not in guids:
                     continue
@@ -309,18 +318,12 @@ class Record:
                 if state == previous:
                     continue
                 states[key] = ids, state
+                for guid in (ids.get("component"), ids.get("guid")):
+                    owned.setdefault(guid, set()).add(key)
                 if at_start is not None:
                     rows.append((time, ids, state))
         if at_start is None:
             at_start = states
-        if kind is Kind.COMPONENT_UPDATE:
-            # shortcut: drops the states of destroyed objects, not of
-            # destroyed components or assets; read their destroys if needed.
-            window = self.between(self._start, self._start)
-            alive = {o.guid for o in window.objects()}
-            at_start = {
-                k: v for k, v in at_start.items() if v[0]["guid"] in alive
-            }
         rows = [(self._start, *v) for v in at_start.values()] + rows
         return pd.DataFrame(
             [{"time": t, **ids, **_fields(s)} for t, ids, s in rows],
@@ -583,6 +586,22 @@ def _state_types() -> Dict[str, Type[Message]]:
         in (Kind.COMPONENT_UPDATE, Kind.ASSET_UPDATE, Kind.GLOBAL)
         and t.DESCRIPTOR.name.endswith(("Update", "Settings"))
     }
+
+
+@functools.cache
+def _destroy_types(kind: Kind) -> Tuple[Type[Message], ...]:
+    """The samples destroying what the states of a kind are about."""
+    if kind is Kind.COMPONENT_UPDATE:
+        destroys = (Kind.COMPONENT_DESTROY,)
+        types = (GameObjectDestroy,)
+    elif kind is Kind.ASSET_UPDATE:
+        destroys = (Kind.ASSET_DESTROY,)
+        types = ()
+    else:
+        return ()
+    return types + tuple(
+        t for t in all_message_types() if classify(t.DESCRIPTOR) in destroys
+    )
 
 
 @functools.cache

@@ -178,3 +178,37 @@ def test_intervals_of_runs():
         "duration": [2, 1],
         "value": ["a", "b"],
     }
+
+
+def test_objects_created_again_have_a_lifetime_each(tmp_path):
+    path = tmp_path / "record.plm"
+    write_record(
+        path,
+        [
+            [
+                (frame(1, *created(1, None, "Ball")), 1 * S),
+                (frame(2, GameObjectDestroy(id=game_object(1))), 2 * S),
+                (
+                    frame(
+                        3,
+                        *created(1, None, "Ball"),
+                        TransformUpdate(
+                            component=transform(1), local_position=Vector3(x=5)
+                        ),
+                    ),
+                    3 * S,
+                ),
+                (frame(4), 4 * S),
+            ]
+        ],
+    )
+    record = plume.load(path)
+
+    first, second = record.objects("Ball")
+    assert (first.created, first.destroyed) == (1, 2)
+    assert (second.created, second.destroyed) == (3, None)
+    with pytest.raises(plume.AmbiguousObject):
+        record.object("Ball")
+    assert list(first.trajectory().x) == [0]
+    assert list(second.trajectory().x) == [5, 5]
+    assert record.between(3.5).object("Ball").created == 3
