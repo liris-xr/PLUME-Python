@@ -58,12 +58,32 @@ class GameObject:
         return self._layer
 
     @property
-    def transform(self) -> Transform:
-        return self.components.first_with_type(Transform)
+    def path(self) -> str:
+        """Its path in the hierarchy, e.g. "XR Origin/Camera Offset/Main
+        Camera"."""
+        names = [self._name]
+        parent = self.transform.parent if self.transform else None
+        while parent is not None:
+            names.append(parent.game_object.name)
+            parent = parent.parent
+        return "/".join(reversed(names))
+
+    @property
+    def transform(self) -> Optional[Transform]:
+        return next(
+            (c for c in self._components if isinstance(c, Transform)), None
+        )
 
     @property
     def components(self) -> ComponentCollection[Component]:
         return self._components
+
+    def component(self, type_name: str) -> Optional[Component]:
+        """Returns its first component recorded with a type, e.g. "Light", or
+        None."""
+        return next(
+            (c for c in self._components if type_name in c.type_names), None
+        )
 
     def __hash__(self):
         return hash(self._guid)

@@ -15,7 +15,7 @@ def test_seeking_from_each_keyframe_gives_the_state_of_a_full_read():
     assert len(keyframes) > 1
 
     reader = plume.load(path)
-    full = {f.time_ns: _positions(f) for f in reader.frames()}
+    full = {f.time: _positions(f) for f in reader.frames()}
     for keyframe in keyframes[1:]:
         for frame in reader.frames(start=keyframe.timestamp / 1e9):
-            assert _positions(frame) == full[frame.time_ns]
+            assert _positions(frame) == full[frame.time]

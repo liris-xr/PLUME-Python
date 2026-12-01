@@ -15,7 +15,7 @@ def full_read_dumps(indices):
     times, numbers, dumps = [], [], {}
     reader = plume.load(PATH)
     for i, frame in enumerate(reader.frames()):
-        times.append(frame.time_ns)
+        times.append(round(frame.time * 1e9))
         numbers.append(frame.frame_number)
         if i in indices:
             dumps[i] = repr(dump_frame(frame))
@@ -25,7 +25,7 @@ def full_read_dumps(indices):
 @pytest.fixture(scope="module")
 def frame_times():
     reader = plume.load(PATH)
-    return [f.time_ns for f in reader.frames()]
+    return [round(f.time * 1e9) for f in reader.frames()]
 
 
 def test_frame_at_gives_the_state_of_a_full_read(frame_times):

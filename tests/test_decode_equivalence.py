@@ -46,7 +46,7 @@ def dump_frame(frame):
         )
     return (
         frame.frame_number,
-        frame.time_ns,
+        round(frame.time * 1e9),
         sorted((s.runtime_id, s.name) for s in frame.scenes),
         frame.active_scene and frame.active_scene.runtime_id,
         sorted(game_objects),

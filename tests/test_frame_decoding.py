@@ -118,7 +118,8 @@ def test_seeking_from_a_keyframe_gives_the_state_of_a_full_read(tmp_path):
 
     def names_by_time(frames):
         return [
-            (f.time_ns, sorted(g.name for g in f.game_objects)) for f in frames
+            (round(f.time * 1e9), sorted(g.name for g in f.game_objects))
+            for f in frames
         ]
 
     reader = plume.load(str(path))
@@ -194,4 +195,4 @@ def test_seeking_with_an_unreadable_meta_decodes_from_the_start(tmp_path):
         reader = plume.load(str(path))
         frames = list([deepcopy(f) for f in reader.frames(start=10 / 1e9)])
 
-    assert [f.time_ns for f in frames] == [10]
+    assert [f.time for f in frames] == [10 / 1e9]

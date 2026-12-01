@@ -65,16 +65,16 @@ def test_states_at_times_stay_as_they_were(record):
 
     assert [g.name for g in first.game_objects] == ["hand"]
     assert sorted(g.name for g in later.game_objects) == ["cup", "hand"]
-    assert record.at(frame=2).time_s == 20
+    assert record.at(frame=2).time == 20
 
 
 def test_markers_give_times_and_time_windows(record):
     task = record.between("start", "end")
 
-    assert [f.time_s for f in task.frames()] == [20, 30, 40]
+    assert [f.time for f in task.frames()] == [20, 30, 40]
     assert list(task.markers().label) == ["start", "end"]
     assert task.duration == 20
-    assert record.at("end").time_s == 40
+    assert record.at("end").time == 40
     with pytest.raises(ValueError, match="start"):
         record.at("missing")
 

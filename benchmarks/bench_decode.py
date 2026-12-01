@@ -25,7 +25,7 @@ def _decode_frames(record: plume.Record, max_frames: int) -> tuple[int, float]:
     n_frames, last_time = 0, 0.0
     for frame in record.frames():
         n_frames += 1
-        last_time = frame.time_s
+        last_time = frame.time
         if n_frames == max_frames:
             break
     return n_frames, last_time

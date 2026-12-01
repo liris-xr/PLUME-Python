@@ -49,11 +49,30 @@ def test_queries_select_by_name_path_glob_or_guid(query, guids):
     assert [e.guid.int for e in select(ENTITIES, query)] == guids
 
 
-def test_queries_select_by_tag_and_component():
+def test_queries_select_by_tag():
     assert [e.guid.int for e in select(ENTITIES, tag="Player")] == [1]
-    assert [e.guid.int for e in select(ENTITIES, "Head", component="Light")] == [
-        3
+    assert [e.guid.int for e in select(ENTITIES, "Head", tag="Untagged")] == [3]
+
+
+def test_snapshots_select_objects_and_give_the_scene_layout():
+    record = plume.load("tests/data/record.plm")
+    frame = record.at(20)
+    layout = frame.to_df().set_index("guid")
+    camera = record.object("Main Camera")
+
+    assert frame.object(camera.guid).path == camera.path
+    assert [o.name for o in record.objects(component="Light")] == [
+        "Directional Light"
     ]
+    assert [g.name for g in frame.objects(component="Light")] == [
+        "Directional Light"
+    ]
+    assert frame.object("Directional Light").component("Light").intensity == 1e5
+    np.testing.assert_allclose(
+        layout.loc[camera.guid, ["x", "y", "z", "qx", "qy", "qz", "qw"]].astype(float),
+        camera.trajectory().loc[frame.time],
+        atol=1e-4,
+    )
 
 
 @pytest.fixture

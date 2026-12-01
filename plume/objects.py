@@ -138,18 +138,16 @@ def select(
     query: Optional[Union[str, UUID]] = None,
     *,
     tag: Optional[str] = None,
-    component: Optional[str] = None,
 ) -> List[T]:
     """Returns the objects matching every given criterion.
 
     Args:
-        objects: Objects with a guid, path, tag and components.
+        objects: Objects with a guid, path and tag.
         query: A guid, or a name or path, with * and ? wildcards within names
             and ** for any number of names in a path: "Head" (any object
             named Head), "Player/Head" (a Head whose parent is named Player),
             "/XR Origin/**/Head" (a Head under the root XR Origin).
         tag: The tag of the objects.
-        component: The type name of one of their components, e.g. "Light".
     """
     guid = _as_guid(query)
     pattern = None if query is None or guid else _path_pattern(str(query))
@@ -159,7 +157,6 @@ def select(
         if (guid is None or o.guid == guid)
         and (pattern is None or pattern.match(o.path))
         and (tag is None or o.tag == tag)
-        and (component is None or component in o.components)
     ]
 
 

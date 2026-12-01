@@ -8,7 +8,7 @@ from plume.proxy.unity.component.transform import trs_matrices
 def test_trajectories_are_the_world_transforms_of_the_states():
     record = plume.load("tests/data/record.plm")
     trajectories = {o.guid: o.trajectory() for o in record.objects()}
-    times = [f.time_ns / 1e9 for f in record.frames()]
+    times = [f.time for f in record.frames()]
     for time in times[::500] + [times[-1]]:
         state = record.at(time)
         objects = record.between(time, time).objects()

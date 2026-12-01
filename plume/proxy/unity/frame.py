@@ -1,9 +1,13 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List, NamedTuple, Optional, Tuple
+from typing import TYPE_CHECKING, List, NamedTuple, Optional, Tuple, Union
+from uuid import UUID
 
+import numpy as np
+import pandas as pd
 from google.protobuf.message import Message
 
+from plume.objects import select, select_one
 from plume.proxy.state import HasState
 from plume.proxy.unity.asset_collection import AssetCollection
 from plume.proxy.unity.game_object_collection import GameObjectCollection
@@ -16,6 +20,7 @@ from plume.proxy.unity.xritk_interaction_collection import (
 if TYPE_CHECKING:
     from plume.proxy.unity.component import Component
     from plume.proxy.unity.component.transform import Transform
+    from plume.proxy.unity.game_object import GameObject
 
 
 class ComponentEvent(NamedTuple):
@@ -91,12 +96,75 @@ class Frame(HasState):
         return self._events.copy()
 
     @property
-    def time_ns(self) -> int:
-        return self._time_ns
-
-    @property
-    def time_s(self) -> float:
+    def time(self) -> float:
+        """The time of the frame, in seconds since the start of the
+        record."""
         return self._time_ns / 1e9
 
+    def objects(
+        self,
+        query: Optional[Union[str, UUID]] = None,
+        *,
+        tag: Optional[str] = None,
+        component: Optional[str] = None,
+    ) -> List[GameObject]:
+        """The game objects matching every given criterion.
+
+        Args:
+            query: A guid, or a name or path, with * and ? wildcards within
+                names and ** for any number of names in a path: "Head" (any
+                object named Head), "Player/Head" (a Head whose parent is
+                named Player), "/XR Origin/**/Head" (a Head under the root XR
+                Origin).
+            tag: The tag of the objects.
+            component: The type name of one of their components, e.g.
+                "Light".
+        """
+        return [
+            g
+            for g in select(self._game_objects, query, tag=tag)
+            if component is None or g.component(component) is not None
+        ]
+
+    def object(self, query: Union[str, UUID]) -> GameObject:
+        """The only game object matching a query (see objects()).
+
+        Raises:
+            ObjectNotFound: If no object matches, with the closest names.
+            AmbiguousObject: If several objects match, with their paths.
+        """
+        return select_one(
+            list(self._game_objects), query, lambda g: f"{g.path!r} ({g.guid})"
+        )
+
+    def to_df(self) -> pd.DataFrame:
+        """The game objects, one row each: guid, name, path, tag, layer,
+        active, scene (name), components (type names), and world position
+        x, y, z and rotation qx, qy, qz, qw."""
+        rows = []
+        for g in self._game_objects:
+            pose = [np.nan] * 7
+            if g.transform is not None:
+                pose = [
+                    *g.transform.world_matrix[:3, 3],
+                    *g.transform.world_rotation.numpy(),
+                ]
+            rows.append(
+                [
+                    g.guid,
+                    g.name,
+                    g.path,
+                    g.tag,
+                    g.layer,
+                    g.active,
+                    g.scene.name if g.scene else None,
+                    tuple(c.type_name for c in g.components),
+                    *pose,
+                ]
+            )
+        columns = ["guid", "name", "path", "tag", "layer", "active", "scene"]
+        columns += ["components", "x", "y", "z", "qx", "qy", "qz", "qw"]
+        return pd.DataFrame(rows, columns=columns)
+
     def __repr__(self):
-        return f"Frame(frame_number={self._frame_number}, scenes={[scene.name for scene in self._scenes]}, time_ns={self._time_ns})"
+        return f"Frame(frame_number={self._frame_number}, scenes={[scene.name for scene in self._scenes]}, time={self.time})"
