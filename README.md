@@ -34,6 +34,32 @@ pip install plume-python
 
 Please refer to the [getting started guide](https://liris-xr.github.io/PLUME/get-started/) for information on getting started with PLUME-Python.
 
+### Reading a record
+
+```python
+import plume
+
+with plume.RecordReader("record.plm") as reader:
+    # The state of the scenes after each frame (one object updated in place).
+    for frame in reader.frames:
+        print(frame.time_s, len(frame.game_objects))
+
+    # The state at a time (ns) or frame number, decoded from the nearest keyframe.
+    frame = reader.frame_at(time_ns=12_000_000_000)
+    sun = frame.game_objects.first_with_name("Sun")
+    light = sun.components.with_type_name("Light")[0]
+    print(light.intensity, sun.transform.world_position)
+
+    # The transforms of every game object over time, as arrays: local transforms
+    # as recorded, world matrices composed at the queried time.
+    tracks = reader.transform_tracks()  # One pass over the record: keep it.
+    world = tracks.world_matrices_at(12_000_000_000)  # (T, 4, 4)
+
+    # Any recorded sample, with its time in ns (None for timeless samples).
+    for time_ns, sample in reader.samples():
+        ...
+```
+
 
 ## Documentation
 

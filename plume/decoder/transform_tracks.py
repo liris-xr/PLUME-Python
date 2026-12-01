@@ -1,5 +1,21 @@
-"""The local transforms of a record over time, as arrays, to get the layout
-of every transform at any time without decoding the frames up to it."""
+"""The transforms of a record over time, as arrays.
+
+The tracks store the local transforms (relative to the parent) as recorded,
+with the parent of each transform. World transforms are composed from them at
+the queried time, as an object moves with its ancestors and when reparented.
+
+Read once, the tracks give the local and world transforms of every transform
+at any time in a few milliseconds, without decoding the frames up to it: for
+analyses sampling many times (trajectories, gaze, distances). For the full
+state of the scenes at a time (components, materials, events), use
+RecordReader.frame_at.
+
+Example:
+    tracks = reader.transform_tracks()
+    world = tracks.world_matrices_at(time_ns)
+    for i in np.flatnonzero(tracks.local_at(time_ns).alive):
+        print(tracks.names[i], world[i, :3, 3])  # World position.
+"""
 
 from __future__ import annotations
 
@@ -32,29 +48,53 @@ NULL_GUID = UUID(int=0)
 
 
 class LocalTransforms(NamedTuple):
-    """The local transforms at a time, one row per transform of the tracks.
+    """The local transforms at a time, row i for the transform i of the tracks.
 
-    Transforms not alive at that time have no meaningful values.
+    Local transforms are relative to the parent. The rows of the transforms
+    not alive at that time are meaningless.
+
+    Attributes:
+        position: (T, 3) local positions.
+        rotation: (T, 4) local rotations, as x y z w quaternions.
+        scale: (T, 3) local scales.
+        parent: (T,) index of the parent transform, -1 for a root.
+        alive: (T,) whether the transform exists at that time.
     """
 
-    position: np.ndarray  # (T, 3)
-    rotation: np.ndarray  # (T, 4), x y z w
-    scale: np.ndarray  # (T, 3)
-    parent: np.ndarray  # (T,), index of the parent transform, -1 for none
-    alive: np.ndarray  # (T,), bool
+    position: np.ndarray
+    rotation: np.ndarray
+    scale: np.ndarray
+    parent: np.ndarray
+    alive: np.ndarray
 
 
 @dataclass(frozen=True, eq=False)
 class TransformTracks:
     """The local transforms of every transform of a record over time.
 
-    Each row holds the full local transform after a change, rows sorted by
-    transform then time.
+    Transform i is described by the i-th item of the per-transform
+    attributes. Each row holds the full local transform (relative to the
+    parent) of a transform after one of its changes; rows are sorted by
+    transform, then time. World transforms are given by world_matrices_at.
+
+    Attributes:
+        guids: Guid of each transform.
+        game_object_guids: Guid of the game object of each transform.
+        names: Last recorded name of the game object of each transform.
+        created_ns: Time of the creation of each transform.
+        destroyed_ns: Time of the destruction of each transform, or the
+            maximum int64 if it is never destroyed.
+        row_transform: (N,) index of the transform of each row.
+        row_time_ns: (N,) time of each row.
+        row_position: (N, 3) local position after the change.
+        row_rotation: (N, 4) local rotation (x y z w) after the change.
+        row_scale: (N, 3) local scale after the change.
+        row_parent: (N,) index of the parent transform after the change, -1
+            for a root.
     """
 
     guids: List[UUID]
     game_object_guids: List[UUID]
-    # Last recorded name of the game object.
     names: List[str]
     created_ns: np.ndarray
     destroyed_ns: np.ndarray
@@ -66,8 +106,15 @@ class TransformTracks:
     row_parent: np.ndarray
 
     def local_at(self, time_ns: int) -> LocalTransforms:
-        """Returns the local transforms after the last change at or before
-        the time."""
+        """Returns the local transforms of every transform at a time.
+
+        Args:
+            time_ns: Time since the start of the record, in nanoseconds.
+
+        Returns:
+            The local transforms after the last change at or before the
+            time, and which transforms are alive.
+        """
         n_transforms = len(self.guids)
         transforms = np.arange(n_transforms)
         start_ns = self.row_time_ns.min(initial=0)
@@ -93,8 +140,20 @@ class TransformTracks:
         )
 
     def world_matrices_at(self, time_ns: int) -> np.ndarray:
-        """Returns the (T, 4, 4) world matrices at the time, NaN for the
-        transforms not alive or under one that is not."""
+        """Returns the world matrices of every transform at a time.
+
+        The local transforms at that time are composed along the hierarchy
+        at that time.
+
+        Args:
+            time_ns: Time since the start of the record, in nanoseconds.
+
+        Returns:
+            (T, 4, 4) matrices from the local space of each transform to the
+            world space, as Transform.world_matrix: NaN for the transforms
+            that are not alive. The world position of transform i is
+            matrices[i, :3, 3].
+        """
         local = self.local_at(time_ns)
         local_matrices = trs_matrices(
             local.position, local.rotation, local.scale
@@ -114,8 +173,16 @@ class TransformTracks:
 def trs_matrices(
     position: np.ndarray, rotation: np.ndarray, scale: np.ndarray
 ) -> np.ndarray:
-    """Returns the (N, 4, 4) matrices translating, rotating (x y z w
-    quaternions) then scaling, as Transform.world_matrix does."""
+    """Returns the matrices of transforms, as Transform.world_matrix.
+
+    Args:
+        position: (N, 3) translations.
+        rotation: (N, 4) rotations, as x y z w quaternions.
+        scale: (N, 3) scales.
+
+    Returns:
+        (N, 4, 4) matrices scaling, then rotating, then translating a point.
+    """
     x, y, z, w = rotation.T
     rotations = np.stack(
         [
@@ -139,8 +206,14 @@ def trs_matrices(
 
 
 def hierarchy_depths(parent: np.ndarray) -> np.ndarray:
-    """Returns the depth of each node of a forest given by parent indices,
-    -1 for roots: 0 for a root."""
+    """Returns the depth of each node of a forest.
+
+    Args:
+        parent: (N,) index of the parent of each node, -1 for a root.
+
+    Returns:
+        (N,) depth of each node, 0 for a root.
+    """
     depths = np.zeros(len(parent), dtype=np.int64)
     ancestors = parent.copy()
     for _ in range(len(parent)):
@@ -162,8 +235,17 @@ _TYPES = {
 
 
 def read_transform_tracks(filepath: str) -> TransformTracks:
-    """Reads the transform tracks of a record in a single pass, decoding only
-    the transform and game object samples of its frames."""
+    """Reads the transform tracks of a record.
+
+    One pass over the record decodes only the transform and game object
+    samples of its frames.
+
+    Args:
+        filepath: The record file.
+
+    Returns:
+        The tracks of every transform of the record.
+    """
     tracks = _TrackBuilder()
     with SampleStreamReader.open(filepath) as reader:
         while True:
