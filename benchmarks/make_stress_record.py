@@ -18,6 +18,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "tests"))
 
 from records import (
     component as records_component,
+)
+from records import (
     created,
     frame,
     game_object,

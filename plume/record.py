@@ -26,7 +26,11 @@ import numpy as np
 import pandas as pd
 from google.protobuf.message import DecodeError, Message
 
-from plume.decoder.declarations import Declarations
+from plume.decoder.declarations import (
+    IDENTIFIER_TYPES,
+    Declarations,
+    Identifier,
+)
 from plume.decoder.frame.frame_decoder import FrameDecoder
 from plume.decoder.frame.generic import (
     Kind,
@@ -174,6 +178,17 @@ class Record:
             AmbiguousObject: If several objects match, with their paths.
         """
         return select_one(self.objects(), query, _describe)
+
+    def guid(self, identifier: Identifier) -> Optional[UUID]:
+        """The guid of what an identifier of a sample identifies.
+
+        Samples refer to game objects, components and assets by an id of the
+        record, e.g. in the messages of state() and events().
+
+        Returns:
+            The null guid for id 0 (none), None for an id never declared.
+        """
+        return self._file.declarations.guid(identifier)
 
     def at(
         self, time: Optional[Time] = None, *, frame: Optional[int] = None
@@ -672,6 +687,14 @@ class _RecordFile:
             for time_ns, marker in reader.samples(Marker):
                 times.setdefault(marker.label, time_ns / NS_PER_S)
         return times
+
+    @cached_property
+    def declarations(self) -> Declarations:
+        """The declarations of every id of the record."""
+        with SampleStreamReader.open(self.path) as reader:
+            for _ in reader.samples(*IDENTIFIER_TYPES):
+                pass
+            return reader.declarations
 
     @cached_property
     def tracks(self) -> TransformTracks:
