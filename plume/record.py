@@ -26,6 +26,11 @@ import numpy as np
 import pandas as pd
 from google.protobuf.message import DecodeError, Message
 
+from plume.decoder.declarations import (
+    IDENTIFIER_TYPES,
+    Declarations,
+    Identifier,
+)
 from plume.decoder.frame.frame_decoder import FrameDecoder
 from plume.decoder.frame.generic import (
     Kind,
@@ -174,6 +179,17 @@ class Record:
         """
         return select_one(self.objects(), query, _describe)
 
+    def guid(self, identifier: Identifier) -> Optional[UUID]:
+        """The guid of what an identifier of a sample identifies.
+
+        Samples refer to game objects, components and assets by an id of the
+        record, e.g. in the messages of state() and events().
+
+        Returns:
+            The null guid for id 0 (none), None for an id never declared.
+        """
+        return self._file.declarations.guid(identifier)
+
     def at(
         self, time: Optional[Time] = None, *, frame: Optional[int] = None
     ) -> Frame:
@@ -222,7 +238,7 @@ class Record:
         """The markers: columns time and label."""
         rows = [
             {"time": time_ns / NS_PER_S, "label": marker.label}
-            for time_ns, marker in self._read(Marker)
+            for time_ns, marker, _ in self._read(Marker)
         ]
         return pd.DataFrame(rows, columns=["time", "label"])
 
@@ -251,10 +267,10 @@ class Record:
             {
                 "time": time_ns / NS_PER_S,
                 "type": enum_name(XRITKInteractionType.DESCRIPTOR, data.type),
-                "interactor": UUID(data.interactor.guid),
-                "interactable": UUID(data.interactable.guid),
+                "interactor": declarations.guid(data.interactor),
+                "interactable": declarations.guid(data.interactable),
             }
-            for time_ns, data in self._read(XRITKInteraction)
+            for time_ns, data, declarations in self._read(XRITKInteraction)
         ]
         columns = ["time", "type", "interactor", "interactable"]
         return pd.DataFrame(rows, columns=columns)
@@ -301,11 +317,11 @@ class Record:
                 if at_start is None and time >= self._start:
                     at_start = dict(states)
                 if isinstance(update, destroys):
-                    guid = to_uuid(update.ListFields()[0][1].guid)
+                    guid = reader.declarations.guid(update.ListFields()[0][1])
                     for key in owned.pop(guid, ()):
                         states.pop(key, None)
                     continue
-                ids = self._ids(kind, update)
+                ids = self._ids(kind, update, reader.declarations)
                 if guids is not None and ids.get("guid") not in guids:
                     continue
                 key = (
@@ -326,7 +342,10 @@ class Record:
             at_start = states
         rows = [(self._start, *v) for v in at_start.values()] + rows
         return pd.DataFrame(
-            [{"time": t, **ids, **_fields(s)} for t, ids, s in rows],
+            [
+                {"time": t, **ids, **_fields(s, reader.declarations)}
+                for t, ids, s in rows
+            ],
             columns=None if rows else ["time", *_ID_COLUMNS[kind]],
         )
 
@@ -348,10 +367,10 @@ class Record:
             {
                 "time": time_ns / NS_PER_S,
                 "type": type_name_of(event.DESCRIPTOR),
-                **self._ids(Kind.COMPONENT_EVENT, event),
-                **_fields(event),
+                **self._ids(Kind.COMPONENT_EVENT, event, declarations),
+                **_fields(event, declarations),
             }
-            for time_ns, event in self._read(*types.values())
+            for time_ns, event, declarations in self._read(*types.values())
         ]
         columns = ["time", "type", *_ID_COLUMNS[Kind.COMPONENT_EVENT]]
         return pd.DataFrame(rows, columns=None if rows else columns)
@@ -513,17 +532,20 @@ class Record:
             objects = [objects]
         return {o.guid for o in objects}
 
-    def _ids(self, kind: Kind, message: Message) -> dict:
+    def _ids(
+        self, kind: Kind, message: Message, declarations: Declarations
+    ) -> dict:
         """The columns identifying what a message is about."""
         if kind is Kind.ASSET_UPDATE:
-            return {"guid": to_uuid(message.ListFields()[0][1].guid)}
+            return {"guid": declarations.guid(message.ListFields()[0][1])}
         if kind is Kind.GLOBAL:
             return {}
-        guid = to_uuid(message.component.game_object.guid)
+        component = declarations.get(message.component)
+        guid = declarations.guid(component.game_object)
         return {
             "object": self._file.paths.get(guid),
             "guid": guid,
-            "component": to_uuid(message.component.guid),
+            "component": to_uuid(component.guid),
         }
 
     def _window_ns(self) -> Tuple[int, float]:
@@ -545,13 +567,13 @@ class Record:
 
     def _read(
         self, *message_types: Type[Message]
-    ) -> Iterator[Tuple[int, Message]]:
+    ) -> Iterator[Tuple[int, Message, Declarations]]:
         """The samples of the given types, also inside the frames, in the
-        time window."""
+        time window, with the declarations resolving their ids."""
         with self._open() as reader:
             for time_ns, item in reader.items(*message_types):
                 if time_ns is not None and self._contains(time_ns):
-                    yield time_ns, item
+                    yield time_ns, item, reader.declarations
 
     def _last_keyframe(
         self, time_ns: Optional[int] = None, frame: Optional[int] = None
@@ -619,9 +641,9 @@ def _lookup(types: Dict[str, Type[Message]], type_name: str) -> Type[Message]:
     return types[type_name]
 
 
-def _fields(message: Message) -> dict:
+def _fields(message: Message, declarations: Declarations) -> dict:
     """The recorded fields of a message, without what it is about."""
-    fields = flatten(message)
+    fields = flatten(message, declarations)
     if classify(message.DESCRIPTOR) is not Kind.GLOBAL:
         fields.pop(message.DESCRIPTOR.fields[0].name, None)
     return fields
@@ -665,6 +687,14 @@ class _RecordFile:
             for time_ns, marker in reader.samples(Marker):
                 times.setdefault(marker.label, time_ns / NS_PER_S)
         return times
+
+    @cached_property
+    def declarations(self) -> Declarations:
+        """The declarations of every id of the record."""
+        with SampleStreamReader.open(self.path) as reader:
+            for _ in reader.samples(*IDENTIFIER_TYPES):
+                pass
+            return reader.declarations
 
     @cached_property
     def tracks(self) -> TransformTracks:

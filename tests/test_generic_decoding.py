@@ -8,10 +8,6 @@ from plume.decoder.record_metadata_decoder import decode_record_metrics
 from plume.proxy.unity.component import GenericComponent
 from plume.sample.common.vector2_pb2 import Vector2
 from plume.sample.record_pb2 import RecordMetadata
-from plume.sample.unity.identifiers_pb2 import (
-    AssetIdentifier,
-    ComponentIdentifier,
-)
 from plume.sample.unity.light_pb2 import LightCreate, LightUpdate
 from plume.sample.unity.material_pb2 import (
     MaterialCreate,
@@ -25,14 +21,15 @@ from plume.sample.unity.ui.button_pb2 import ButtonClick
 from plume.sample.unity.ui.rect_transform_pb2 import RectTransformUpdate
 from plume.sample.unity.ui.selectable_pb2 import SelectableCreate
 from plume.sample.unity.ui.toggle_pb2 import ToggleCreate, ToggleUpdate
-from records import created, frame, game_object, transform, write_record
-
-
-def component(index, game_object_index=1):
-    return ComponentIdentifier(
-        guid=f"00000000-0000-0000-0002-{index:012x}",
-        game_object=game_object(game_object_index),
-    )
+from records import (
+    asset,
+    component,
+    created,
+    frame,
+    game_object,
+    transform,
+    write_record,
+)
 
 
 def decode(tmp_path, *frames):
@@ -156,7 +153,7 @@ def test_events_are_listed_for_their_frame_only(tmp_path):
 
 
 def test_runtime_assets_and_global_samples_have_states(tmp_path):
-    material = AssetIdentifier(guid="00000000-0000-0000-0003-000000000001")
+    material = asset(1)
     states = decode(
         tmp_path,
         frame(
@@ -168,8 +165,8 @@ def test_runtime_assets_and_global_samples_have_states(tmp_path):
         frame(2, MaterialDestroy(material=material)),
     )
 
-    [asset] = states[0].assets
-    assert asset.state(MaterialUpdate).render_queue == 3000
+    [runtime_asset] = states[0].assets
+    assert runtime_asset.state(MaterialUpdate).render_queue == 3000
     assert states[0].state("TimeUpdate").time_scale == 0.5
     assert len(states[1].assets) == 0
 

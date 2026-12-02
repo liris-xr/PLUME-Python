@@ -4,12 +4,11 @@ import pytest
 import plume
 from plume.sample.common.marker_pb2 import Marker
 from plume.sample.lsl.lsl_stream_pb2 import StreamOpen, StreamSample
-from plume.sample.unity.identifiers_pb2 import ComponentIdentifier
 from plume.sample.unity.xritk.xritk_interaction_pb2 import (
     XRITKInteraction,
     XRITKInteractionType,
 )
-from records import created, frame, game_object, write_record
+from records import component, created, frame, write_record
 
 S = 1_000_000_000
 EEG_HEADER = """<?xml version="1.0"?>
@@ -27,8 +26,8 @@ def eeg_sample(*values):
 @pytest.fixture
 def record(tmp_path):
     """Frames every 10 s from 10 to 50 s, markers, LSL and an interaction."""
-    hand = ComponentIdentifier(guid="0" * 31 + "1", game_object=game_object(1))
-    cup = ComponentIdentifier(guid="0" * 31 + "2", game_object=game_object(2))
+    hand = component(1, game_object_index=1)
+    cup = component(2, game_object_index=2)
     path = tmp_path / "record.plm"
     write_record(
         path,

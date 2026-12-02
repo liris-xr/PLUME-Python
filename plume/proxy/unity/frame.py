@@ -18,6 +18,7 @@ from plume.proxy.unity.xritk_interaction_collection import (
 )
 
 if TYPE_CHECKING:
+    from plume.decoder.declarations import Declarations
     from plume.proxy.unity.component import Component
     from plume.proxy.unity.component.transform import Transform
     from plume.proxy.unity.game_object import GameObject
@@ -51,7 +52,9 @@ class Frame(HasState):
     # Applied once the whole frame is decoded.
     _pending_sibling_indices: List[Tuple[Transform, int]]
 
-    def __init__(self):
+    def __init__(self, declarations: Declarations):
+        # Resolve the ids of the decoded samples.
+        self._declarations = declarations
         self._time_ns = 0
         self._frame_number = 0
         self._scenes = SceneCollection()

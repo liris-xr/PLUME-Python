@@ -117,14 +117,14 @@ def test_repeated_fields_are_replaced_even_by_an_empty_list():
 
 
 def test_wrapped_lists_are_replaced_not_appended():
-    def renderer(*guids):
+    def renderer(*ids):
         update = RendererUpdate()
-        update.materials.ids.extend(AssetIdentifier(guid=g) for g in guids)
+        update.materials.ids.extend(AssetIdentifier(id=i) for i in ids)
         return update
 
-    merged = merge(renderer("a", "b"), renderer("c"))
+    merged = merge(renderer(1, 2), renderer(3))
 
-    assert [i.guid for i in merged.materials.ids] == ["c"]
+    assert [i.id for i in merged.materials.ids] == [3]
 
 
 def test_partial_messages_are_merged():
@@ -176,7 +176,7 @@ def test_a_new_animator_controller_resets_parameters_and_layers():
         parameters=[AnimatorParameter(name="speed", float_value=1)]
     )
     update = AnimatorUpdate(
-        controller=AssetIdentifier(guid="b"),
+        controller=AssetIdentifier(id=2),
         parameters=[AnimatorParameter(name="run", bool_value=True)],
     )
 
@@ -187,7 +187,7 @@ def test_material_textures_keep_their_value_and_scale_offset():
     state = MaterialUpdate(
         properties=[
             MaterialProperty(
-                name="_MainTex", texture_value=AssetIdentifier(guid="a")
+                name="_MainTex", texture_value=AssetIdentifier(id=1)
             )
         ]
     )

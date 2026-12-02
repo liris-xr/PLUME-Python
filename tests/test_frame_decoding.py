@@ -9,7 +9,14 @@ from plume.sample.unity.game_object_pb2 import (
 from plume.sample.unity.identifiers_pb2 import SceneIdentifier
 from plume.sample.unity.scene_pb2 import LoadScene, UnloadScene
 from plume.sample.unity.transform_pb2 import TransformUpdate
-from records import created, frame, game_object, transform, write_record
+from records import (
+    created,
+    frame,
+    game_object,
+    guid,
+    transform,
+    write_record,
+)
 
 SCENE = SceneIdentifier(
     guid="00000000-0000-0000-0000-00000000000a", name="Main", runtime_id=7
@@ -169,7 +176,7 @@ def test_moved_transforms_keep_the_recorded_sibling_order(tmp_path):
     )
 
     def children(state):
-        parent = state.game_objects.with_guid(game_object(10).guid).transform
+        parent = state.game_objects.with_guid(guid(game_object(10))).transform
         return [(c.game_object.name, c.sibling_index) for c in parent.children]
 
     reader = plume.load(str(path))

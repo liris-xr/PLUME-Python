@@ -58,17 +58,17 @@ def get_or_create_game_object(
     frame: Frame, game_object_id: GameObjectIdentifier
 ) -> Optional[GameObject]:
     """Returns the game object with its transform, created if unknown."""
-    game_object = frame.game_objects.with_guid(game_object_id.guid)
+    declaration = frame._declarations.get(game_object_id)
+    if declaration is None:
+        return None
+    game_object = frame.game_objects.with_guid(declaration.guid)
     if game_object is None:
-        guid = _new_guid(game_object_id.guid)
-        if guid is None:
-            return None
-        game_object = GameObject(guid)
+        game_object = GameObject(to_uuid(declaration.guid))
         frame.game_objects._add(game_object)
 
-    if to_uuid(game_object_id.transform_guid) not in frame._components:
+    if to_uuid(declaration.transform_guid) not in frame._components:
         _add_component(
-            frame, Transform(game_object_id.transform_guid, game_object)
+            frame, Transform(declaration.transform_guid, game_object)
         )
     return game_object
 
@@ -84,11 +84,12 @@ def get_or_create_component(
     A component of any type is requested as Component, and created as a
     GenericComponent if unknown.
     """
+    declaration = frame._declarations.get(component_id)
+    if declaration is None:
+        return None
     component = find_component(frame, component_id)
     if component is None:
-        game_object = get_or_create_game_object(
-            frame, component_id.game_object
-        )
+        game_object = get_or_create_game_object(frame, declaration.game_object)
         if game_object is None:
             return None
         # Creating a game object creates its transform.
@@ -97,15 +98,12 @@ def get_or_create_component(
     if component is not None:
         if isinstance(component, proxy_type):
             return component
-        warn(f"Component {component_id.guid} is not a {proxy_type.__name__}.")
+        warn(f"Component {declaration.guid} is not a {proxy_type.__name__}.")
         return None
 
-    guid = _new_guid(component_id.guid)
-    if guid is None:
-        return None
     if proxy_type is Component:
         proxy_type = GenericComponent
-    component = proxy_type(guid, game_object)
+    component = proxy_type(declaration.guid, game_object)
     _add_component(frame, component)
     return component
 
@@ -113,7 +111,7 @@ def get_or_create_component(
 def find_component(
     frame: Frame, component_id: ComponentIdentifier
 ) -> Optional[Component]:
-    return frame._components.get(to_uuid(component_id.guid))
+    return frame._components.get(frame._declarations.guid(component_id))
 
 
 def _add_component(frame: Frame, component: Component):
@@ -124,9 +122,12 @@ def _add_component(frame: Frame, component: Component):
 def get_or_create_asset(
     frame: Frame, asset_id: AssetIdentifier
 ) -> Optional[Asset]:
-    asset = frame.assets.with_guid(asset_id.guid)
-    if asset is None and (guid := _new_guid(asset_id.guid)) is not None:
-        asset = Asset(guid, asset_id.asset_bundle_path)
+    declaration = frame._declarations.get(asset_id)
+    if declaration is None:
+        return None
+    asset = frame.assets.with_guid(declaration.guid)
+    if asset is None:
+        asset = Asset(to_uuid(declaration.guid), declaration.asset_bundle_path)
         frame.assets._add(asset)
     return asset
 
@@ -211,7 +212,9 @@ def destroy_scene(frame: Frame, scene_id: SceneIdentifier):
 
 
 def destroy_game_object(frame: Frame, game_object_id: GameObjectIdentifier):
-    game_object = frame.game_objects.with_guid(game_object_id.guid)
+    game_object = frame.game_objects.with_guid(
+        frame._declarations.guid(game_object_id)
+    )
     if game_object is not None:
         _destroy(frame, game_object)
 

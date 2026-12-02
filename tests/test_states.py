@@ -4,10 +4,6 @@ import pytest
 
 import plume
 from plume.sample.common.color_pb2 import Color
-from plume.sample.unity.identifiers_pb2 import (
-    AssetIdentifier,
-    ComponentIdentifier,
-)
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
 from plume.sample.unity.light_pb2 import (
     LightCreate,
@@ -18,16 +14,20 @@ from plume.sample.unity.light_pb2 import (
 from plume.sample.unity.material_pb2 import MaterialUpdate
 from plume.sample.unity.time_pb2 import TimeUpdate
 from plume.sample.unity.ui.button_pb2 import ButtonClick
-from records import created, frame, game_object, write_record
+from records import (
+    asset,
+    component,
+    created,
+    frame,
+    game_object,
+    guid,
+    write_record,
+)
 
 S = 1_000_000_000
-LIGHT = ComponentIdentifier(
-    guid="00000000-0000-0000-0002-000000000001", game_object=game_object(1)
-)
-BUTTON = ComponentIdentifier(
-    guid="00000000-0000-0000-0002-000000000002", game_object=game_object(2)
-)
-MATERIAL = AssetIdentifier(guid="00000000-0000-0000-0003-000000000001")
+LIGHT = component(1, game_object_index=1)
+BUTTON = component(2, game_object_index=2)
+MATERIAL = asset(1)
 
 
 @pytest.fixture
@@ -93,8 +93,8 @@ def test_states_are_the_full_states_after_each_change(record):
     assert list(lights["color.r"]) == [1, 1]
     assert list(lights.type) == ["spot", "spot"]
     assert set(lights.object) == {"Lamp"}
-    assert set(lights.guid) == {UUID(game_object(1).guid)}
-    assert set(lights.component) == {UUID(LIGHT.guid)}
+    assert set(lights.guid) == {UUID(guid(game_object(1)))}
+    assert set(lights.component) == {UUID(guid(LIGHT))}
 
 
 def test_states_in_a_window_start_with_the_states_before(record):
@@ -106,9 +106,7 @@ def test_states_in_a_window_start_with_the_states_before(record):
 
 def test_states_in_a_window_skip_the_destroyed_objects(tmp_path):
     path = tmp_path / "record.plm"
-    light = ComponentIdentifier(
-        guid="00000000-0000-0000-0002-000000000003", game_object=game_object(3)
-    )
+    light = component(3, game_object_index=3)
     write_record(
         path,
         [
@@ -139,7 +137,7 @@ def test_states_of_assets_and_scenes(record):
     materials = record.states("Material")
     times = record.states("Time")
 
-    assert list(materials.guid) == [UUID(MATERIAL.guid)]
+    assert list(materials.guid) == [UUID(guid(MATERIAL))]
     assert list(materials.render_queue) == [2000]
     assert list(times.columns) == [
         "time",
@@ -164,8 +162,8 @@ def test_events(record):
             "time": 2,
             "type": "ButtonClick",
             "object": "Button",
-            "guid": UUID(game_object(2).guid),
-            "component": UUID(BUTTON.guid),
+            "guid": UUID(guid(game_object(2))),
+            "component": UUID(guid(BUTTON)),
         }
     ]
     assert record.events("ButtonClick").equals(events)

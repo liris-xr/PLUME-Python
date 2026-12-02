@@ -14,10 +14,12 @@ from delimited_protobuf import read as read_delimited
 from google.protobuf import descriptor_pool, message_factory
 from google.protobuf.message import Message
 
+from plume.decoder.declarations import IDENTIFIER_TYPES, Declarations
 from plume.sample.packed_sample_pb2 import PackedSample
 from plume.sample.unity.frame_pb2 import Frame as FrameSample
 
 LZ4_MAGIC_NUMBER = bytes.fromhex("184d2204")
+DECLARATION_TYPES = {t.DESCRIPTOR.full_name: t for t in IDENTIFIER_TYPES}
 
 
 def _import_all_sample_modules():
@@ -57,6 +59,10 @@ class SampleStreamReader:
 
     A compressed record is a sequence of LZ4 frames, decoded one after the
     other.
+
+    Attributes:
+        declarations: The declarations read so far, resolving the ids of the
+            samples read.
     """
 
     def __init__(self, file: io.BufferedIOBase):
@@ -65,6 +71,7 @@ class SampleStreamReader:
         file.seek(position)
         self._file = file
         self._stream = lz4.frame.LZ4FrameFile(file) if is_compressed else file
+        self.declarations = Declarations()
 
     @staticmethod
     def open(filepath: str, offset: int = 0) -> SampleStreamReader:
@@ -109,6 +116,12 @@ class SampleStreamReader:
 
             payload = packed_sample.payload
             type_name = payload.TypeName()
+            # Even when not read: the samples read refer to their ids.
+            declaration_type = DECLARATION_TYPES.get(type_name)
+            if declaration_type is not None:
+                self.declarations.add(
+                    declaration_type.FromString(payload.value)
+                )
             if type_names and type_name not in type_names:
                 continue
 

@@ -5,28 +5,52 @@ from typing import ClassVar as _ClassVar, Mapping as _Mapping, Optional as _Opti
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class GameObjectIdentifier(_message.Message):
-    __slots__ = ("guid", "transform_guid")
-    GUID_FIELD_NUMBER: _ClassVar[int]
-    TRANSFORM_GUID_FIELD_NUMBER: _ClassVar[int]
-    guid: str
-    transform_guid: str
-    def __init__(self, guid: _Optional[str] = ..., transform_guid: _Optional[str] = ...) -> None: ...
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: int
+    def __init__(self, id: _Optional[int] = ...) -> None: ...
 
 class ComponentIdentifier(_message.Message):
-    __slots__ = ("guid", "game_object")
-    GUID_FIELD_NUMBER: _ClassVar[int]
-    GAME_OBJECT_FIELD_NUMBER: _ClassVar[int]
-    guid: str
-    game_object: GameObjectIdentifier
-    def __init__(self, guid: _Optional[str] = ..., game_object: _Optional[_Union[GameObjectIdentifier, _Mapping]] = ...) -> None: ...
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: int
+    def __init__(self, id: _Optional[int] = ...) -> None: ...
 
 class AssetIdentifier(_message.Message):
-    __slots__ = ("guid", "asset_bundle_path")
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: int
+    def __init__(self, id: _Optional[int] = ...) -> None: ...
+
+class GameObjectDeclaration(_message.Message):
+    __slots__ = ("id", "guid", "transform_guid")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    GUID_FIELD_NUMBER: _ClassVar[int]
+    TRANSFORM_GUID_FIELD_NUMBER: _ClassVar[int]
+    id: int
+    guid: str
+    transform_guid: str
+    def __init__(self, id: _Optional[int] = ..., guid: _Optional[str] = ..., transform_guid: _Optional[str] = ...) -> None: ...
+
+class ComponentDeclaration(_message.Message):
+    __slots__ = ("id", "guid", "game_object")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    GUID_FIELD_NUMBER: _ClassVar[int]
+    GAME_OBJECT_FIELD_NUMBER: _ClassVar[int]
+    id: int
+    guid: str
+    game_object: GameObjectIdentifier
+    def __init__(self, id: _Optional[int] = ..., guid: _Optional[str] = ..., game_object: _Optional[_Union[GameObjectIdentifier, _Mapping]] = ...) -> None: ...
+
+class AssetDeclaration(_message.Message):
+    __slots__ = ("id", "guid", "asset_bundle_path")
+    ID_FIELD_NUMBER: _ClassVar[int]
     GUID_FIELD_NUMBER: _ClassVar[int]
     ASSET_BUNDLE_PATH_FIELD_NUMBER: _ClassVar[int]
+    id: int
     guid: str
     asset_bundle_path: str
-    def __init__(self, guid: _Optional[str] = ..., asset_bundle_path: _Optional[str] = ...) -> None: ...
+    def __init__(self, id: _Optional[int] = ..., guid: _Optional[str] = ..., asset_bundle_path: _Optional[str] = ...) -> None: ...
 
 class SceneIdentifier(_message.Message):
     __slots__ = ("guid", "name", "asset_bundle_path", "runtime_id")
