@@ -25,7 +25,7 @@ class FrameDecoder(Iterator[Frame]):
         self._frames = reader.samples(FrameSample)
         # Read but not decoded yet: the frame after the target of decode_until.
         self._next: Optional[Tuple[int, FrameSample]] = None
-        self._frame = Frame()
+        self._frame = Frame(reader.declarations)
         self._decoded_any = False
 
     def __next__(self) -> Frame:

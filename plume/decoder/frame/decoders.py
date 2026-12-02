@@ -180,7 +180,7 @@ GENERIC_DECODERS: dict[Kind, Decoder] = {
     Kind.ASSET_CREATE: _update_asset,
     Kind.ASSET_UPDATE: _update_asset,
     Kind.ASSET_DESTROY: lambda f, d: f.assets._remove_by_guid(
-        _asset_id(d).guid
+        f._declarations.guid(_asset_id(d))
     ),
     Kind.GLOBAL: store_state,
 }

@@ -15,6 +15,7 @@ from uuid import UUID
 
 import numpy as np
 
+from plume.decoder.declarations import Declarations
 from plume.decoder.frame.generic import Kind, classify, type_name_of
 from plume.decoder.sample_stream_reader import (
     SampleStreamReader,
@@ -28,6 +29,7 @@ from plume.sample.unity.game_object_pb2 import (
     GameObjectDestroy,
     GameObjectUpdate,
 )
+from plume.sample.unity.identifiers_pb2 import ComponentIdentifier
 from plume.sample.unity.transform_pb2 import TransformDestroy, TransformUpdate
 from plume.sample.unity.ui.rect_transform_pb2 import (
     RectTransformDestroy,
@@ -35,7 +37,6 @@ from plume.sample.unity.ui.rect_transform_pb2 import (
 )
 
 NEVER_NS = np.iinfo(np.int64).max
-NULL_GUID = UUID(int=0)
 
 
 class LocalTransforms(NamedTuple):
@@ -188,8 +189,8 @@ def read_transform_tracks(filepath: str) -> TransformTracks:
     game objects and transforms, and the creations of components.
     """
     types = _types()
-    tracks = _TrackBuilder()
     with SampleStreamReader.open(filepath) as reader:
+        tracks = _TrackBuilder(reader.declarations)
         for time_ns, frame in reader.samples(FrameSample):
             tracks.frame_times_ns.append(time_ns)
             for data in frame.data:
@@ -219,7 +220,8 @@ def _types() -> Dict[str, type]:
 
 
 class _TrackBuilder:
-    def __init__(self):
+    def __init__(self, declarations: Declarations):
+        self._declarations = declarations
         self.frame_times_ns = []
         self._index = {}
         self._guids = []
@@ -236,7 +238,7 @@ class _TrackBuilder:
 
     def add(self, message, time_ns: int):
         if isinstance(message, (TransformUpdate, RectTransformUpdate)):
-            transform = self._component_transform(message)
+            transform = self._transform_of(message.component)
             self._update(transform, message)
             if time_ns == self._created_ns[transform]:
                 self._creation_parents[transform] = self._states[transform][3]
@@ -244,23 +246,27 @@ class _TrackBuilder:
         elif isinstance(message, GameObjectUpdate):
             for field, values in self._identities.items():
                 if message.HasField(field):
-                    values.setdefault(message.id.guid, getattr(message, field))
+                    values.setdefault(
+                        self._declarations.get(message.id).guid,
+                        getattr(message, field),
+                    )
         elif isinstance(message, GameObjectCreate):
             self._create(self._game_object_transform(message), time_ns)
         elif isinstance(message, GameObjectDestroy):
             transform = self._game_object_transform(message)
             self._destroyed_ns[transform] = time_ns
         elif isinstance(message, (TransformDestroy, RectTransformDestroy)):
-            transform = self._component_transform(message)
+            transform = self._transform_of(message.component)
             self._destroyed_ns[transform] = time_ns
         else:
             type_name = type_name_of(message.DESCRIPTOR)
-            game_object = message.component.game_object.guid
+            component = self._declarations.get(message.component)
+            game_object = self._declarations.get(component.game_object).guid
             types = self._components.setdefault(game_object, [])
             if type_name not in types:
                 types.append(type_name)
             if type_name in ("Transform", "RectTransform"):
-                self._create(self._component_transform(message), time_ns)
+                self._create(self._transform_of(message.component), time_ns)
 
     def _create(self, transform: int, time_ns: int):
         if self._created_ns[transform] is not None:
@@ -279,11 +285,13 @@ class _TrackBuilder:
         self._rows.append((transform, time_ns, *self._states[transform]))
 
     def _game_object_transform(self, message) -> int:
-        return self._transform(message.id.transform_guid, message.id.guid)
+        game_object = self._declarations.get(message.id)
+        return self._transform(game_object.transform_guid, game_object.guid)
 
-    def _component_transform(self, message) -> int:
-        component = message.component
-        return self._transform(component.guid, component.game_object.guid)
+    def _transform_of(self, component_id: ComponentIdentifier) -> int:
+        component = self._declarations.get(component_id)
+        game_object = self._declarations.get(component.game_object)
+        return self._transform(component.guid, game_object.guid)
 
     def _transform(self, guid: str, game_object_guid: str) -> int:
         transform = self._index.get(guid)
@@ -315,11 +323,7 @@ class _TrackBuilder:
             state[2] = (s.x, s.y, s.z)
         if message.HasField("parent_transform"):
             parent = message.parent_transform
-            state[3] = (
-                -1
-                if UUID(parent.guid) == NULL_GUID
-                else self._transform(parent.guid, parent.game_object.guid)
-            )
+            state[3] = -1 if parent.id == 0 else self._transform_of(parent)
 
     def _path(self, transform: int) -> str:
         names = []

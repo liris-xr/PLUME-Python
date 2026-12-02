@@ -17,6 +17,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "tests"))
 
 from records import (
+    component as records_component,
     created,
     frame,
     game_object,
@@ -27,10 +28,7 @@ from records import (
 from plume.sample.common.quaternion_pb2 import Quaternion
 from plume.sample.common.vector3_pb2 import Vector3
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
-from plume.sample.unity.identifiers_pb2 import (
-    ComponentIdentifier,
-    SceneIdentifier,
-)
+from plume.sample.unity.identifiers_pb2 import SceneIdentifier
 from plume.sample.unity.light_pb2 import LightCreate, LightUpdate
 from plume.sample.unity.mesh_renderer_pb2 import (
     MeshRendererCreate,
@@ -49,10 +47,7 @@ SCENE = SceneIdentifier(
 
 
 def component(index):
-    return ComponentIdentifier(
-        guid=f"00000000-0000-0000-0002-{index:012x}",
-        game_object=game_object(index),
-    )
+    return records_component(index, game_object_index=index)
 
 
 def object_state(index, rng):

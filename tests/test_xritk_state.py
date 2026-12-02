@@ -1,9 +1,7 @@
 import plume
 from plume.proxy.unity.xritk_interaction import XRITKInteractionType
-from plume.sample.unity.identifiers_pb2 import (
-    ComponentIdentifier,
-    SceneIdentifier,
-)
+from plume.decoder.frame.scene_graph import find_component
+from plume.sample.unity.identifiers_pb2 import SceneIdentifier
 from plume.sample.unity.scene_pb2 import LoadScene
 from plume.sample.unity.xritk.xr_base_interactable_pb2 import (
     XRBaseInteractableCreate,
@@ -16,7 +14,8 @@ from plume.sample.unity.xritk.xritk_interaction_pb2 import (
     XRITKInteraction,
     XRITKInteractionType as XRITKInteractionTypeSample,
 )
-from records import created, frame, game_object, write_record
+from records import created, frame, write_record
+from records import component as records_component
 
 SCENE = SceneIdentifier(
     guid="00000000-0000-0000-0000-00000000000a", name="Main", runtime_id=7
@@ -26,10 +25,7 @@ NAMES = {CUP: "cup", LEFT: "left", RIGHT: "right"}
 
 
 def component(index):
-    return ComponentIdentifier(
-        guid=f"00000000-0000-0000-0002-{index:012x}",
-        game_object=game_object(index),
-    )
+    return records_component(index, game_object_index=index)
 
 
 def interactors(*indices):
@@ -64,7 +60,7 @@ def held(state):
         if interactors is None:
             return None
         return [
-            state.game_objects.with_guid(i.game_object.guid).name
+            find_component(state, i).game_object.name
             for i in interactors.ids
         ]
 

@@ -9,7 +9,7 @@ from typing import Any, Dict
 from google.protobuf.descriptor import EnumDescriptor, FieldDescriptor
 from google.protobuf.message import Message
 
-from plume.proxy.collection import to_uuid
+from plume.decoder.declarations import Declarations
 
 IDENTIFIERS = (
     "AssetIdentifier",
@@ -38,26 +38,30 @@ def _prefix(descriptor: EnumDescriptor) -> str:
     return common[: common.rfind("_") + 1]
 
 
-def flatten(message: Message, prefix: str = "") -> Dict[str, Any]:
+def flatten(
+    message: Message, declarations: Declarations, prefix: str = ""
+) -> Dict[str, Any]:
     """Returns the fields of a message as Python values, by name.
 
     The fields of nested messages are given as "field.subfield", identifiers
-    as the UUID of what they identify, enums by name, repeated fields as
-    lists and unset optional fields as None.
+    as the UUID of what they identify (resolved by the declarations), enums
+    by name, repeated fields as lists and unset optional fields as None.
     """
     values = {}
     for field in message.DESCRIPTOR.fields:
         name = prefix + field.name
         value = getattr(message, field.name)
         if field.label == FieldDescriptor.LABEL_REPEATED:
-            values[name] = [_value(field, item) for item in value]
+            values[name] = [
+                _value(field, item, declarations) for item in value
+            ]
         elif field.has_presence and not message.HasField(field.name):
             if field.message_type is None:
                 values[name] = None
         elif _is_nested(field):
-            values.update(flatten(value, name + "."))
+            values.update(flatten(value, declarations, name + "."))
         else:
-            values[name] = _value(field, value)
+            values[name] = _value(field, value, declarations)
     return values
 
 
@@ -68,11 +72,13 @@ def _is_nested(field: FieldDescriptor) -> bool:
     )
 
 
-def _value(field: FieldDescriptor, value: Any) -> Any:
+def _value(
+    field: FieldDescriptor, value: Any, declarations: Declarations
+) -> Any:
     if field.enum_type is not None:
         return enum_name(field.enum_type, value)
     if field.message_type is None:
         return value
     if field.message_type.name in IDENTIFIERS:
-        return to_uuid(value.guid)
-    return flatten(value)
+        return declarations.guid(value)
+    return flatten(value, declarations)
