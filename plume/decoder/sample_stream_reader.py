@@ -77,8 +77,12 @@ class SampleStreamReader:
     def open(filepath: str, offset: int = 0) -> SampleStreamReader:
         """Opens a record file at the given offset, e.g. of a keyframe."""
         file = open(filepath, "rb")
-        file.seek(offset)
-        return SampleStreamReader(file)
+        try:
+            file.seek(offset)
+            return SampleStreamReader(file)
+        except BaseException:
+            file.close()
+            raise
 
     def __enter__(self):
         return self
