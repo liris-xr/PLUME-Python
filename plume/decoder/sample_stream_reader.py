@@ -100,10 +100,10 @@ class SampleStreamReader:
     ) -> Iterator[Tuple[Optional[int], Message]]:
         """Reads the samples, as (time in ns, message).
 
-        Timeless samples have no time. Declarations are written once, the
-        other ones are repeated at the start of each segment of the record, and
-        read once. A sample of an unknown type is
-        read as a google.protobuf.Any.
+        Timeless samples have no time. Except the declarations, written once,
+        they are repeated at the start of each segment of the record, and
+        read once. A sample of an unknown type is read as a
+        google.protobuf.Any.
 
         Args:
             message_types: The types of the samples to read, all if none.

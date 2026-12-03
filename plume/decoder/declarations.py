@@ -48,7 +48,8 @@ class Declarations:
         self._declarations[identifier_type, declaration.id] = declaration
 
     def get(self, identifier: Identifier) -> Optional[Declaration]:
-        """Returns the declaration of an id, or None for id 0 (none)."""
+        """Returns the declaration of an id, or None for id 0 (none) and an
+        undeclared id."""
         return self._declarations.get((type(identifier), identifier.id))
 
     def guid(self, identifier: Identifier) -> Optional[UUID]:

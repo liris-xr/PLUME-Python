@@ -74,6 +74,9 @@ class Quaternion:
         )
 
     def to_euler(self) -> Vector3:
+        """Returns the roll, pitch and yaw, in radians about x, y and z, of
+        the rotation Rz(yaw) Ry(pitch) Rx(roll): not Unity's eulerAngles,
+        in degrees and in ZXY order."""
         q0, q1, q2, q3 = self.w, self.x, self.y, self.z
         roll = np.arctan2(
             2 * (q0 * q1 + q2 * q3), q0**2 - q1**2 - q2**2 + q3**2
