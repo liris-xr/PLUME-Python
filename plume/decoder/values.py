@@ -9,14 +9,7 @@ from typing import Any, Dict
 from google.protobuf.descriptor import EnumDescriptor, FieldDescriptor
 from google.protobuf.message import Message
 
-from plume.decoder.declarations import Declarations
-
-IDENTIFIERS = (
-    "AssetIdentifier",
-    "ComponentIdentifier",
-    "GameObjectIdentifier",
-    "SceneIdentifier",
-)
+from plume.decoder.declarations import IDENTIFIER_NAMES, Declarations
 
 
 def enum_name(descriptor: EnumDescriptor, value: int) -> str:
@@ -68,7 +61,7 @@ def flatten(
 def _is_nested(field: FieldDescriptor) -> bool:
     return (
         field.message_type is not None
-        and field.message_type.name not in IDENTIFIERS
+        and field.message_type.name not in IDENTIFIER_NAMES
     )
 
 
@@ -79,6 +72,6 @@ def _value(
         return enum_name(field.enum_type, value)
     if field.message_type is None:
         return value
-    if field.message_type.name in IDENTIFIERS:
+    if field.message_type.name in IDENTIFIER_NAMES:
         return declarations.guid(value)
     return flatten(value, declarations)

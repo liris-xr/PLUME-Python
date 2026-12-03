@@ -13,6 +13,8 @@ from typing import Callable, Hashable, Optional
 from google.protobuf.descriptor import Descriptor, FieldDescriptor
 from google.protobuf.message import Message
 
+from plume.decoder.declarations import IDENTIFIER_NAMES
+
 
 class Kind(enum.Enum):
     COMPONENT_CREATE = enum.auto()
@@ -27,12 +29,6 @@ class Kind(enum.Enum):
     # decoder.
     OTHER = enum.auto()
 
-
-_IDENTIFIERS = (
-    "ComponentIdentifier",
-    "GameObjectIdentifier",
-    "SceneIdentifier",
-)
 
 # Full snapshots, replacing the previous state.
 _SNAPSHOTS = ("MeshUpdate", "LightmapsUpdate", "RendererPropertyBlockUpdate")
@@ -75,15 +71,17 @@ def classify(descriptor: Descriptor) -> Kind:
         return Kind.OTHER
 
     first = descriptor.fields[0] if descriptor.fields else None
-    # Settings also start with an asset (e.g. the skybox) but are global.
-    if _is_identifier(first, "AssetIdentifier") and "Settings" not in name:
+    if _is_identifier(first, "AssetIdentifier"):
+        # Settings also start with an asset (e.g. the skybox) but are global.
+        if "Settings" in name:
+            return Kind.GLOBAL
         if name.endswith("Create"):
             return Kind.ASSET_CREATE
         if name.endswith("Destroy"):
             return Kind.ASSET_DESTROY
         return Kind.ASSET_UPDATE
 
-    if any(_is_identifier(first, type_name) for type_name in _IDENTIFIERS):
+    if any(_is_identifier(first, type_name) for type_name in IDENTIFIER_NAMES):
         return Kind.OTHER
     return Kind.GLOBAL
 

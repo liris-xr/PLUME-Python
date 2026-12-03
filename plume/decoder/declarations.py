@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional, Union
+from typing import Optional, Union, get_args
 from uuid import UUID
 
 from plume.proxy.collection import to_uuid
@@ -22,6 +22,9 @@ Declaration = Union[
 Identifier = Union[
     GameObjectIdentifier, ComponentIdentifier, AssetIdentifier, SceneIdentifier
 ]
+
+# The names of the identifier types, as in the descriptors of the samples.
+IDENTIFIER_NAMES = frozenset(t.DESCRIPTOR.name for t in get_args(Identifier))
 
 NULL_GUID = UUID(int=0)
 

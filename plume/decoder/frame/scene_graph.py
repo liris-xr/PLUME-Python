@@ -8,6 +8,7 @@ from warnings import warn
 
 from google.protobuf.message import Message
 
+from plume.decoder.declarations import NULL_GUID
 from plume.decoder.frame.generic import merge, state_key
 from plume.proxy.collection import to_uuid
 from plume.proxy.state import HasState
@@ -24,7 +25,6 @@ from plume.sample.unity.identifiers_pb2 import (
     SceneIdentifier,
 )
 
-NULL_GUID = UUID(int=0)
 TC = TypeVar("TC", bound=Component)
 
 

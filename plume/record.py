@@ -57,7 +57,13 @@ from plume.decoder.transform_tracks import (
 )
 from plume.decoder.values import enum_name, flatten
 from plume.export.xdf_writer import MARKERS_STREAM_XML_HEADER, XDFWriter
-from plume.objects import TRAJECTORY_COLUMNS, Object, select, select_one
+from plume.objects import (
+    NS_PER_S,
+    TRAJECTORY_COLUMNS,
+    Object,
+    select,
+    select_one,
+)
 from plume.proxy.collection import to_uuid
 from plume.proxy.record_metadata import RecordMetadata
 from plume.proxy.unity.frame import Frame
@@ -72,8 +78,6 @@ from plume.sample.unity.xritk.xritk_interaction_pb2 import (
 
 # A time in seconds since the start of the record, or a marker label.
 Time = Union[float, str]
-
-NS_PER_S = 1_000_000_000
 
 
 def load(path: Union[str, os.PathLike]) -> Record:

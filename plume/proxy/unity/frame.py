@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from google.protobuf.message import Message
 
-from plume.objects import select, select_one
+from plume.objects import NS_PER_S, select, select_one
 from plume.proxy.state import HasState
 from plume.proxy.unity.asset_collection import AssetCollection
 from plume.proxy.unity.game_object_collection import GameObjectCollection
@@ -102,7 +102,7 @@ class Frame(HasState):
     def time(self) -> float:
         """The time of the frame, in seconds since the start of the
         record."""
-        return self._time_ns / 1e9
+        return self._time_ns / NS_PER_S
 
     def objects(
         self,
