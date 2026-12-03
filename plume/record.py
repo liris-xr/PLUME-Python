@@ -584,7 +584,19 @@ class Record:
 
     def _open(self, keyframe: Optional[Keyframe] = None) -> SampleStreamReader:
         offset = 0 if keyframe is None else keyframe.offset
-        return SampleStreamReader.open(self.path, offset)
+        reader = SampleStreamReader.open(self.path, offset)
+        if offset > 0:
+            # Each id is declared once, possibly in an earlier segment.
+            reader.declarations = self._declarations
+        return reader
+
+    @cached_property
+    def _declarations(self) -> Declarations:
+        """Every declaration of the record, read once."""
+        with SampleStreamReader.open(self.path) as reader:
+            for _ in reader.samples(*IDENTIFIER_TYPES):
+                pass
+            return reader.declarations
 
 
 def _to_ns(time_s: float) -> int:

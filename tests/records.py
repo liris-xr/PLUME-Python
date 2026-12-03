@@ -134,11 +134,12 @@ def segment(samples, declared=()):
 def write_record(path, segments):
     """Writes the record and its .meta, a keyframe starting each segment.
 
-    As the recorder does, each segment starts with the declarations of every
-    id used so far and in the segment.
+    As the recorder does, each id is declared once, at the start of the
+    segment first using it.
     """
     keyframes = []
     declared = {}
+    written = 0
     with open(path, "wb") as file:
         for samples in segments:
             for message, _ in samples:
@@ -156,7 +157,8 @@ def write_record(path, segments):
                     offset=file.tell(),
                 )
             )
-            file.write(segment(samples, declared.values()))
+            file.write(segment(samples, list(declared.values())[written:]))
+            written = len(declared)
 
     with open(str(path) + ".meta", "wb") as meta:
         write_delimited(meta, RecordMetadata(name="test"))
