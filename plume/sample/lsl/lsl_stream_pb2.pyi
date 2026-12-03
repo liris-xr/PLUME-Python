@@ -19,6 +19,14 @@ class StreamClose(_message.Message):
     stream_id: str
     def __init__(self, stream_id: _Optional[str] = ...) -> None: ...
 
+class StreamClockOffset(_message.Message):
+    __slots__ = ("stream_id", "offset")
+    STREAM_ID_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    stream_id: str
+    offset: float
+    def __init__(self, stream_id: _Optional[str] = ..., offset: _Optional[float] = ...) -> None: ...
+
 class StreamSample(_message.Message):
     __slots__ = ("stream_id", "float_values", "double_values", "string_values", "int8_values", "int16_values", "int32_values", "int64_values")
     class RepeatedFloat(_message.Message):
