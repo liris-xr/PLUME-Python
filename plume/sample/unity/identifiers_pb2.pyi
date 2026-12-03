@@ -43,14 +43,16 @@ class ComponentDeclaration(_message.Message):
     def __init__(self, id: _Optional[int] = ..., guid: _Optional[str] = ..., game_object: _Optional[_Union[GameObjectIdentifier, _Mapping]] = ...) -> None: ...
 
 class AssetDeclaration(_message.Message):
-    __slots__ = ("id", "guid", "asset_bundle_path")
+    __slots__ = ("id", "guid", "asset_bundle_path", "local_file_id")
     ID_FIELD_NUMBER: _ClassVar[int]
     GUID_FIELD_NUMBER: _ClassVar[int]
     ASSET_BUNDLE_PATH_FIELD_NUMBER: _ClassVar[int]
+    LOCAL_FILE_ID_FIELD_NUMBER: _ClassVar[int]
     id: int
     guid: str
     asset_bundle_path: str
-    def __init__(self, id: _Optional[int] = ..., guid: _Optional[str] = ..., asset_bundle_path: _Optional[str] = ...) -> None: ...
+    local_file_id: int
+    def __init__(self, id: _Optional[int] = ..., guid: _Optional[str] = ..., asset_bundle_path: _Optional[str] = ..., local_file_id: _Optional[int] = ...) -> None: ...
 
 class AssetDataReference(_message.Message):
     __slots__ = ("asset", "time")
