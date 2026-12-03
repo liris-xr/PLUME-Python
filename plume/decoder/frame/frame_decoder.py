@@ -1,3 +1,5 @@
+"""Decoding of the frames of a record into the state of its scenes."""
+
 from __future__ import annotations
 
 from typing import Iterator, Optional, Tuple
@@ -23,7 +25,6 @@ class FrameDecoder(Iterator[Frame]):
     """
 
     def __init__(self, reader: SampleStreamReader):
-        self.reader = reader
         self._frames = reader.samples(FrameSample)
         # Read but not decoded yet: the frame after the target of decode_until.
         self._next: Optional[Tuple[int, FrameSample]] = None
