@@ -170,4 +170,8 @@ class Frame(HasState):
         return pd.DataFrame(rows, columns=columns)
 
     def __repr__(self):
-        return f"Frame(frame_number={self._frame_number}, scenes={[scene.name for scene in self._scenes]}, time={self.time})"
+        scenes = [scene.name for scene in self._scenes]
+        return (
+            f"Frame(frame_number={self._frame_number}, scenes={scenes}, "
+            f"time={self.time})"
+        )

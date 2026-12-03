@@ -109,7 +109,12 @@ class Transform(Component):
         return self._local_scale
 
     def __repr__(self):
-        return f"Transform(guid={self.guid}, sibling_index={self.sibling_index}, local_position={self._local_position}, local_rotation={self._local_rotation}, local_scale={self._local_scale})"
+        return (
+            f"Transform(guid={self.guid}, sibling_index={self.sibling_index}, "
+            f"local_position={self._local_position}, "
+            f"local_rotation={self._local_rotation}, "
+            f"local_scale={self._local_scale})"
+        )
 
 
 def trs_matrices(

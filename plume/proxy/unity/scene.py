@@ -55,4 +55,8 @@ class Scene:
         return self._game_objects
 
     def __repr__(self) -> str:
-        return f"Scene(guid={self._guid}, name={self._name}, runtime_id={self._runtime_id}, n_game_objects={len(self._game_objects)})"
+        return (
+            f"Scene(guid={self._guid}, name={self._name}, "
+            f"runtime_id={self._runtime_id}, "
+            f"n_game_objects={len(self._game_objects)})"
+        )

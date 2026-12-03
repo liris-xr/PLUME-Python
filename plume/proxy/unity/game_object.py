@@ -95,7 +95,14 @@ class GameObject:
 
     def __str__(self):
         scene_name = self._scene.name if self._scene else None
-        return f'"{self._name}" (guid={self._guid}, scene="{scene_name}", components={", ".join([str(self._components)])})'
+        return (
+            f'"{self._name}" (guid={self._guid}, scene="{scene_name}", '
+            f"components={self._components})"
+        )
 
     def __repr__(self):
-        return f'GameObject(guid={self._guid}, scene={self._scene}, name="{self._name}", active={self._active}, tag="{self._tag}", layer={self._layer}, components={self._components})'
+        return (
+            f"GameObject(guid={self._guid}, scene={self._scene}, "
+            f'name="{self._name}", active={self._active}, tag="{self._tag}", '
+            f"layer={self._layer}, components={self._components})"
+        )
