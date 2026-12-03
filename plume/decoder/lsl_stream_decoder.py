@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import bisect
 import xml.etree.ElementTree as ET
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from typing import Any
 from warnings import warn
 
@@ -41,14 +41,18 @@ def read_lsl_samples(
             yield time_ns, sample.stream_id, header, values
 
 
-def read_clock_offsets(
-    reader: SampleStreamReader,
+def clock_offsets(
+    samples: Iterable[tuple[int, StreamClockOffset]],
 ) -> dict[str, list[tuple[int, float]]]:
-    """Reads the clock offsets of the LSL streams, by stream id: (time in ns
-    from which it applies, offset in seconds that the recorder added to the
-    LSL timestamps of the stream), in time order."""
+    """Returns the clock offsets of the LSL streams, by stream id: (time in
+    ns from which it applies, offset in seconds that the recorder added to
+    the LSL timestamps of the stream), in time order.
+
+    Args:
+        samples: The clock offset samples, with their time in ns.
+    """
     offsets: dict[str, list[tuple[int, float]]] = {}
-    for time_ns, sample in reader.samples(StreamClockOffset):
+    for time_ns, sample in samples:
         offsets.setdefault(sample.stream_id, []).append(
             (time_ns, sample.offset)
         )

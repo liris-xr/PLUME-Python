@@ -32,8 +32,8 @@ from plume.decoder.frame.generic import (
 )
 from plume.decoder.input_action_decoder import read_input_actions
 from plume.decoder.lsl_stream_decoder import (
+    clock_offsets,
     offset_at,
-    read_clock_offsets,
     read_lsl_samples,
     stream_info,
 )
@@ -64,7 +64,7 @@ from plume.proxy.collection import to_uuid
 from plume.proxy.record_metadata import RecordMetadata
 from plume.proxy.unity.frame import Frame
 from plume.sample.common.marker_pb2 import Marker
-from plume.sample.lsl.lsl_stream_pb2 import StreamOpen
+from plume.sample.lsl.lsl_stream_pb2 import StreamClockOffset, StreamOpen
 from plume.sample.record_pb2 import Keyframe, RecordMetrics
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
 from plume.sample.unity.xritk.xritk_interaction_pb2 import (
@@ -237,7 +237,8 @@ class Record:
         """The markers: columns time and label."""
         rows = [
             {"time": time_ns / NS_PER_S, "label": marker.label}
-            for time_ns, marker, _ in self._read(Marker)
+            for time_ns, marker in self._file.sparse_samples[Marker]
+            if time_ns is not None and self._contains(time_ns)
         ]
         return pd.DataFrame(rows, columns=["time", "label"])
 
@@ -382,14 +383,10 @@ class Record:
         """The LSL streams: one row per stream, with its stream_id and the
         info of its XML header (name, type, channel_count, nominal_srate,
         channel_format...)."""
-        with self._open() as reader:
-            rows = [
-                {
-                    "stream_id": sample.stream_id,
-                    **stream_info(sample.xml_header),
-                }
-                for _, sample in reader.samples(StreamOpen)
-            ]
+        rows = [
+            {"stream_id": sample.stream_id, **stream_info(sample.xml_header)}
+            for _, sample in self._file.sparse_samples[StreamOpen]
+        ]
         return pd.DataFrame(rows)
 
     def signal(self, stream: str) -> pd.DataFrame:
@@ -443,8 +440,9 @@ class Record:
         offsets: an XDF reader (e.g. pyxdf with synchronize_clocks) maps them
         back to the record's clock.
         """
-        with self._open() as reader:
-            clock_offsets = read_clock_offsets(reader)
+        offsets_by_stream = clock_offsets(
+            self._file.sparse_samples[StreamClockOffset]
+        )
         with XDFWriter(path, self.metadata.start_time) as writer:
             if include_markers:
                 markers = writer.create_stream(MARKERS_STREAM_XML_HEADER)
@@ -458,7 +456,7 @@ class Record:
                 ):
                     if not self._contains(time_ns):
                         continue
-                    offsets = clock_offsets.get(stream, [])
+                    offsets = offsets_by_stream.get(stream, [])
                     if stream not in xdf_streams:
                         xdf_streams[stream] = writer.create_stream(header)
                         for offset_ns, offset in offsets:
@@ -710,10 +708,21 @@ class _RecordFile:
             return None
 
     @cached_property
-    def marker_times(self) -> dict:
-        times = {}
+    def sparse_samples(self) -> dict[type[Message], list[tuple[int, Message]]]:
+        """The markers, and the openings and clock offsets of the LSL streams,
+        by type: few samples, outside the frames, read in one pass."""
+        samples = {Marker: [], StreamOpen: [], StreamClockOffset: []}
         with SampleStreamReader.open(self.path) as reader:
-            for time_ns, marker in reader.samples(Marker):
+            for time_ns, sample in reader.samples(*samples):
+                samples[type(sample)].append((time_ns, sample))
+        return samples
+
+    @cached_property
+    def marker_times(self) -> dict[str, float]:
+        """The time of the first marker of each label."""
+        times = {}
+        for time_ns, marker in self.sparse_samples[Marker]:
+            if time_ns is not None:
                 times.setdefault(marker.label, time_ns / NS_PER_S)
         return times
 
