@@ -182,8 +182,11 @@ class TransformTracks:
         )
 
 
-def read_transform_tracks(filepath: str) -> TransformTracks:
-    """Reads the transform tracks of a record.
+def read_transform_tracks(
+    filepath: str,
+) -> tuple[TransformTracks, Declarations]:
+    """Reads the transform tracks of a record, and every declaration of the
+    record.
 
     One pass over the record decodes only the samples of its frames about
     game objects and transforms, and the creations of components.
@@ -197,7 +200,7 @@ def read_transform_tracks(filepath: str) -> TransformTracks:
                 message_type = types.get(data.TypeName())
                 if message_type is not None:
                     tracks.add(message_type.FromString(data.value), time_ns)
-    return tracks.build()
+    return tracks.build(), reader.declarations
 
 
 @functools.cache
@@ -234,7 +237,13 @@ class _TrackBuilder:
         # The first name, tag and layer of each game object.
         self._identities = {"name": {}, "tag": {}, "layer": {}}
         self._components: dict[str, list[str]] = {}
-        self._rows = []
+        # The columns of the rows; the vectors flattened.
+        self._row_transforms = []
+        self._row_times_ns = []
+        self._row_positions = []
+        self._row_rotations = []
+        self._row_scales = []
+        self._row_parents = []
 
     def add(self, message, time_ns: int):
         """Applies a sample; one referring to an undeclared id is skipped."""
@@ -292,7 +301,13 @@ class _TrackBuilder:
     def _add_row(self, transform: int, time_ns: int):
         if self._created_ns[transform] is None:
             self._created_ns[transform] = time_ns
-        self._rows.append((transform, time_ns, *self._states[transform]))
+        position, rotation, scale, parent = self._states[transform]
+        self._row_transforms.append(transform)
+        self._row_times_ns.append(time_ns)
+        self._row_positions += position
+        self._row_rotations += rotation
+        self._row_scales += scale
+        self._row_parents.append(parent)
 
     def _declaration(self, identifier: Identifier) -> Declaration | None:
         declaration = self._declarations.get(identifier)
@@ -305,11 +320,15 @@ class _TrackBuilder:
     ) -> tuple[str, str] | None:
         """The guids of a component and of its game object, or None if
         either is undeclared."""
-        component = self._declaration(component_id)
-        if component is None:
-            return None
-        game_object = self._declaration(component.game_object)
+        # Called for every transform update: no _declaration() calls.
+        component = self._declarations.get(component_id)
+        game_object = (
+            None
+            if component is None
+            else self._declarations.get(component.game_object)
+        )
         if game_object is None:
+            warn("Samples refer to undeclared ids: skipped.")
             return None
         return component.guid, game_object.guid
 
@@ -370,7 +389,10 @@ class _TrackBuilder:
         return "/".join(reversed(names))
 
     def build(self) -> TransformTracks:
-        rows = sorted(self._rows, key=lambda row: (row[0], row[1]))
+        transforms = np.array(self._row_transforms, dtype=np.int64)
+        times_ns = np.array(self._row_times_ns, dtype=np.int64)
+        # By transform then time, in insertion order for equal keys.
+        rows = np.lexsort((times_ns, transforms))
         guids = self._game_object_guids
         names, tags, layers = self._identities.values()
         return TransformTracks(
@@ -387,10 +409,10 @@ class _TrackBuilder:
                 dtype=np.int64,
             ),
             destroyed_ns=np.array(self._destroyed_ns, dtype=np.int64),
-            row_transform=np.array([r[0] for r in rows], dtype=np.int64),
-            row_time_ns=np.array([r[1] for r in rows], dtype=np.int64),
-            row_position=np.array([r[2] for r in rows]).reshape(-1, 3),
-            row_rotation=np.array([r[3] for r in rows]).reshape(-1, 4),
-            row_scale=np.array([r[4] for r in rows]).reshape(-1, 3),
-            row_parent=np.array([r[5] for r in rows], dtype=np.int64),
+            row_transform=transforms[rows],
+            row_time_ns=times_ns[rows],
+            row_position=np.reshape(self._row_positions, (-1, 3))[rows],
+            row_rotation=np.reshape(self._row_rotations, (-1, 4))[rows],
+            row_scale=np.reshape(self._row_scales, (-1, 3))[rows],
+            row_parent=np.array(self._row_parents, dtype=np.int64)[rows],
         )
