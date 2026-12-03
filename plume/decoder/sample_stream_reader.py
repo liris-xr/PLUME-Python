@@ -6,8 +6,8 @@ import functools
 import importlib
 import io
 import sys
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator, Optional, Tuple, Type
 
 import lz4.frame
 from delimited_protobuf import read as read_delimited
@@ -34,7 +34,7 @@ _import_all_sample_modules()
 
 
 @functools.cache
-def all_message_types() -> Tuple[Type[Message], ...]:
+def all_message_types() -> tuple[type[Message], ...]:
     """Returns the classes of every recorded type."""
     return tuple(
         message_factory.GetMessageClass(descriptor)
@@ -44,7 +44,7 @@ def all_message_types() -> Tuple[Type[Message], ...]:
     )
 
 
-def find_message_type(type_name: str) -> Optional[Type[Message]]:
+def find_message_type(type_name: str) -> type[Message] | None:
     """Returns the class of a recorded type, or None if it is unknown."""
     try:
         return message_factory.GetMessageClass(
@@ -96,14 +96,14 @@ class SampleStreamReader:
         self._file.close()
 
     def samples(
-        self, *message_types: Type[Message]
-    ) -> Iterator[Tuple[Optional[int], Message]]:
+        self, *message_types: type[Message]
+    ) -> Iterator[tuple[int | None, Message]]:
         """Reads the samples, as (time in ns, message).
 
-        Timeless samples have no time. Declarations are written once, the
-        other ones are repeated at the start of each segment of the record, and
-        read once. A sample of an unknown type is
-        read as a google.protobuf.Any.
+        Timeless samples have no time. Except the declarations, written once,
+        they are repeated at the start of each segment of the record, and
+        read once. A sample of an unknown type is read as a
+        google.protobuf.Any.
 
         Args:
             message_types: The types of the samples to read, all if none.
@@ -145,8 +145,8 @@ class SampleStreamReader:
                 yield time_ns, message_type.FromString(payload.value)
 
     def items(
-        self, *message_types: Type[Message]
-    ) -> Iterator[Tuple[Optional[int], Message]]:
+        self, *message_types: type[Message]
+    ) -> Iterator[tuple[int | None, Message]]:
         """Reads the samples of the given types, also inside the frames, as
         (time in ns, message).
 
@@ -158,8 +158,6 @@ class SampleStreamReader:
                 yield time_ns, sample
                 continue
             for item in sample.data:
-                message_type = types_by_name.get(
-                    item.type_url.rsplit("/", 1)[-1]
-                )
+                message_type = types_by_name.get(item.TypeName())
                 if message_type is not None:
                     yield time_ns, message_type.FromString(item.value)

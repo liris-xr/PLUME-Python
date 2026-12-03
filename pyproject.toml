@@ -11,13 +11,10 @@ packages = [{ include = "plume" }]
 [tool.poetry.dependencies]
 python = "^3.10"
 numpy = "^1.21.0"
-tqdm = "^4.66.4"
 lz4 = "^4.3.2"
 protobuf = "^5.29.3"
 delimited-protobuf = "^1.0.0"
 pandas = "^2.2.2"
-click = "^8.0.3"
-betterproto = "^1.2.5"
 typing-extensions = "^4.12.2"
 
 [tool.poetry.group.dev]
@@ -33,10 +30,12 @@ exclude = ["tests"]
 
 [tool.ruff]
 line-length = 79
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
-extend-select = ["I"]
+extend-select = ["I", "UP"]
+# isinstance is slower with X | Y than with a tuple.
+ignore = ["UP038"]
 
 [build-system]
 requires = ["poetry-core"]

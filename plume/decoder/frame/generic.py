@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import enum
 import functools
-from typing import Callable, Hashable, Optional
+from collections.abc import Callable, Hashable
 
 from google.protobuf.descriptor import Descriptor, FieldDescriptor
 from google.protobuf.message import Message
+
+from plume.decoder.declarations import IDENTIFIER_NAMES
 
 
 class Kind(enum.Enum):
@@ -27,12 +29,6 @@ class Kind(enum.Enum):
     # decoder.
     OTHER = enum.auto()
 
-
-_IDENTIFIERS = (
-    "ComponentIdentifier",
-    "GameObjectIdentifier",
-    "SceneIdentifier",
-)
 
 # Full snapshots, replacing the previous state.
 _SNAPSHOTS = ("MeshUpdate", "LightmapsUpdate", "RendererPropertyBlockUpdate")
@@ -75,20 +71,22 @@ def classify(descriptor: Descriptor) -> Kind:
         return Kind.OTHER
 
     first = descriptor.fields[0] if descriptor.fields else None
-    # Settings also start with an asset (e.g. the skybox) but are global.
-    if _is_identifier(first, "AssetIdentifier") and "Settings" not in name:
+    if _is_identifier(first, "AssetIdentifier"):
+        # Settings also start with an asset (e.g. the skybox) but are global.
+        if "Settings" in name:
+            return Kind.GLOBAL
         if name.endswith("Create"):
             return Kind.ASSET_CREATE
         if name.endswith("Destroy"):
             return Kind.ASSET_DESTROY
         return Kind.ASSET_UPDATE
 
-    if any(_is_identifier(first, type_name) for type_name in _IDENTIFIERS):
+    if any(_is_identifier(first, type_name) for type_name in IDENTIFIER_NAMES):
         return Kind.OTHER
     return Kind.GLOBAL
 
 
-def _is_identifier(field: Optional[FieldDescriptor], type_name: str) -> bool:
+def _is_identifier(field: FieldDescriptor | None, type_name: str) -> bool:
     return (
         field is not None
         and field.message_type is not None
@@ -113,7 +111,7 @@ def state_key(message: Message) -> Hashable:
     return type(message), getattr(message, item_key)
 
 
-def merge(state: Optional[Message], update: Message) -> Message:
+def merge(state: Message | None, update: Message) -> Message:
     """Returns the state updated with the fields set in the update.
 
     Unset fields keep their value, repeated fields are replaced (even by an

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from plume.proxy.unity.game_object_collection import GameObjectCollection
@@ -22,7 +22,7 @@ class Scene:
     _runtime_id: int
     _game_objects: GameObjectCollection
     # Root transforms in their order in the scene.
-    _roots: List[Transform]
+    _roots: list[Transform]
 
     def __init__(
         self, guid: UUID, name: str, asset_bundle_path: str, runtime_id: int
@@ -55,4 +55,8 @@ class Scene:
         return self._game_objects
 
     def __repr__(self) -> str:
-        return f"Scene(guid={self._guid}, name={self._name}, runtime_id={self._runtime_id}, n_game_objects={len(self._game_objects)})"
+        return (
+            f"Scene(guid={self._guid}, name={self._name}, "
+            f"runtime_id={self._runtime_id}, "
+            f"n_game_objects={len(self._game_objects)})"
+        )

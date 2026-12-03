@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Iterator
+from collections.abc import Iterator
+from typing import Any
 from warnings import warn
 
 from plume.decoder.raw_value_decoder import RawValueDecoder
@@ -23,10 +24,10 @@ from plume.sample.unity.input_action_pb2 import (
 )
 
 
-def read_input_actions(reader: SampleStreamReader) -> Iterator[Dict[str, Any]]:
+def read_input_actions(reader: SampleStreamReader) -> Iterator[dict[str, Any]]:
     """Reads the input actions as rows, decoding their raw values with the
     layouts recorded before them."""
-    raw_value_decoders: Dict[str, RawValueDecoder] = {}
+    raw_value_decoders: dict[str, RawValueDecoder] = {}
     for time_ns, sample in reader.samples(InputAction, RawValueLayout):
         if isinstance(sample, RawValueLayout):
             raw_value_decoders[sample.type] = RawValueDecoder(sample)
@@ -46,7 +47,7 @@ def read_input_actions(reader: SampleStreamReader) -> Iterator[Dict[str, Any]]:
 
 
 def _decode_value(
-    sample: InputAction, raw_value_decoders: Dict[str, RawValueDecoder]
+    sample: InputAction, raw_value_decoders: dict[str, RawValueDecoder]
 ):
     field = sample.WhichOneof("value")
     value = None if field is None else getattr(sample, field)

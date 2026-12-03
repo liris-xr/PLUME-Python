@@ -7,7 +7,7 @@ import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import numpy as np
 
@@ -50,12 +50,12 @@ class ChunkTag(Enum):
 @dataclass
 class _Stream:
     channel_format: str
-    first_timestamp_s: Optional[float] = None
-    last_timestamp_s: Optional[float] = None
+    first_timestamp_s: float | None = None
+    last_timestamp_s: float | None = None
     sample_count: int = 0
     # Not written yet: the samples of the next chunk.
-    timestamps_s: List[float] = field(default_factory=list)
-    samples: List[Any] = field(default_factory=list)
+    timestamps_s: list[float] = field(default_factory=list)
+    samples: list[Any] = field(default_factory=list)
 
 
 class XDFWriter:
@@ -63,7 +63,7 @@ class XDFWriter:
 
     def __init__(self, filepath: str, start_time: datetime.datetime):
         self._output = open(filepath, "wb")
-        self._streams: Dict[int, _Stream] = {}
+        self._streams: dict[int, _Stream] = {}
         self._output.write(b"XDF:")
         self._write_chunk(
             ChunkTag.FILE_HEADER,
@@ -170,7 +170,7 @@ class XDFWriter:
         samples.clear()
 
     def _write_chunk(
-        self, tag: ChunkTag, content: bytes, stream_id: Optional[int] = None
+        self, tag: ChunkTag, content: bytes, stream_id: int | None = None
     ):
         header = struct.pack("<H", tag.value)
         if stream_id is not None:
@@ -206,5 +206,5 @@ def _format_time(time: datetime.datetime) -> str:
     return f"{text[:-2]}:{text[-2:]}"
 
 
-def _format_timestamp(timestamp_s: Optional[float]) -> str:
+def _format_timestamp(timestamp_s: float | None) -> str:
     return str(np.float64(np.nan if timestamp_s is None else timestamp_s))

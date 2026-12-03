@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import functools
 from dataclasses import dataclass
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import NamedTuple
 from uuid import UUID
 from warnings import warn
 
@@ -92,13 +92,13 @@ class TransformTracks:
     """
 
     frame_times_ns: np.ndarray
-    guids: List[UUID]
-    game_object_guids: List[UUID]
-    names: List[str]
-    paths: List[str]
-    tags: List[str]
-    layers: List[int]
-    components: List[Tuple[str, ...]]
+    guids: list[UUID]
+    game_object_guids: list[UUID]
+    names: list[str]
+    paths: list[str]
+    tags: list[str]
+    layers: list[int]
+    components: list[tuple[str, ...]]
     created_ns: np.ndarray
     destroyed_ns: np.ndarray
     row_transform: np.ndarray
@@ -116,7 +116,7 @@ class TransformTracks:
 
     def world_poses(
         self, transform: int, times_ns: np.ndarray
-    ) -> Tuple[np.ndarray, np.ndarray]:
+    ) -> tuple[np.ndarray, np.ndarray]:
         """Returns the (N, 3) world positions and (N, 4) world rotations (x y z
         w) of a transform at the given times, NaN where it is not alive.
 
@@ -139,7 +139,6 @@ class TransformTracks:
             rotations[rows] = quaternion_products(
                 parent.rotation, rotations[rows]
             )
-            parents = parents.copy()
             parents[rows] = parent.parent
         positions = matrices[:, :3, 3].copy()
         positions[~local.alive] = np.nan
@@ -147,7 +146,7 @@ class TransformTracks:
         return positions, rotations
 
     @functools.cached_property
-    def _row_keys(self) -> Tuple[int, int, np.ndarray]:
+    def _row_keys(self) -> tuple[int, int, np.ndarray]:
         """The rows sorted by transform then time are sorted by the key
         transform * span + time - start_ns, for one search of many pairs."""
         start_ns = self.row_time_ns.min(initial=0)
@@ -195,14 +194,14 @@ def read_transform_tracks(filepath: str) -> TransformTracks:
         for time_ns, frame in reader.samples(FrameSample):
             tracks.frame_times_ns.append(time_ns)
             for data in frame.data:
-                message_type = types.get(data.type_url.rsplit("/", 1)[-1])
+                message_type = types.get(data.TypeName())
                 if message_type is not None:
                     tracks.add(message_type.FromString(data.value), time_ns)
     return tracks.build()
 
 
 @functools.cache
-def _types() -> Dict[str, type]:
+def _types() -> dict[str, type]:
     types = [
         GameObjectCreate,
         GameObjectUpdate,
@@ -234,7 +233,7 @@ class _TrackBuilder:
         self._creation_parents = []
         # The first name, tag and layer of each game object.
         self._identities = {"name": {}, "tag": {}, "layer": {}}
-        self._components: Dict[str, List[str]] = {}
+        self._components: dict[str, list[str]] = {}
         self._rows = []
 
     def add(self, message, time_ns: int):
@@ -295,7 +294,7 @@ class _TrackBuilder:
             self._created_ns[transform] = time_ns
         self._rows.append((transform, time_ns, *self._states[transform]))
 
-    def _declaration(self, identifier: Identifier) -> Optional[Declaration]:
+    def _declaration(self, identifier: Identifier) -> Declaration | None:
         declaration = self._declarations.get(identifier)
         if declaration is None:
             warn("Samples refer to undeclared ids: skipped.")
@@ -303,7 +302,7 @@ class _TrackBuilder:
 
     def _component_guids(
         self, component_id: ComponentIdentifier
-    ) -> Optional[Tuple[str, str]]:
+    ) -> tuple[str, str] | None:
         """The guids of a component and of its game object, or None if
         either is undeclared."""
         component = self._declaration(component_id)
@@ -314,15 +313,13 @@ class _TrackBuilder:
             return None
         return component.guid, game_object.guid
 
-    def _game_object_transform(self, message) -> Optional[int]:
+    def _game_object_transform(self, message) -> int | None:
         game_object = self._declaration(message.id)
         if game_object is None:
             return None
         return self._transform(game_object.transform_guid, game_object.guid)
 
-    def _transform_of(
-        self, component_id: ComponentIdentifier
-    ) -> Optional[int]:
+    def _transform_of(self, component_id: ComponentIdentifier) -> int | None:
         guids = self._component_guids(component_id)
         return None if guids is None else self._transform(*guids)
 

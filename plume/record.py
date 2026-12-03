@@ -7,18 +7,9 @@ import fnmatch
 import functools
 import math
 import os
+from collections.abc import Iterable, Iterator
 from functools import cached_property
-from typing import (
-    Any,
-    Dict,
-    Iterable,
-    Iterator,
-    List,
-    Optional,
-    Tuple,
-    Type,
-    Union,
-)
+from typing import Any
 from uuid import UUID
 from warnings import warn
 
@@ -57,7 +48,13 @@ from plume.decoder.transform_tracks import (
 )
 from plume.decoder.values import enum_name, flatten
 from plume.export.xdf_writer import MARKERS_STREAM_XML_HEADER, XDFWriter
-from plume.objects import TRAJECTORY_COLUMNS, Object, select, select_one
+from plume.objects import (
+    NS_PER_S,
+    TRAJECTORY_COLUMNS,
+    Object,
+    select,
+    select_one,
+)
 from plume.proxy.collection import to_uuid
 from plume.proxy.record_metadata import RecordMetadata
 from plume.proxy.unity.frame import Frame
@@ -71,12 +68,10 @@ from plume.sample.unity.xritk.xritk_interaction_pb2 import (
 )
 
 # A time in seconds since the start of the record, or a marker label.
-Time = Union[float, str]
-
-NS_PER_S = 1_000_000_000
+Time = float | str
 
 
-def load(path: Union[str, os.PathLike]) -> Record:
+def load(path: str | os.PathLike) -> Record:
     """Opens a PLUME record and reads its game objects and their transforms.
 
     This one pass over the file takes seconds for large records, and makes
@@ -125,7 +120,7 @@ class Record:
         return min(self._end, last_ns / NS_PER_S) - self._start
 
     def between(
-        self, start: Optional[Time] = None, end: Optional[Time] = None
+        self, start: Time | None = None, end: Time | None = None
     ) -> Record:
         """The part of the record between two times, both included: a record
         whose methods only give the data of that time window."""
@@ -140,11 +135,11 @@ class Record:
 
     def objects(
         self,
-        query: Optional[Union[str, UUID]] = None,
+        query: str | UUID | None = None,
         *,
-        tag: Optional[str] = None,
-        component: Optional[str] = None,
-    ) -> List[Object]:
+        tag: str | None = None,
+        component: str | None = None,
+    ) -> list[Object]:
         """The game objects existing in the time window of the record that
         match every given criterion, in creation order.
 
@@ -170,7 +165,7 @@ class Record:
             if component is None or component in o.components
         ]
 
-    def object(self, query: Union[str, UUID]) -> Object:
+    def object(self, query: str | UUID) -> Object:
         """The only game object matching a query (see objects()).
 
         Raises:
@@ -179,7 +174,7 @@ class Record:
         """
         return select_one(self.objects(), query, _describe)
 
-    def guid(self, identifier: Identifier) -> Optional[UUID]:
+    def guid(self, identifier: Identifier) -> UUID | None:
         """The guid of what an identifier of a sample identifies.
 
         Samples refer to game objects, components and assets by an id of the
@@ -191,7 +186,7 @@ class Record:
         return self._file.declarations.guid(identifier)
 
     def at(
-        self, time: Optional[Time] = None, *, frame: Optional[int] = None
+        self, time: Time | None = None, *, frame: int | None = None
     ) -> Frame:
         """The state of the scenes after the last frame at or before a time,
         or a frame number.
@@ -215,7 +210,7 @@ class Record:
         return state
 
     def frames(
-        self, start: Optional[Time] = None, end: Optional[Time] = None
+        self, start: Time | None = None, end: Time | None = None
     ) -> Iterator[Frame]:
         """The state of the scenes after each frame between two times.
 
@@ -242,7 +237,7 @@ class Record:
         ]
         return pd.DataFrame(rows, columns=["time", "label"])
 
-    def inputs(self, action: Optional[str] = None) -> pd.DataFrame:
+    def inputs(self, action: str | None = None) -> pd.DataFrame:
         """The input actions, all or those whose name matches a glob pattern.
 
         Columns: time, action ("Map/Action"), type (value, button,
@@ -278,7 +273,7 @@ class Record:
     def states(
         self,
         type_name: str,
-        objects: Optional[Union[str, UUID, Object, Iterable[Object]]] = None,
+        objects: str | UUID | Object | Iterable[Object] | None = None,
     ) -> pd.DataFrame:
         """The states of a recorded type over time: one row per change, with
         the full state after it.
@@ -303,9 +298,9 @@ class Record:
         message_type = _lookup(_state_types(), type_name)
         kind = classify(message_type.DESCRIPTOR)
         guids = None if objects is None else self._guids(objects)
-        states: Dict[Any, Tuple[dict, Message]] = {}
+        states: dict[Any, tuple[dict, Message]] = {}
         # The keys of the states of each component, object or asset.
-        owned: Dict[UUID, set] = {}
+        owned: dict[UUID, set] = {}
         at_start = None
         rows = []
         destroys = _destroy_types(kind)
@@ -351,7 +346,7 @@ class Record:
             columns=None if rows else ["time", *_ID_COLUMNS[kind]],
         )
 
-    def events(self, type_name: Optional[str] = None) -> pd.DataFrame:
+    def events(self, type_name: str | None = None) -> pd.DataFrame:
         """The events of the components, all or of one type (e.g.
         "ButtonClick", "AudioSourceEvent").
 
@@ -419,8 +414,8 @@ class Record:
         return pd.DataFrame(values, index=pd.Index(times, name="time"))
 
     def samples(
-        self, *message_types: Type[Message]
-    ) -> Iterator[Tuple[Optional[float], Message]]:
+        self, *message_types: type[Message]
+    ) -> Iterator[tuple[float | None, Message]]:
         """The recorded samples of the given types (all if none), as raw
         protobuf messages with their time, None for timeless samples.
 
@@ -457,7 +452,7 @@ class Record:
                         xdf_streams[stream], values, time_ns / NS_PER_S
                     )
 
-    def export_csv(self, folder: Union[str, os.PathLike]):
+    def export_csv(self, folder: str | os.PathLike):
         """Writes the tables of the record as CSV files in a folder.
 
         The folder gets objects.csv (components separated by ";"),
@@ -505,7 +500,7 @@ class Record:
         return self._file.tracks
 
     @cached_property
-    def _objects(self) -> List[Object]:
+    def _objects(self) -> list[Object]:
         """The game objects of the record, in creation order."""
         tracks = self._tracks
         return [
@@ -538,7 +533,7 @@ class Record:
 
     def _ids(
         self, kind: Kind, message: Message, declarations: Declarations
-    ) -> Optional[dict]:
+    ) -> dict | None:
         """The columns identifying what a message is about, or None for an
         undeclared component."""
         if kind is Kind.ASSET_UPDATE:
@@ -556,7 +551,7 @@ class Record:
             "component": to_uuid(component.guid),
         }
 
-    def _window_ns(self) -> Tuple[int, float]:
+    def _window_ns(self) -> tuple[int, float]:
         return _to_ns(self._start), self._end * NS_PER_S
 
     def _time(self, time: Time) -> float:
@@ -574,8 +569,8 @@ class Record:
         return self._start <= time_ns / NS_PER_S <= self._end
 
     def _read(
-        self, *message_types: Type[Message]
-    ) -> Iterator[Tuple[int, Message, Declarations]]:
+        self, *message_types: type[Message]
+    ) -> Iterator[tuple[int, Message, Declarations]]:
         """The samples of the given types, also inside the frames, in the
         time window, with the declarations resolving their ids."""
         with self._open() as reader:
@@ -584,13 +579,13 @@ class Record:
                     yield time_ns, item, reader.declarations
 
     def _last_keyframe(
-        self, time_ns: Optional[int] = None, frame: Optional[int] = None
-    ) -> Optional[Keyframe]:
+        self, time_ns: int | None = None, frame: int | None = None
+    ) -> Keyframe | None:
         metrics = self._file.metrics
         keyframes = metrics.keyframes if metrics else []
         return last_keyframe(keyframes, time_ns, frame)
 
-    def _open(self, keyframe: Optional[Keyframe] = None) -> SampleStreamReader:
+    def _open(self, keyframe: Keyframe | None = None) -> SampleStreamReader:
         offset = 0 if keyframe is None else keyframe.offset
         reader = SampleStreamReader.open(self.path, offset)
         if offset > 0:
@@ -620,7 +615,7 @@ _ID_COLUMNS = {
 
 
 @functools.cache
-def _state_types() -> Dict[str, Type[Message]]:
+def _state_types() -> dict[str, type[Message]]:
     return {
         type_name_of(t.DESCRIPTOR): t
         for t in all_message_types()
@@ -631,7 +626,7 @@ def _state_types() -> Dict[str, Type[Message]]:
 
 
 @functools.cache
-def _destroy_types(kind: Kind) -> Tuple[Type[Message], ...]:
+def _destroy_types(kind: Kind) -> tuple[type[Message], ...]:
     """The samples destroying what the states of a kind are about."""
     if kind is Kind.COMPONENT_UPDATE:
         destroys = (Kind.COMPONENT_DESTROY,)
@@ -647,7 +642,7 @@ def _destroy_types(kind: Kind) -> Tuple[Type[Message], ...]:
 
 
 @functools.cache
-def _event_types() -> Dict[str, Type[Message]]:
+def _event_types() -> dict[str, type[Message]]:
     return {
         type_name_of(t.DESCRIPTOR): t
         for t in all_message_types()
@@ -655,7 +650,7 @@ def _event_types() -> Dict[str, Type[Message]]:
     }
 
 
-def _lookup(types: Dict[str, Type[Message]], type_name: str) -> Type[Message]:
+def _lookup(types: dict[str, type[Message]], type_name: str) -> type[Message]:
     if type_name not in types:
         raise ValueError(f"No type {type_name!r}, among {sorted(types)}.")
     return types[type_name]
@@ -688,7 +683,7 @@ class _RecordFile:
         return decode_record_metadata(self.path)
 
     @cached_property
-    def metrics(self) -> Optional[RecordMetrics]:
+    def metrics(self) -> RecordMetrics | None:
         try:
             return decode_record_metrics(self.path)
         except (OSError, DecodeError) as e:
@@ -721,6 +716,6 @@ class _RecordFile:
         return read_transform_tracks(self.path)
 
     @cached_property
-    def paths(self) -> Dict[UUID, str]:
+    def paths(self) -> dict[UUID, str]:
         """The path of each game object."""
         return dict(zip(self.tracks.game_object_guids, self.tracks.paths))
