@@ -44,6 +44,7 @@ def all_message_types() -> tuple[type[Message], ...]:
     )
 
 
+@functools.cache
 def find_message_type(type_name: str) -> type[Message] | None:
     """Returns the class of a recorded type, or None if it is unknown."""
     try:
