@@ -406,13 +406,7 @@ class Record:
             )
 
         stream_id = matches.stream_id.iloc[0]
-        times, values = [], []
-        with self._open() as reader:
-            for time_ns, sample_stream, _, sample in read_lsl_samples(reader):
-                if sample_stream == stream_id and self._contains(time_ns):
-                    times.append(time_ns / NS_PER_S)
-                    values.append(sample)
-        return pd.DataFrame(values, index=pd.Index(times, name="time"))
+        return self._signals([stream_id])[stream_id]
 
     def samples(
         self, *message_types: type[Message]
@@ -511,9 +505,11 @@ class Record:
         }
         for name, table in tables.items():
             table.to_csv(os.path.join(folder, f"{name}.csv"), index=False)
-        for i, stream_id in enumerate(streams.get("stream_id", [])):
+        stream_ids = list(streams.get("stream_id", []))
+        signals = self._signals(stream_ids)
+        for i, stream_id in enumerate(stream_ids):
             path = os.path.join(folder, f"stream_{i}.csv")
-            self.signal(stream_id).to_csv(path)
+            signals[stream_id].to_csv(path)
 
     @property
     def _tracks(self) -> TransformTracks:
@@ -587,6 +583,20 @@ class Record:
 
     def _contains(self, time_ns: int) -> bool:
         return self._start <= time_ns / NS_PER_S <= self._end
+
+    def _signals(self, stream_ids: Iterable[str]) -> dict[str, pd.DataFrame]:
+        """The signals of LSL streams (see signal()), read in one pass."""
+        samples = {stream_id: ([], []) for stream_id in stream_ids}
+        with self._open() as reader:
+            for time_ns, stream_id, _, values in read_lsl_samples(reader):
+                if stream_id in samples and self._contains(time_ns):
+                    times, rows = samples[stream_id]
+                    times.append(time_ns / NS_PER_S)
+                    rows.append(values)
+        return {
+            stream_id: pd.DataFrame(rows, index=pd.Index(times, name="time"))
+            for stream_id, (times, rows) in samples.items()
+        }
 
     def _read(
         self, *message_types: type[Message]
