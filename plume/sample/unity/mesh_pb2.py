@@ -26,7 +26,7 @@ from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot
 from plume.sample.common import bounds_pb2 as plume_dot_sample_dot_common_dot_bounds__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dplume/sample/unity/mesh.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\x1a plume/sample/common/bounds.proto\"\x92\x01\n\nMeshCreate\x12\x37\n\x04mesh\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x04mesh\x12@\n\x06source\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x06source\x88\x01\x01\x42\t\n\x07_source\"F\n\x0bMeshDestroy\x12\x37\n\x04mesh\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x04mesh\"\x85\x04\n\nMeshUpdate\x12\x37\n\x04mesh\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x04mesh\x12\x1a\n\x08vertices\x18\x02 \x03(\x02R\x08vertices\x12\x18\n\x07normals\x18\x03 \x03(\x02R\x07normals\x12\x1a\n\x08tangents\x18\x04 \x03(\x02R\x08tangents\x12\x16\n\x06\x63olors\x18\x05 \x03(\x02R\x06\x63olors\x12:\n\x03uvs\x18\x06 \x03(\x0b\x32(.plume.sample.unity.MeshUpdate.UVChannelR\x03uvs\x12\x45\n\nsub_meshes\x18\x07 \x03(\x0b\x32&.plume.sample.unity.MeshUpdate.SubMeshR\tsubMeshes\x12\x33\n\x06\x62ounds\x18\x08 \x01(\x0b\x32\x1b.plume.sample.common.BoundsR\x06\x62ounds\x1a[\n\tUVChannel\x12\x18\n\x07\x63hannel\x18\x01 \x01(\x05R\x07\x63hannel\x12\x1c\n\tdimension\x18\x02 \x01(\x05R\tdimension\x12\x16\n\x06values\x18\x03 \x03(\x02R\x06values\x1a?\n\x07SubMesh\x12\x1a\n\x08topology\x18\x01 \x01(\x05R\x08topology\x12\x18\n\x07indices\x18\x02 \x03(\rR\x07indicesB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dplume/sample/unity/mesh.proto\x12\x12plume.sample.unity\x1a$plume/sample/unity/identifiers.proto\x1a plume/sample/common/bounds.proto\"\x92\x01\n\nMeshCreate\x12\x37\n\x04mesh\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x04mesh\x12@\n\x06source\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x00R\x06source\x88\x01\x01\x42\t\n\x07_source\"F\n\x0bMeshDestroy\x12\x37\n\x04mesh\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x04mesh\"\xfd\x07\n\nMeshUpdate\x12\x37\n\x04mesh\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x04mesh\x12\x1a\n\x08vertices\x18\x02 \x03(\x02R\x08vertices\x12\x18\n\x07normals\x18\x03 \x03(\x02R\x07normals\x12\x1a\n\x08tangents\x18\x04 \x03(\x02R\x08tangents\x12\x16\n\x06\x63olors\x18\x05 \x03(\x02R\x06\x63olors\x12:\n\x03uvs\x18\x06 \x03(\x0b\x32(.plume.sample.unity.MeshUpdate.UVChannelR\x03uvs\x12\x45\n\nsub_meshes\x18\x07 \x03(\x0b\x32&.plume.sample.unity.MeshUpdate.SubMeshR\tsubMeshes\x12\x33\n\x06\x62ounds\x18\x08 \x01(\x0b\x32\x1b.plume.sample.common.BoundsR\x06\x62ounds\x12(\n\x10\x62ones_per_vertex\x18\t \x03(\rR\x0e\x62onesPerVertex\x12!\n\x0c\x62one_indices\x18\n \x03(\rR\x0b\x62oneIndices\x12!\n\x0c\x62one_weights\x18\x0b \x03(\x02R\x0b\x62oneWeights\x12\x1d\n\nbind_poses\x18\x0c \x03(\x02R\tbindPoses\x12L\n\x0c\x62lend_shapes\x18\r \x03(\x0b\x32).plume.sample.unity.MeshUpdate.BlendShapeR\x0b\x62lendShapes\x1a[\n\tUVChannel\x12\x18\n\x07\x63hannel\x18\x01 \x01(\x05R\x07\x63hannel\x12\x1c\n\tdimension\x18\x02 \x01(\x05R\tdimension\x12\x16\n\x06values\x18\x03 \x03(\x02R\x06values\x1a?\n\x07SubMesh\x12\x1a\n\x08topology\x18\x01 \x01(\x05R\x08topology\x12\x18\n\x07indices\x18\x02 \x03(\rR\x07indices\x1a\x98\x02\n\nBlendShape\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12G\n\x06\x66rames\x18\x02 \x03(\x0b\x32/.plume.sample.unity.MeshUpdate.BlendShape.FrameR\x06\x66rames\x1a\xac\x01\n\x05\x46rame\x12\x16\n\x06weight\x18\x01 \x01(\x02R\x06weight\x12\x18\n\x07indices\x18\x02 \x03(\rR\x07indices\x12%\n\x0e\x64\x65lta_vertices\x18\x03 \x03(\x02R\rdeltaVertices\x12#\n\rdelta_normals\x18\x04 \x03(\x02R\x0c\x64\x65ltaNormals\x12%\n\x0e\x64\x65lta_tangents\x18\x05 \x03(\x02R\rdeltaTangentsB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -39,9 +39,13 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_MESHDESTROY']._serialized_start=274
   _globals['_MESHDESTROY']._serialized_end=344
   _globals['_MESHUPDATE']._serialized_start=347
-  _globals['_MESHUPDATE']._serialized_end=864
-  _globals['_MESHUPDATE_UVCHANNEL']._serialized_start=708
-  _globals['_MESHUPDATE_UVCHANNEL']._serialized_end=799
-  _globals['_MESHUPDATE_SUBMESH']._serialized_start=801
-  _globals['_MESHUPDATE_SUBMESH']._serialized_end=864
+  _globals['_MESHUPDATE']._serialized_end=1368
+  _globals['_MESHUPDATE_UVCHANNEL']._serialized_start=929
+  _globals['_MESHUPDATE_UVCHANNEL']._serialized_end=1020
+  _globals['_MESHUPDATE_SUBMESH']._serialized_start=1022
+  _globals['_MESHUPDATE_SUBMESH']._serialized_end=1085
+  _globals['_MESHUPDATE_BLENDSHAPE']._serialized_start=1088
+  _globals['_MESHUPDATE_BLENDSHAPE']._serialized_end=1368
+  _globals['_MESHUPDATE_BLENDSHAPE_FRAME']._serialized_start=1196
+  _globals['_MESHUPDATE_BLENDSHAPE_FRAME']._serialized_end=1368
 # @@protoc_insertion_point(module_scope)

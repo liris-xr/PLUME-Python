@@ -52,6 +52,14 @@ class AssetDeclaration(_message.Message):
     asset_bundle_path: str
     def __init__(self, id: _Optional[int] = ..., guid: _Optional[str] = ..., asset_bundle_path: _Optional[str] = ...) -> None: ...
 
+class AssetDataReference(_message.Message):
+    __slots__ = ("asset", "time")
+    ASSET_FIELD_NUMBER: _ClassVar[int]
+    TIME_FIELD_NUMBER: _ClassVar[int]
+    asset: AssetIdentifier
+    time: int
+    def __init__(self, asset: _Optional[_Union[AssetIdentifier, _Mapping]] = ..., time: _Optional[int] = ...) -> None: ...
+
 class SceneIdentifier(_message.Message):
     __slots__ = ("guid", "name", "asset_bundle_path", "runtime_id")
     GUID_FIELD_NUMBER: _ClassVar[int]
