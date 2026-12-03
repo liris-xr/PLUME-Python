@@ -23,7 +23,8 @@ class Kind(enum.Enum):
     ASSET_DESTROY = enum.auto()
     ASSET_UPDATE = enum.auto()
     GLOBAL = enum.auto()
-    # Identifies a game object or a scene: needs a typed decoder.
+    # Identifies a game object or a scene, or refers to data: needs a typed
+    # decoder.
     OTHER = enum.auto()
 
 
@@ -69,6 +70,9 @@ def classify(descriptor: Descriptor) -> Kind:
         if "Update" in name:
             return Kind.COMPONENT_UPDATE
         return Kind.COMPONENT_EVENT
+
+    if name == "AssetDataReference":
+        return Kind.OTHER
 
     first = descriptor.fields[0] if descriptor.fields else None
     # Settings also start with an asset (e.g. the skybox) but are global.

@@ -41,6 +41,7 @@ from plume.sample.unity.game_object_pb2 import (
     GameObjectDestroy,
     GameObjectUpdate,
 )
+from plume.sample.unity.identifiers_pb2 import AssetDataReference
 from plume.sample.unity.scene_pb2 import (
     ChangeActiveScene,
     LoadScene,
@@ -170,6 +171,9 @@ TYPED_DECODERS: dict[Type[Message], Decoder] = {
     TransformUpdate: _update_transform,
     RectTransformUpdate: _update_transform,
     XRITKInteractionSample: _add_xritk_interaction,
+    # A keyframe's reference to an asset's data written earlier: frames are
+    # decoded in order, so that data is already decoded.
+    AssetDataReference: lambda f, d: None,
 }
 
 GENERIC_DECODERS: dict[Kind, Decoder] = {

@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n$plume/sample/unity/identifiers.proto\x12\x12plume.sample.unity\"8\n\x14GameObjectIdentifier\x12\x0e\n\x02id\x18\x04 \x01(\rR\x02idJ\x04\x08\x01\x10\x02J\x04\x08\x02\x10\x03J\x04\x08\x03\x10\x04\"1\n\x13\x43omponentIdentifier\x12\x0e\n\x02id\x18\x03 \x01(\rR\x02idJ\x04\x08\x01\x10\x02J\x04\x08\x02\x10\x03\"-\n\x0f\x41ssetIdentifier\x12\x0e\n\x02id\x18\x03 \x01(\rR\x02idJ\x04\x08\x01\x10\x02J\x04\x08\x02\x10\x03\"b\n\x15GameObjectDeclaration\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n\x04guid\x18\x02 \x01(\tR\x04guid\x12%\n\x0etransform_guid\x18\x03 \x01(\tR\rtransformGuid\"\x85\x01\n\x14\x43omponentDeclaration\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n\x04guid\x18\x02 \x01(\tR\x04guid\x12I\n\x0bgame_object\x18\x03 \x01(\x0b\x32(.plume.sample.unity.GameObjectIdentifierR\ngameObject\"b\n\x10\x41ssetDeclaration\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n\x04guid\x18\x02 \x01(\tR\x04guid\x12*\n\x11\x61sset_bundle_path\x18\x03 \x01(\tR\x0f\x61ssetBundlePath\"\x84\x01\n\x0fSceneIdentifier\x12\x12\n\x04guid\x18\x01 \x01(\tR\x04guid\x12\x12\n\x04name\x18\x02 \x01(\tR\x04name\x12*\n\x11\x61sset_bundle_path\x18\x03 \x01(\tR\x0f\x61ssetBundlePath\x12\x1d\n\nruntime_id\x18\x04 \x01(\x05R\truntimeIdB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n$plume/sample/unity/identifiers.proto\x12\x12plume.sample.unity\"8\n\x14GameObjectIdentifier\x12\x0e\n\x02id\x18\x04 \x01(\rR\x02idJ\x04\x08\x01\x10\x02J\x04\x08\x02\x10\x03J\x04\x08\x03\x10\x04\"1\n\x13\x43omponentIdentifier\x12\x0e\n\x02id\x18\x03 \x01(\rR\x02idJ\x04\x08\x01\x10\x02J\x04\x08\x02\x10\x03\"-\n\x0f\x41ssetIdentifier\x12\x0e\n\x02id\x18\x03 \x01(\rR\x02idJ\x04\x08\x01\x10\x02J\x04\x08\x02\x10\x03\"b\n\x15GameObjectDeclaration\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n\x04guid\x18\x02 \x01(\tR\x04guid\x12%\n\x0etransform_guid\x18\x03 \x01(\tR\rtransformGuid\"\x85\x01\n\x14\x43omponentDeclaration\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n\x04guid\x18\x02 \x01(\tR\x04guid\x12I\n\x0bgame_object\x18\x03 \x01(\x0b\x32(.plume.sample.unity.GameObjectIdentifierR\ngameObject\"b\n\x10\x41ssetDeclaration\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n\x04guid\x18\x02 \x01(\tR\x04guid\x12*\n\x11\x61sset_bundle_path\x18\x03 \x01(\tR\x0f\x61ssetBundlePath\"c\n\x12\x41ssetDataReference\x12\x39\n\x05\x61sset\x18\x01 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierR\x05\x61sset\x12\x12\n\x04time\x18\x02 \x01(\x04R\x04time\"\x84\x01\n\x0fSceneIdentifier\x12\x12\n\x04guid\x18\x01 \x01(\tR\x04guid\x12\x12\n\x04name\x18\x02 \x01(\tR\x04name\x12*\n\x11\x61sset_bundle_path\x18\x03 \x01(\tR\x0f\x61ssetBundlePath\x12\x1d\n\nruntime_id\x18\x04 \x01(\x05R\truntimeIdB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -44,6 +44,8 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_COMPONENTDECLARATION']._serialized_end=450
   _globals['_ASSETDECLARATION']._serialized_start=452
   _globals['_ASSETDECLARATION']._serialized_end=550
-  _globals['_SCENEIDENTIFIER']._serialized_start=553
-  _globals['_SCENEIDENTIFIER']._serialized_end=685
+  _globals['_ASSETDATAREFERENCE']._serialized_start=552
+  _globals['_ASSETDATAREFERENCE']._serialized_end=651
+  _globals['_SCENEIDENTIFIER']._serialized_start=654
+  _globals['_SCENEIDENTIFIER']._serialized_end=786
 # @@protoc_insertion_point(module_scope)
