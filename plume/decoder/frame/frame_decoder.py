@@ -81,7 +81,7 @@ def decode_frame(frame: Frame, frame_sample: FrameSample, time_ns: int):
     frame._xritk_interactions = XRITKInteractionCollection()
 
     for data in frame_sample.data:
-        decoder = get_decoder(data.TypeName())
+        decoder = get_decoder(data.type_url)
         if decoder is None:
             continue
         message_type, decode = decoder
