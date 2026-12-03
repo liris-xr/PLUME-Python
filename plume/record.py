@@ -322,7 +322,9 @@ class Record:
                         states.pop(key, None)
                     continue
                 ids = self._ids(kind, update, reader.declarations)
-                if guids is not None and ids.get("guid") not in guids:
+                if ids is None or (
+                    guids is not None and ids.get("guid") not in guids
+                ):
                     continue
                 key = (
                     ids.get("component", ids.get("guid")),
@@ -367,10 +369,12 @@ class Record:
             {
                 "time": time_ns / NS_PER_S,
                 "type": type_name_of(event.DESCRIPTOR),
-                **self._ids(Kind.COMPONENT_EVENT, event, declarations),
+                **ids,
                 **_fields(event, declarations),
             }
             for time_ns, event, declarations in self._read(*types.values())
+            if (ids := self._ids(Kind.COMPONENT_EVENT, event, declarations))
+            is not None
         ]
         columns = ["time", "type", *_ID_COLUMNS[Kind.COMPONENT_EVENT]]
         return pd.DataFrame(rows, columns=None if rows else columns)
@@ -534,13 +538,17 @@ class Record:
 
     def _ids(
         self, kind: Kind, message: Message, declarations: Declarations
-    ) -> dict:
-        """The columns identifying what a message is about."""
+    ) -> Optional[dict]:
+        """The columns identifying what a message is about, or None for an
+        undeclared component."""
         if kind is Kind.ASSET_UPDATE:
             return {"guid": declarations.guid(message.ListFields()[0][1])}
         if kind is Kind.GLOBAL:
             return {}
         component = declarations.get(message.component)
+        if component is None:
+            warn("Samples refer to undeclared components: skipped.")
+            return None
         guid = declarations.guid(component.game_object)
         return {
             "object": self._file.paths.get(guid),

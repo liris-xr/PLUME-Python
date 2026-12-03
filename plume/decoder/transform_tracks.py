@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import functools
 from dataclasses import dataclass
-from typing import Dict, List, NamedTuple, Tuple
+from typing import Dict, List, NamedTuple, Optional, Tuple
 from uuid import UUID
+from warnings import warn
 
 import numpy as np
 
-from plume.decoder.declarations import Declarations
+from plume.decoder.declarations import Declaration, Declarations, Identifier
 from plume.decoder.frame.generic import Kind, classify, type_name_of
 from plume.decoder.sample_stream_reader import (
     SampleStreamReader,
@@ -237,36 +238,46 @@ class _TrackBuilder:
         self._rows = []
 
     def add(self, message, time_ns: int):
+        """Applies a sample; one referring to an undeclared id is skipped."""
         if isinstance(message, (TransformUpdate, RectTransformUpdate)):
             transform = self._transform_of(message.component)
+            if transform is None:
+                return
             self._update(transform, message)
             if time_ns == self._created_ns[transform]:
                 self._creation_parents[transform] = self._states[transform][3]
             self._add_row(transform, time_ns)
         elif isinstance(message, GameObjectUpdate):
+            game_object = self._declaration(message.id)
+            if game_object is None:
+                return
             for field, values in self._identities.items():
                 if message.HasField(field):
                     values.setdefault(
-                        self._declarations.get(message.id).guid,
-                        getattr(message, field),
+                        game_object.guid, getattr(message, field)
                     )
         elif isinstance(message, GameObjectCreate):
-            self._create(self._game_object_transform(message), time_ns)
+            transform = self._game_object_transform(message)
+            if transform is not None:
+                self._create(transform, time_ns)
         elif isinstance(message, GameObjectDestroy):
             transform = self._game_object_transform(message)
-            self._destroyed_ns[transform] = time_ns
+            if transform is not None:
+                self._destroyed_ns[transform] = time_ns
         elif isinstance(message, (TransformDestroy, RectTransformDestroy)):
             transform = self._transform_of(message.component)
-            self._destroyed_ns[transform] = time_ns
+            if transform is not None:
+                self._destroyed_ns[transform] = time_ns
         else:
+            guids = self._component_guids(message.component)
+            if guids is None:
+                return
             type_name = type_name_of(message.DESCRIPTOR)
-            component = self._declarations.get(message.component)
-            game_object = self._declarations.get(component.game_object).guid
-            types = self._components.setdefault(game_object, [])
+            types = self._components.setdefault(guids[1], [])
             if type_name not in types:
                 types.append(type_name)
             if type_name in ("Transform", "RectTransform"):
-                self._create(self._transform_of(message.component), time_ns)
+                self._create(self._transform(*guids), time_ns)
 
     def _create(self, transform: int, time_ns: int):
         if self._created_ns[transform] is not None:
@@ -284,14 +295,36 @@ class _TrackBuilder:
             self._created_ns[transform] = time_ns
         self._rows.append((transform, time_ns, *self._states[transform]))
 
-    def _game_object_transform(self, message) -> int:
-        game_object = self._declarations.get(message.id)
+    def _declaration(self, identifier: Identifier) -> Optional[Declaration]:
+        declaration = self._declarations.get(identifier)
+        if declaration is None:
+            warn("Samples refer to undeclared ids: skipped.")
+        return declaration
+
+    def _component_guids(
+        self, component_id: ComponentIdentifier
+    ) -> Optional[Tuple[str, str]]:
+        """The guids of a component and of its game object, or None if
+        either is undeclared."""
+        component = self._declaration(component_id)
+        if component is None:
+            return None
+        game_object = self._declaration(component.game_object)
+        if game_object is None:
+            return None
+        return component.guid, game_object.guid
+
+    def _game_object_transform(self, message) -> Optional[int]:
+        game_object = self._declaration(message.id)
+        if game_object is None:
+            return None
         return self._transform(game_object.transform_guid, game_object.guid)
 
-    def _transform_of(self, component_id: ComponentIdentifier) -> int:
-        component = self._declarations.get(component_id)
-        game_object = self._declarations.get(component.game_object)
-        return self._transform(component.guid, game_object.guid)
+    def _transform_of(
+        self, component_id: ComponentIdentifier
+    ) -> Optional[int]:
+        guids = self._component_guids(component_id)
+        return None if guids is None else self._transform(*guids)
 
     def _transform(self, guid: str, game_object_guid: str) -> int:
         transform = self._index.get(guid)
@@ -323,7 +356,11 @@ class _TrackBuilder:
             state[2] = (s.x, s.y, s.z)
         if message.HasField("parent_transform"):
             parent = message.parent_transform
-            state[3] = -1 if parent.id == 0 else self._transform_of(parent)
+            parent_transform = (
+                None if parent.id == 0 else self._transform_of(parent)
+            )
+            # As when decoding frames, an undeclared parent makes a root.
+            state[3] = -1 if parent_transform is None else parent_transform
 
     def _path(self, transform: int) -> str:
         names = []

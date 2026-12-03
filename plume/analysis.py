@@ -22,7 +22,10 @@ def intervals(series: pd.Series) -> pd.DataFrame:
     times = series.index.to_numpy(dtype=np.float64)
     values = series.to_numpy()
     if len(values) == 0:
-        return pd.DataFrame(columns=["start", "end", "duration"])
+        columns = ["start", "end", "duration"]
+        if series.dtype != bool:
+            columns.append("value")
+        return pd.DataFrame(columns=columns)
 
     is_new_run = np.ones(len(values), dtype=bool)
     is_new_run[1:] = values[1:] != values[:-1]

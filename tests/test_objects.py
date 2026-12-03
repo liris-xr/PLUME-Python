@@ -178,6 +178,13 @@ def test_intervals_of_runs():
         "duration": [2, 1],
         "value": ["a", "b"],
     }
+    assert list(plume.intervals(looked_at[:0]).columns) == [
+        "start",
+        "end",
+        "duration",
+        "value",
+    ]
+    assert "value" not in plume.intervals(inside[:0])
 
 
 def test_objects_created_again_have_a_lifetime_each(tmp_path):
