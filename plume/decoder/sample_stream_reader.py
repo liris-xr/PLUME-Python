@@ -111,15 +111,7 @@ class SampleStreamReader:
         """
         type_names = {t.DESCRIPTOR.full_name for t in message_types}
         timeless = set()
-        while True:
-            # None at the end of the file, EOFError in a truncated sample.
-            try:
-                packed_sample = read_delimited(self._stream, PackedSample)
-            except EOFError:
-                return
-            if packed_sample is None:
-                return
-
+        for packed_sample in self._packed_samples():
             payload = packed_sample.payload
             type_name = payload.TypeName()
             # Even when not read: the samples read refer to their ids.
@@ -144,6 +136,24 @@ class SampleStreamReader:
                 yield time_ns, payload
             else:
                 yield time_ns, message_type.FromString(payload.value)
+
+    def timestamps(self) -> Iterator[int]:
+        """Reads the times in ns of the timed samples, without decoding
+        them."""
+        for packed_sample in self._packed_samples():
+            if packed_sample.HasField("timestamp"):
+                yield packed_sample.timestamp
+
+    def _packed_samples(self) -> Iterator[PackedSample]:
+        while True:
+            # None at the end of the file, EOFError in a truncated sample.
+            try:
+                packed_sample = read_delimited(self._stream, PackedSample)
+            except EOFError:
+                return
+            if packed_sample is None:
+                return
+            yield packed_sample
 
     def items(
         self, *message_types: type[Message]

@@ -120,8 +120,7 @@ class Record:
             last_ns = metrics.duration
         else:
             with self._open() as reader:
-                times = (t for t, _ in reader.samples() if t is not None)
-                last_ns = max(times, default=0)
+                last_ns = max(reader.timestamps(), default=0)
         return min(self._end, last_ns / NS_PER_S) - self._start
 
     def between(

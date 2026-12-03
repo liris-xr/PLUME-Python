@@ -59,6 +59,10 @@ def record(tmp_path):
     return plume.load(path)
 
 
+def test_duration_without_metrics_is_the_last_time(record):
+    assert record.duration == 50
+
+
 def test_states_at_times_stay_as_they_were(record):
     first = record.at(15)
     later = record.at(45)
