@@ -191,10 +191,9 @@ GENERIC_DECODERS: dict[Kind, Decoder] = {
 
 
 @functools.cache
-def get_decoder(type_url: str) -> Optional[Tuple[Type[Message], Decoder]]:
+def get_decoder(type_name: str) -> Optional[Tuple[Type[Message], Decoder]]:
     """Returns the class and the decoder of a frame sample type, or None if
     the type is unknown."""
-    type_name = type_url.rsplit("/", 1)[-1]
     message_type = find_message_type(type_name)
     if message_type is None:
         warn(f"Unknown frame data type {type_name}. Skipping.")

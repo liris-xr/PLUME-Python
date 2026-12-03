@@ -195,7 +195,7 @@ def read_transform_tracks(filepath: str) -> TransformTracks:
         for time_ns, frame in reader.samples(FrameSample):
             tracks.frame_times_ns.append(time_ns)
             for data in frame.data:
-                message_type = types.get(data.type_url.rsplit("/", 1)[-1])
+                message_type = types.get(data.TypeName())
                 if message_type is not None:
                     tracks.add(message_type.FromString(data.value), time_ns)
     return tracks.build()
