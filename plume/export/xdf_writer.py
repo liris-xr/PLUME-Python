@@ -5,9 +5,9 @@ from __future__ import annotations
 import datetime
 import struct
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -20,6 +20,9 @@ CHANNEL_FORMATS = {
     "int8": np.int8,
     "int64": np.int64,
 }
+
+# The samples of a stream are written by chunks of this many samples.
+SAMPLES_PER_CHUNK = 1000
 
 
 # The stream of the markers of a record.
@@ -50,6 +53,9 @@ class _Stream:
     first_timestamp_s: Optional[float] = None
     last_timestamp_s: Optional[float] = None
     sample_count: int = 0
+    # Not written yet: the samples of the next chunk.
+    timestamps_s: List[float] = field(default_factory=list)
+    samples: List[Any] = field(default_factory=list)
 
 
 class XDFWriter:
@@ -71,6 +77,8 @@ class XDFWriter:
         self.close()
 
     def close(self):
+        for stream_id in self._streams:
+            self._write_samples(stream_id)
         for stream_id, stream in self._streams.items():
             self._write_chunk(
                 ChunkTag.STREAM_FOOTER,
@@ -114,26 +122,52 @@ class XDFWriter:
     ):
         """Writes a sample: a value, or a list of a value per channel."""
         stream = self._streams[stream_id]
-        values = np.atleast_1d(
-            np.array(sample, dtype=CHANNEL_FORMATS[stream.channel_format])
-        )
-        content = [
-            _fixed_length_integer(1),
-            b"\x08" + struct.pack("<d", timestamp_s),
-        ]
-        for value in values:
-            if isinstance(value, str):
-                encoded = value.encode("utf-8")
-                content += [_variable_length_integer(len(encoded)), encoded]
-            else:
-                content.append(value.tobytes())
-        self._write_chunk(ChunkTag.SAMPLES, b"".join(content), stream_id)
+        stream.timestamps_s.append(timestamp_s)
+        stream.samples.append(sample)
+        if len(stream.samples) == SAMPLES_PER_CHUNK:
+            self._write_samples(stream_id)
 
         if stream.sample_count == 0:
             stream.first_timestamp_s = stream.last_timestamp_s = timestamp_s
         stream.first_timestamp_s = min(stream.first_timestamp_s, timestamp_s)
         stream.last_timestamp_s = max(stream.last_timestamp_s, timestamp_s)
         stream.sample_count += 1
+
+    def _write_samples(self, stream_id: int):
+        """Writes the samples not written yet of a stream, as one chunk."""
+        stream = self._streams[stream_id]
+        timestamps_s, samples = stream.timestamps_s, stream.samples
+        if not samples:
+            return
+        dtype = CHANNEL_FORMATS[stream.channel_format]
+        content = [_fixed_length_integer(len(samples))]
+        if dtype is str:
+            for timestamp_s, sample in zip(timestamps_s, samples):
+                content.append(b"\x08" + struct.pack("<d", timestamp_s))
+                for value in np.atleast_1d(np.array(sample, dtype=str)):
+                    encoded = value.encode("utf-8")
+                    size = _variable_length_integer(len(encoded))
+                    content += [size, encoded]
+        else:
+            values = np.array(samples, dtype=dtype).reshape(len(samples), -1)
+            value_type = values.dtype.newbyteorder("<")
+            # Each sample is the size of its timestamp in bytes, its
+            # timestamp, then its values.
+            rows = np.empty(
+                len(samples),
+                dtype=[
+                    ("timestamp_size", "u1"),
+                    ("timestamp", "<f8"),
+                    ("values", value_type, values.shape[1:]),
+                ],
+            )
+            rows["timestamp_size"] = 8
+            rows["timestamp"] = timestamps_s
+            rows["values"] = values
+            content.append(rows.tobytes())
+        self._write_chunk(ChunkTag.SAMPLES, b"".join(content), stream_id)
+        timestamps_s.clear()
+        samples.clear()
 
     def _write_chunk(
         self, tag: ChunkTag, content: bytes, stream_id: Optional[int] = None

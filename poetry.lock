@@ -387,7 +387,7 @@ version = "1.26.4"
 description = "Fundamental package for array computing in Python"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "dev"]
 markers = "python_version <= \"3.11\" or python_version >= \"3.12\""
 files = [
     {file = "numpy-1.26.4-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:9ff0f4f29c51e2803569d7a51c2304de5554655a60c5d776e35b4a41413830d0"},
@@ -660,6 +660,22 @@ files = [
 ]
 
 [[package]]
+name = "pyxdf"
+version = "1.16.8"
+description = "Python library for importing XDF (Extensible Data Format)"
+optional = false
+python-versions = "*"
+groups = ["dev"]
+markers = "python_version <= \"3.11\" or python_version >= \"3.12\""
+files = [
+    {file = "pyxdf-1.16.8-py2.py3-none-any.whl", hash = "sha256:8745e4b41aae974d7327cd35ebeeed84cc010991200078ef3dead20e1e79bf2d"},
+    {file = "pyxdf-1.16.8.tar.gz", hash = "sha256:9c75db4e42b46bd8dbd69ff7ab190d7a461f55e28e2ff8279d5136d57f7849f6"},
+]
+
+[package.dependencies]
+numpy = "*"
+
+[[package]]
 name = "pyyaml"
 version = "6.0.2"
 description = "YAML parser and emitter for Python"
@@ -865,4 +881,4 @@ test = ["covdefaults (>=2.3)", "coverage (>=7.2.7)", "coverage-enable-subprocess
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "f29bfc20d41dcb1343aaa46f382d2f087f57df96411f8512f6e91e560c48801f"
+content-hash = "f4c8ce9e6f2a0cc76c2b36c1ffead12903d2a799be22d2993e5b482cf3ef2839"
