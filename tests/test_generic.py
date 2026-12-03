@@ -146,6 +146,24 @@ def test_snapshots_replace_the_state():
     assert list(merged.normals) == []
 
 
+def test_a_partial_mesh_update_keeps_the_unchanged_data():
+    state = MeshUpdate(vertices=[1, 2, 3], normals=[0, 1, 0], uvs=[{"channel": 0}])
+    changes = MeshUpdate(
+        vertices=[4, 5, 6],
+        unchanged_fields=[
+            MeshUpdate.NORMALS_FIELD_NUMBER,
+            MeshUpdate.UVS_FIELD_NUMBER,
+        ],
+    )
+
+    merged = merge(state, changes)
+
+    assert list(merged.vertices) == [4, 5, 6]
+    assert list(merged.normals) == [0, 1, 0]
+    assert len(merged.uvs) == 1
+    assert not merged.unchanged_fields
+
+
 def test_animator_parameters_and_layers_are_merged_by_key():
     state = AnimatorUpdate(
         parameters=[

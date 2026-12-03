@@ -22,7 +22,7 @@ class MeshDestroy(_message.Message):
     def __init__(self, mesh: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ...) -> None: ...
 
 class MeshUpdate(_message.Message):
-    __slots__ = ("mesh", "vertices", "normals", "tangents", "colors", "uvs", "sub_meshes", "bounds", "bones_per_vertex", "bone_indices", "bone_weights", "bind_poses", "blend_shapes")
+    __slots__ = ("mesh", "vertices", "normals", "tangents", "colors", "uvs", "sub_meshes", "bounds", "bones_per_vertex", "bone_indices", "bone_weights", "bind_poses", "blend_shapes", "unchanged_fields")
     class UVChannel(_message.Message):
         __slots__ = ("channel", "dimension", "values")
         CHANNEL_FIELD_NUMBER: _ClassVar[int]
@@ -72,6 +72,7 @@ class MeshUpdate(_message.Message):
     BONE_WEIGHTS_FIELD_NUMBER: _ClassVar[int]
     BIND_POSES_FIELD_NUMBER: _ClassVar[int]
     BLEND_SHAPES_FIELD_NUMBER: _ClassVar[int]
+    UNCHANGED_FIELDS_FIELD_NUMBER: _ClassVar[int]
     mesh: _identifiers_pb2.AssetIdentifier
     vertices: _containers.RepeatedScalarFieldContainer[float]
     normals: _containers.RepeatedScalarFieldContainer[float]
@@ -85,4 +86,5 @@ class MeshUpdate(_message.Message):
     bone_weights: _containers.RepeatedScalarFieldContainer[float]
     bind_poses: _containers.RepeatedScalarFieldContainer[float]
     blend_shapes: _containers.RepeatedCompositeFieldContainer[MeshUpdate.BlendShape]
-    def __init__(self, mesh: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., vertices: _Optional[_Iterable[float]] = ..., normals: _Optional[_Iterable[float]] = ..., tangents: _Optional[_Iterable[float]] = ..., colors: _Optional[_Iterable[float]] = ..., uvs: _Optional[_Iterable[_Union[MeshUpdate.UVChannel, _Mapping]]] = ..., sub_meshes: _Optional[_Iterable[_Union[MeshUpdate.SubMesh, _Mapping]]] = ..., bounds: _Optional[_Union[_bounds_pb2.Bounds, _Mapping]] = ..., bones_per_vertex: _Optional[_Iterable[int]] = ..., bone_indices: _Optional[_Iterable[int]] = ..., bone_weights: _Optional[_Iterable[float]] = ..., bind_poses: _Optional[_Iterable[float]] = ..., blend_shapes: _Optional[_Iterable[_Union[MeshUpdate.BlendShape, _Mapping]]] = ...) -> None: ...
+    unchanged_fields: _containers.RepeatedScalarFieldContainer[int]
+    def __init__(self, mesh: _Optional[_Union[_identifiers_pb2.AssetIdentifier, _Mapping]] = ..., vertices: _Optional[_Iterable[float]] = ..., normals: _Optional[_Iterable[float]] = ..., tangents: _Optional[_Iterable[float]] = ..., colors: _Optional[_Iterable[float]] = ..., uvs: _Optional[_Iterable[_Union[MeshUpdate.UVChannel, _Mapping]]] = ..., sub_meshes: _Optional[_Iterable[_Union[MeshUpdate.SubMesh, _Mapping]]] = ..., bounds: _Optional[_Union[_bounds_pb2.Bounds, _Mapping]] = ..., bones_per_vertex: _Optional[_Iterable[int]] = ..., bone_indices: _Optional[_Iterable[int]] = ..., bone_weights: _Optional[_Iterable[float]] = ..., bind_poses: _Optional[_Iterable[float]] = ..., blend_shapes: _Optional[_Iterable[_Union[MeshUpdate.BlendShape, _Mapping]]] = ..., unchanged_fields: _Optional[_Iterable[int]] = ...) -> None: ...

@@ -123,10 +123,26 @@ def merge(state: Optional[Message], update: Message) -> Message:
     merged = type(update)()
     if state is None or update.DESCRIPTOR.name in _SNAPSHOTS:
         merged.CopyFrom(update)
+        if state is not None:
+            _keep_unchanged(merged, state)
     else:
         merged.CopyFrom(state)
         _merge_into(merged, update)
     return merged
+
+
+def _keep_unchanged(snapshot: Message, state: Message) -> None:
+    """Takes from the state the fields a snapshot leaves out as unchanged
+    (e.g. a mesh update holding only what changed)."""
+    if "unchanged_fields" not in snapshot.DESCRIPTOR.fields_by_name:
+        return
+    for number in snapshot.unchanged_fields:
+        field = snapshot.DESCRIPTOR.fields_by_number[number]
+        if field.label == FieldDescriptor.LABEL_REPEATED:
+            getattr(snapshot, field.name).extend(getattr(state, field.name))
+        elif state.HasField(field.name):
+            getattr(snapshot, field.name).CopyFrom(getattr(state, field.name))
+    snapshot.ClearField("unchanged_fields")
 
 
 def _merge_into(target: Message, update: Message) -> None:
