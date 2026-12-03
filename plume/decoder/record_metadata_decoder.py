@@ -23,7 +23,10 @@ def decode_record_metadata(filepath: str) -> RecordMetadata:
         _, sample = next(reader.samples(RecordMetadataSample), (None, None))
 
     if sample is None:
-        raise ValueError("Record metadata not found")
+        raise ValueError(
+            f"No record metadata in {filepath}: is it a non-empty PLUME "
+            "record (.plm)?"
+        )
 
     version = sample.recorder_version
     return RecordMetadata(

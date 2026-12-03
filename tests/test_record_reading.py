@@ -1,3 +1,4 @@
+import re
 import struct
 
 import pytest
@@ -34,6 +35,14 @@ def test_uncompressed_record_reads_its_first_sample(tmp_path):
     [marker] = reader.markers().itertuples()
 
     assert (marker.label, marker.time) == ("first", 5e-9)
+
+
+def test_a_record_without_metadata_is_named(tmp_path):
+    path = tmp_path / "empty.plm"
+    path.touch()
+
+    with pytest.raises(ValueError, match=re.escape(str(path))):
+        plume.Record(str(path)).metadata
 
 
 def test_raw_value_without_layout_is_skipped(tmp_path):
