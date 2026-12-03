@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Iterator, Optional, Tuple
 from warnings import warn
 
+from google.protobuf.message import DecodeError
+
 from plume.decoder.frame.decoders import get_decoder
 from plume.decoder.frame.scene_graph import apply_sibling_indices
 from plume.decoder.sample_stream_reader import SampleStreamReader
@@ -84,7 +86,8 @@ def decode_frame(frame: Frame, frame_sample: FrameSample, time_ns: int):
         message_type, decode = decoder
         try:
             decode(frame, message_type.FromString(data.value))
-        except Exception as e:
+        except (DecodeError, ValueError) as e:
+            # Corrupt data, or an enum value unknown to this version.
             warn(f"Unable to decode {data.TypeName()} ({e!r}). Skipping.")
 
     apply_sibling_indices(frame)
