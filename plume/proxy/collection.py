@@ -2,30 +2,25 @@ from __future__ import annotations
 
 import functools
 from abc import ABC
+from collections.abc import Hashable, Iterable, Sequence
 from typing import (
     Any,
-    Dict,
     Generic,
-    Hashable,
-    Iterable,
-    Optional,
-    Sequence,
     TypeVar,
-    Union,
 )
 from uuid import UUID
 
 T = TypeVar("T")
 
 
-def to_uuid(guid: Union[str, UUID]) -> Optional[UUID]:
+def to_uuid(guid: str | UUID) -> UUID | None:
     """Returns the guid as a UUID, or None if it is not a valid guid."""
     return guid if isinstance(guid, UUID) else _parse_uuid(guid)
 
 
 # Records refer to the same objects again and again.
 @functools.cache
-def _parse_uuid(guid: str) -> Optional[UUID]:
+def _parse_uuid(guid: str) -> UUID | None:
     try:
         return UUID(guid)
     except ValueError:
@@ -36,9 +31,9 @@ class Collection(ABC, Generic[T], Iterable[T]):
     """An insertion-ordered set of items."""
 
     # Items by key: adding and removing take O(1).
-    _items: Dict[Hashable, T]
+    _items: dict[Hashable, T]
 
-    def __init__(self, items: Optional[Sequence[T]] = None):
+    def __init__(self, items: Sequence[T] | None = None):
         self._items = {}
         for item in items or []:
             self._items.setdefault(self._key(item), item)
@@ -91,8 +86,8 @@ class GuidCollection(Collection[T]):
     def _key(item: T) -> UUID:
         return item.guid
 
-    def with_guid(self, guid: Union[str, UUID]) -> Optional[T]:
+    def with_guid(self, guid: str | UUID) -> T | None:
         return self._items.get(to_uuid(guid))
 
-    def _remove_by_guid(self, guid: Union[str, UUID]) -> bool:
+    def _remove_by_guid(self, guid: str | UUID) -> bool:
         return self._remove(self.with_guid(guid))

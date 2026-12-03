@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import enum
 import functools
-from typing import Callable, Hashable, Optional
+from collections.abc import Callable, Hashable
 
 from google.protobuf.descriptor import Descriptor, FieldDescriptor
 from google.protobuf.message import Message
@@ -86,7 +86,7 @@ def classify(descriptor: Descriptor) -> Kind:
     return Kind.GLOBAL
 
 
-def _is_identifier(field: Optional[FieldDescriptor], type_name: str) -> bool:
+def _is_identifier(field: FieldDescriptor | None, type_name: str) -> bool:
     return (
         field is not None
         and field.message_type is not None
@@ -111,7 +111,7 @@ def state_key(message: Message) -> Hashable:
     return type(message), getattr(message, item_key)
 
 
-def merge(state: Optional[Message], update: Message) -> Message:
+def merge(state: Message | None, update: Message) -> Message:
     """Returns the state updated with the fields set in the update.
 
     Unset fields keep their value, repeated fields are replaced (even by an

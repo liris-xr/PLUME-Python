@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Mapping
 from types import MappingProxyType
-from typing import Hashable, Mapping, Optional, Type, Union
 
 from google.protobuf.message import Message
 
@@ -23,9 +23,9 @@ class HasState:
 
     def state(
         self,
-        message_type: Union[Type[Message], str],
-        key: Optional[Hashable] = None,
-    ) -> Optional[Message]:
+        message_type: type[Message] | str,
+        key: Hashable | None = None,
+    ) -> Message | None:
         """Returns the state of the given message type, or None.
 
         Args:

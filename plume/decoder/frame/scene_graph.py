@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional, Type, TypeVar
+from typing import TypeVar
 from uuid import UUID
 from warnings import warn
 
@@ -28,7 +28,7 @@ from plume.sample.unity.identifiers_pb2 import (
 TC = TypeVar("TC", bound=Component)
 
 
-def _new_guid(guid: str) -> Optional[UUID]:
+def _new_guid(guid: str) -> UUID | None:
     """Returns the guid of a new object, or None for the null guid."""
     uuid = UUID(guid)
     return None if uuid == NULL_GUID else uuid
@@ -36,7 +36,7 @@ def _new_guid(guid: str) -> Optional[UUID]:
 
 def get_or_create_scene(
     frame: Frame, scene_id: SceneIdentifier
-) -> Optional[Scene]:
+) -> Scene | None:
     """Returns the loaded scene instance, created if not loaded yet.
 
     Keyframes record the loads of every loaded scene again: a load of a loaded
@@ -56,7 +56,7 @@ def get_or_create_scene(
 
 def get_or_create_game_object(
     frame: Frame, game_object_id: GameObjectIdentifier
-) -> Optional[GameObject]:
+) -> GameObject | None:
     """Returns the game object with its transform, created if unknown."""
     declaration = frame._declarations.get(game_object_id)
     if declaration is None:
@@ -76,8 +76,8 @@ def get_or_create_game_object(
 def get_or_create_component(
     frame: Frame,
     component_id: ComponentIdentifier,
-    proxy_type: Type[TC] = Component,
-) -> Optional[TC]:
+    proxy_type: type[TC] = Component,
+) -> TC | None:
     """Returns the component, created if unknown, or None if it has another
     type.
 
@@ -110,7 +110,7 @@ def get_or_create_component(
 
 def find_component(
     frame: Frame, component_id: ComponentIdentifier
-) -> Optional[Component]:
+) -> Component | None:
     return frame._components.get(frame._declarations.guid(component_id))
 
 
@@ -121,7 +121,7 @@ def _add_component(frame: Frame, component: Component):
 
 def get_or_create_asset(
     frame: Frame, asset_id: AssetIdentifier
-) -> Optional[Asset]:
+) -> Asset | None:
     declaration = frame._declarations.get(asset_id)
     if declaration is None:
         return None
@@ -139,7 +139,7 @@ def store_state(proxy: HasState, message: Message):
     proxy._states[key] = merge(proxy._states.pop(key, None), message)
 
 
-def move_game_object_to_scene(game_object: GameObject, scene: Optional[Scene]):
+def move_game_object_to_scene(game_object: GameObject, scene: Scene | None):
     if game_object.scene is scene:
         return
 
@@ -158,7 +158,7 @@ def move_game_object_to_scene(game_object: GameObject, scene: Optional[Scene]):
         _attach(transform)
 
 
-def set_parent(transform: Transform, parent: Optional[Transform]):
+def set_parent(transform: Transform, parent: Transform | None):
     """Reparents the transform, last among its new siblings."""
     if transform._parent is parent:
         return
@@ -190,7 +190,7 @@ def apply_sibling_indices(frame: Frame):
         t._siblings().insert(index, t)
 
 
-def _detach(transform: Optional[Transform]):
+def _detach(transform: Transform | None):
     if transform is not None and transform in transform._siblings():
         transform._siblings().remove(transform)
 

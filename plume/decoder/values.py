@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import functools
 import os
-from typing import Any, Dict
+from typing import Any
 
 from google.protobuf.descriptor import EnumDescriptor, FieldDescriptor
 from google.protobuf.message import Message
@@ -33,7 +33,7 @@ def _prefix(descriptor: EnumDescriptor) -> str:
 
 def flatten(
     message: Message, declarations: Declarations, prefix: str = ""
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Returns the fields of a message as Python values, by name.
 
     The fields of nested messages are given as "field.subfield", identifiers

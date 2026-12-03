@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-from typing import (
-    TYPE_CHECKING,
-    Optional,
-)
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from plume.proxy.unity.component import Component, ComponentCollection
@@ -37,7 +34,7 @@ class GameObject:
         return self._guid
 
     @property
-    def scene(self) -> Optional[Scene]:
+    def scene(self) -> Scene | None:
         """The scene of the game object, None until recorded."""
         return self._scene
 
@@ -69,7 +66,7 @@ class GameObject:
         return "/".join(reversed(names))
 
     @property
-    def transform(self) -> Optional[Transform]:
+    def transform(self) -> Transform | None:
         return next(
             (c for c in self._components if isinstance(c, Transform)), None
         )
@@ -78,7 +75,7 @@ class GameObject:
     def components(self) -> ComponentCollection[Component]:
         return self._components
 
-    def component(self, type_name: str) -> Optional[Component]:
+    def component(self, type_name: str) -> Component | None:
         """Returns its first component recorded with a type, e.g. "Light", or
         None."""
         return next(

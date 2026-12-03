@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List, NamedTuple, Optional, Tuple, Union
+from typing import TYPE_CHECKING, NamedTuple
 from uuid import UUID
 
 import numpy as np
@@ -31,7 +31,7 @@ class ComponentEvent(NamedTuple):
     destroyed in the frame.
     """
 
-    component: Optional[Component]
+    component: Component | None
     data: Message
 
 
@@ -44,13 +44,13 @@ class Frame(HasState):
     _time_ns: int
     _frame_number: int
     _scenes: SceneCollection
-    _active_scene: Optional[Scene]
+    _active_scene: Scene | None
     _game_objects: GameObjectCollection
     _assets: AssetCollection
     _xritk_interactions: XRITKInteractionCollection
-    _events: List[ComponentEvent]
+    _events: list[ComponentEvent]
     # Applied once the whole frame is decoded.
-    _pending_sibling_indices: List[Tuple[Transform, int]]
+    _pending_sibling_indices: list[tuple[Transform, int]]
 
     def __init__(self, declarations: Declarations):
         # Resolve the ids of the decoded samples.
@@ -77,7 +77,7 @@ class Frame(HasState):
         return self._scenes
 
     @property
-    def active_scene(self) -> Optional[Scene]:
+    def active_scene(self) -> Scene | None:
         return self._active_scene
 
     @property
@@ -94,7 +94,7 @@ class Frame(HasState):
         return self._xritk_interactions
 
     @property
-    def events(self) -> List[ComponentEvent]:
+    def events(self) -> list[ComponentEvent]:
         """The events of the components during the frame."""
         return self._events.copy()
 
@@ -106,11 +106,11 @@ class Frame(HasState):
 
     def objects(
         self,
-        query: Optional[Union[str, UUID]] = None,
+        query: str | UUID | None = None,
         *,
-        tag: Optional[str] = None,
-        component: Optional[str] = None,
-    ) -> List[GameObject]:
+        tag: str | None = None,
+        component: str | None = None,
+    ) -> list[GameObject]:
         """The game objects matching every given criterion.
 
         Args:
@@ -129,7 +129,7 @@ class Frame(HasState):
             if component is None or g.component(component) is not None
         ]
 
-    def object(self, query: Union[str, UUID]) -> GameObject:
+    def object(self, query: str | UUID) -> GameObject:
         """The only game object matching a query (see objects()).
 
         Raises:

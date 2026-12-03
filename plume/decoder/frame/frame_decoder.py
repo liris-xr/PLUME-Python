@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Iterator, Optional, Tuple
+from collections.abc import Iterator
 from warnings import warn
 
 from google.protobuf.message import DecodeError
@@ -27,7 +27,7 @@ class FrameDecoder(Iterator[Frame]):
     def __init__(self, reader: SampleStreamReader):
         self._frames = reader.samples(FrameSample)
         # Read but not decoded yet: the frame after the target of decode_until.
-        self._next: Optional[Tuple[int, FrameSample]] = None
+        self._next: tuple[int, FrameSample] | None = None
         self._frame = Frame(reader.declarations)
         self._decoded_any = False
 
@@ -38,8 +38,8 @@ class FrameDecoder(Iterator[Frame]):
         return self._frame
 
     def decode_until(
-        self, time_ns: Optional[int] = None, frame_number: Optional[int] = None
-    ) -> Optional[Frame]:
+        self, time_ns: int | None = None, frame_number: int | None = None
+    ) -> Frame | None:
         """Decodes the frames up to the time or the frame number, included.
 
         Returns:
@@ -57,11 +57,11 @@ class FrameDecoder(Iterator[Frame]):
         return self.decoded_frame
 
     @property
-    def decoded_frame(self) -> Optional[Frame]:
+    def decoded_frame(self) -> Frame | None:
         """The state after the last decoded frame, or None if none was."""
         return self._frame if self._decoded_any else None
 
-    def _peek(self) -> Optional[Tuple[int, FrameSample]]:
+    def _peek(self) -> tuple[int, FrameSample] | None:
         if self._next is None:
             self._next = next(self._frames, None)
         return self._next

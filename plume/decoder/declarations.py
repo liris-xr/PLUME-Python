@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional, Union, get_args
+from typing import get_args
 from uuid import UUID
 
 from plume.proxy.collection import to_uuid
@@ -16,12 +16,13 @@ from plume.sample.unity.identifiers_pb2 import (
     SceneIdentifier,
 )
 
-Declaration = Union[
-    GameObjectDeclaration, ComponentDeclaration, AssetDeclaration
-]
-Identifier = Union[
-    GameObjectIdentifier, ComponentIdentifier, AssetIdentifier, SceneIdentifier
-]
+Declaration = GameObjectDeclaration | ComponentDeclaration | AssetDeclaration
+Identifier = (
+    GameObjectIdentifier
+    | ComponentIdentifier
+    | AssetIdentifier
+    | SceneIdentifier
+)
 
 # The names of the identifier types, as in the descriptors of the samples.
 IDENTIFIER_NAMES = frozenset(t.DESCRIPTOR.name for t in get_args(Identifier))
@@ -47,12 +48,12 @@ class Declarations:
         identifier_type = IDENTIFIER_TYPES[type(declaration)]
         self._declarations[identifier_type, declaration.id] = declaration
 
-    def get(self, identifier: Identifier) -> Optional[Declaration]:
+    def get(self, identifier: Identifier) -> Declaration | None:
         """Returns the declaration of an id, or None for id 0 (none) and an
         undeclared id."""
         return self._declarations.get((type(identifier), identifier.id))
 
-    def guid(self, identifier: Identifier) -> Optional[UUID]:
+    def guid(self, identifier: Identifier) -> UUID | None:
         """Returns the guid of what an identifier identifies: the null guid for
         id 0 (none), as Unity gives it, or None if the id is undeclared."""
         if isinstance(identifier, SceneIdentifier):

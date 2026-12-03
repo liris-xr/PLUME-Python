@@ -6,8 +6,8 @@ import functools
 import importlib
 import io
 import sys
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator, Optional, Tuple, Type
 
 import lz4.frame
 from delimited_protobuf import read as read_delimited
@@ -34,7 +34,7 @@ _import_all_sample_modules()
 
 
 @functools.cache
-def all_message_types() -> Tuple[Type[Message], ...]:
+def all_message_types() -> tuple[type[Message], ...]:
     """Returns the classes of every recorded type."""
     return tuple(
         message_factory.GetMessageClass(descriptor)
@@ -44,7 +44,7 @@ def all_message_types() -> Tuple[Type[Message], ...]:
     )
 
 
-def find_message_type(type_name: str) -> Optional[Type[Message]]:
+def find_message_type(type_name: str) -> type[Message] | None:
     """Returns the class of a recorded type, or None if it is unknown."""
     try:
         return message_factory.GetMessageClass(
@@ -96,8 +96,8 @@ class SampleStreamReader:
         self._file.close()
 
     def samples(
-        self, *message_types: Type[Message]
-    ) -> Iterator[Tuple[Optional[int], Message]]:
+        self, *message_types: type[Message]
+    ) -> Iterator[tuple[int | None, Message]]:
         """Reads the samples, as (time in ns, message).
 
         Timeless samples have no time. Except the declarations, written once,
@@ -145,8 +145,8 @@ class SampleStreamReader:
                 yield time_ns, message_type.FromString(payload.value)
 
     def items(
-        self, *message_types: Type[Message]
-    ) -> Iterator[Tuple[Optional[int], Message]]:
+        self, *message_types: type[Message]
+    ) -> Iterator[tuple[int | None, Message]]:
         """Reads the samples of the given types, also inside the frames, as
         (time in ns, message).
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import datetime
-from typing import Optional, Sequence
+from collections.abc import Sequence
 
 from delimited_protobuf import read as read_delimited
 
@@ -53,9 +53,9 @@ def decode_record_metrics(filepath: str) -> RecordMetrics:
 
 def last_keyframe(
     keyframes: Sequence[Keyframe],
-    time_ns: Optional[int] = None,
-    frame_number: Optional[int] = None,
-) -> Optional[Keyframe]:
+    time_ns: int | None = None,
+    frame_number: int | None = None,
+) -> Keyframe | None:
     """Returns the last keyframe at or before the time or the frame number,
     or None if there is none."""
     return max(

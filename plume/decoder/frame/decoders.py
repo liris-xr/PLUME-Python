@@ -7,7 +7,7 @@ decoders. Every other sample is decoded generically, after its kind.
 from __future__ import annotations
 
 import functools
-from typing import Callable, Optional, Tuple, Type
+from collections.abc import Callable
 from warnings import warn
 
 from google.protobuf.message import Message
@@ -120,7 +120,7 @@ def _add_xritk_interaction(frame: Frame, data: XRITKInteractionSample):
 
 
 def _create_component(
-    frame: Frame, data: Message, proxy_type: Type[Component] = Component
+    frame: Frame, data: Message, proxy_type: type[Component] = Component
 ):
     component = get_or_create_component(frame, data.component, proxy_type)
     if component is None:
@@ -159,7 +159,7 @@ def _create_transform(frame: Frame, data: Message):
     _create_component(frame, data, Transform)
 
 
-TYPED_DECODERS: dict[Type[Message], Decoder] = {
+TYPED_DECODERS: dict[type[Message], Decoder] = {
     GameObjectCreate: lambda f, d: get_or_create_game_object(f, d.id),
     GameObjectUpdate: _update_game_object,
     GameObjectDestroy: lambda f, d: destroy_game_object(f, d.id),
@@ -191,7 +191,7 @@ GENERIC_DECODERS: dict[Kind, Decoder] = {
 
 
 @functools.cache
-def get_decoder(type_name: str) -> Optional[Tuple[Type[Message], Decoder]]:
+def get_decoder(type_name: str) -> tuple[type[Message], Decoder] | None:
     """Returns the class and the decoder of a frame sample type, or None if
     the type is unknown."""
     message_type = find_message_type(type_name)

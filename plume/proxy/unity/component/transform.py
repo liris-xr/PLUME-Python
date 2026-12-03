@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import functools
-from typing import TYPE_CHECKING, List, Optional, Union
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 import numpy as np
@@ -19,13 +19,13 @@ if TYPE_CHECKING:
 
 
 class Transform(Component):
-    _parent: Optional[Transform]
-    _children: List[Transform]
+    _parent: Transform | None
+    _children: list[Transform]
     _local_position: Vector3
     _local_rotation: Quaternion
     _local_scale: Vector3
 
-    def __init__(self, guid: Union[str, UUID], game_object: GameObject):
+    def __init__(self, guid: str | UUID, game_object: GameObject):
         super().__init__(guid, game_object)
         self._parent = None
         self._children = []
@@ -75,11 +75,11 @@ class Transform(Component):
         return Vector3(*np.linalg.norm(self.world_matrix[:3, :3], axis=0))
 
     @property
-    def parent(self) -> Optional[Transform]:
+    def parent(self) -> Transform | None:
         return self._parent
 
     @property
-    def children(self) -> List[Transform]:
+    def children(self) -> list[Transform]:
         return self._children.copy()
 
     @property
@@ -88,7 +88,7 @@ class Transform(Component):
         siblings = self._siblings()
         return siblings.index(self) if self in siblings else 0
 
-    def _siblings(self) -> List[Transform]:
+    def _siblings(self) -> list[Transform]:
         """Its parent's children, or its scene's roots; a new empty list if
         it has neither."""
         if self._parent is not None:

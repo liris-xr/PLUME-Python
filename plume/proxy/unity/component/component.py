@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import TYPE_CHECKING, Any, Tuple, Union
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from plume.proxy.state import HasState
@@ -21,7 +21,7 @@ class Component(HasState, ABC):
     _game_object: GameObject
     _type_names: list[str]
 
-    def __init__(self, guid: Union[str, UUID], game_object: GameObject):
+    def __init__(self, guid: str | UUID, game_object: GameObject):
         self._guid = UUID(guid) if isinstance(guid, str) else guid
         self._game_object = game_object
         self._states = {}
@@ -41,7 +41,7 @@ class Component(HasState, ABC):
         return self.type_names[0]
 
     @property
-    def type_names(self) -> Tuple[str, ...]:
+    def type_names(self) -> tuple[str, ...]:
         """Every recorded type, e.g. ("Selectable", "Toggle") for a toggle."""
         return tuple(self._type_names) or (type(self).__name__,)
 

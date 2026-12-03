@@ -5,16 +5,11 @@ from __future__ import annotations
 import difflib
 import functools
 import re
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import (
     TYPE_CHECKING,
-    Callable,
-    Iterable,
-    List,
-    Optional,
-    Tuple,
     TypeVar,
-    Union,
 )
 from uuid import UUID
 
@@ -61,14 +56,14 @@ class Object:
     path: str
     tag: str
     layer: int
-    components: Tuple[str, ...]
+    components: tuple[str, ...]
     created: float
-    destroyed: Optional[float]
+    destroyed: float | None
     _record: Record = field(repr=False)
     _transform: int = field(repr=False)
 
     def trajectory(
-        self, *, local: bool = False, rate: Optional[float] = None
+        self, *, local: bool = False, rate: float | None = None
     ) -> pd.DataFrame:
         """The position and rotation of the object while it exists.
 
@@ -96,7 +91,7 @@ class Object:
         )
 
     def distance_to(
-        self, other: Union[Object, str], *, rate: Optional[float] = None
+        self, other: Object | str, *, rate: float | None = None
     ) -> pd.Series:
         """The distance between the world positions of the object and
         another (an object or a query) while both exist, in meters.
@@ -118,7 +113,7 @@ class Object:
         )
         return series.dropna()
 
-    def _times_ns(self, rate: Optional[float]) -> np.ndarray:
+    def _times_ns(self, rate: float | None) -> np.ndarray:
         """The times of the samples while the object exists in the time
         window of the record."""
         start_ns, end_ns = self._record._window_ns()
@@ -135,10 +130,10 @@ class Object:
 
 def select(
     objects: Iterable[T],
-    query: Optional[Union[str, UUID]] = None,
+    query: str | UUID | None = None,
     *,
-    tag: Optional[str] = None,
-) -> List[T]:
+    tag: str | None = None,
+) -> list[T]:
     """Returns the objects matching every given criterion.
 
     Args:
@@ -161,8 +156,8 @@ def select(
 
 
 def select_one(
-    objects: List[T],
-    query: Union[str, UUID],
+    objects: list[T],
+    query: str | UUID,
     description: Callable[[T], str],
 ) -> T:
     """Returns the only object matching a query.
@@ -184,7 +179,7 @@ def select_one(
     )
 
 
-def _as_guid(query) -> Optional[UUID]:
+def _as_guid(query) -> UUID | None:
     if isinstance(query, UUID):
         return query
     try:
