@@ -7,9 +7,8 @@ import fnmatch
 import functools
 import math
 import os
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Hashable, Iterable, Iterator
 from functools import cached_property
-from typing import Any
 from uuid import UUID
 from warnings import warn
 
@@ -303,45 +302,31 @@ class Record:
         message_type = _lookup(_state_types(), type_name)
         kind = classify(message_type.DESCRIPTOR)
         guids = None if objects is None else self._guids(objects)
-        states: dict[Any, tuple[dict, Message]] = {}
-        # The keys of the states of each component, object or asset.
-        owned: dict[UUID, set] = {}
-        at_start = None
-        rows = []
         destroys = _destroy_types(kind)
+        # The states set before the window, by key.
+        at_start: dict[Hashable, tuple[dict, Message]] = {}
+        rows = []
         with self._open() as reader:
-            for time_ns, update in reader.items(message_type, *destroys):
+            changes = _state_changes(
+                reader.items(message_type, *destroys),
+                destroys,
+                functools.partial(
+                    self._ids, kind, declarations=reader.declarations
+                ),
+                reader.declarations,
+                guids,
+            )
+            for time_ns, key, ids, state in changes:
                 time = (time_ns or 0) / NS_PER_S
                 if time > self._end:
                     break
-                if at_start is None and time >= self._start:
-                    at_start = dict(states)
-                if isinstance(update, destroys):
-                    guid = reader.declarations.guid(update.ListFields()[0][1])
-                    for key in owned.pop(guid, ()):
-                        states.pop(key, None)
-                    continue
-                ids = self._ids(kind, update, reader.declarations)
-                if ids is None or (
-                    guids is not None and ids.get("guid") not in guids
-                ):
-                    continue
-                key = (
-                    ids.get("component", ids.get("guid")),
-                    state_key(update),
-                )
-                previous = states.get(key, (None, None))[1]
-                state = merge(previous, update)
-                # Keyframes record the states again.
-                if state == previous:
-                    continue
-                states[key] = ids, state
-                for guid in (ids.get("component"), ids.get("guid")):
-                    owned.setdefault(guid, set()).add(key)
-                if at_start is not None:
-                    rows.append((time, ids, state))
-        if at_start is None:
-            at_start = states
+                if time >= self._start:
+                    if state is not None:
+                        rows.append((time, ids, state))
+                elif state is None:
+                    at_start.pop(key, None)
+                else:
+                    at_start[key] = ids, state
         rows = [(self._start, *v) for v in at_start.values()] + rows
         return pd.DataFrame(
             [
@@ -670,6 +655,52 @@ def _event_types() -> dict[str, type[Message]]:
         for t in all_message_types()
         if classify(t.DESCRIPTOR) is Kind.COMPONENT_EVENT
     }
+
+
+def _state_changes(
+    items: Iterable[tuple[int | None, Message]],
+    destroys: tuple[type[Message], ...],
+    ids_of: Callable[[Message], dict | None],
+    declarations: Declarations,
+    guids: set[UUID] | None = None,
+) -> Iterator[tuple[int | None, Hashable, dict | None, Message | None]]:
+    """Merges updates into the full states that they change.
+
+    Args:
+        items: Updates, and destructions of what they are about, with their
+            time in ns.
+        destroys: The types of the destructions.
+        ids_of: The ids of what an update is about, None to skip it.
+        declarations: Resolve the ids of the destructions.
+        guids: The game objects whose updates to keep, all if None.
+
+    Yields:
+        (time in ns, key of the state, ids, full state) for each change, or
+        None ids and state for each state of a destroyed component, game
+        object or asset. A state recorded again (by a keyframe) is no change.
+    """
+    states: dict[Hashable, Message] = {}
+    # The keys of the states of each component, game object or asset.
+    owned: dict[UUID, set] = {}
+    for time_ns, update in items:
+        if isinstance(update, destroys):
+            guid = declarations.guid(update.ListFields()[0][1])
+            for key in owned.pop(guid, ()):
+                states.pop(key, None)
+                yield time_ns, key, None, None
+            continue
+        ids = ids_of(update)
+        if ids is None or (guids is not None and ids.get("guid") not in guids):
+            continue
+        key = (ids.get("component", ids.get("guid")), state_key(update))
+        previous = states.get(key)
+        state = merge(previous, update)
+        if state == previous:
+            continue
+        states[key] = state
+        for guid in (ids.get("component"), ids.get("guid")):
+            owned.setdefault(guid, set()).add(key)
+        yield time_ns, key, ids, state
 
 
 def _lookup(types: dict[str, type[Message]], type_name: str) -> type[Message]:
