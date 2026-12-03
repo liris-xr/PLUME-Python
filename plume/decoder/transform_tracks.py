@@ -139,7 +139,6 @@ class TransformTracks:
             rotations[rows] = quaternion_products(
                 parent.rotation, rotations[rows]
             )
-            parents = parents.copy()
             parents[rows] = parent.parent
         positions = matrices[:, :3, 3].copy()
         positions[~local.alive] = np.nan
