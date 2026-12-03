@@ -31,7 +31,12 @@ from plume.decoder.frame.generic import (
     type_name_of,
 )
 from plume.decoder.input_action_decoder import read_input_actions
-from plume.decoder.lsl_stream_decoder import read_lsl_samples, stream_info
+from plume.decoder.lsl_stream_decoder import (
+    offset_at,
+    read_clock_offsets,
+    read_lsl_samples,
+    stream_info,
+)
 from plume.decoder.record_metadata_decoder import (
     decode_record_metadata,
     decode_record_metrics,
@@ -432,7 +437,15 @@ class Record:
 
     def export_xdf(self, path: str, include_markers: bool = True):
         """Writes the LSL streams, and the markers as a stream, to an XDF
-        file."""
+        file.
+
+        As LabRecorder does, the timestamps of a stream whose clock offsets
+        were recorded are written in the stream's own clock, with its clock
+        offsets: an XDF reader (e.g. pyxdf with synchronize_clocks) maps them
+        back to the record's clock.
+        """
+        with self._open() as reader:
+            clock_offsets = read_clock_offsets(reader)
         with XDFWriter(path, self.metadata.start_time) as writer:
             if include_markers:
                 markers = writer.create_stream(MARKERS_STREAM_XML_HEADER)
@@ -446,10 +459,20 @@ class Record:
                 ):
                     if not self._contains(time_ns):
                         continue
+                    offsets = clock_offsets.get(stream, [])
                     if stream not in xdf_streams:
                         xdf_streams[stream] = writer.create_stream(header)
+                        for offset_ns, offset in offsets:
+                            writer.write_clock_offset(
+                                xdf_streams[stream],
+                                offset_ns / NS_PER_S - offset,
+                                offset,
+                            )
+                    time = time_ns / NS_PER_S
+                    if offsets:
+                        time -= offset_at(offsets, time_ns)
                     writer.write_stream_sample(
-                        xdf_streams[stream], values, time_ns / NS_PER_S
+                        xdf_streams[stream], values, time
                     )
 
     def export_csv(self, folder: str | os.PathLike):

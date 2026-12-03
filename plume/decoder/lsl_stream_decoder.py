@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import bisect
 import xml.etree.ElementTree as ET
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from typing import Any
 from warnings import warn
 
 from plume.decoder.sample_stream_reader import SampleStreamReader
-from plume.sample.lsl.lsl_stream_pb2 import StreamOpen, StreamSample
+from plume.sample.lsl.lsl_stream_pb2 import (
+    StreamClockOffset,
+    StreamOpen,
+    StreamSample,
+)
 
 
 def read_lsl_samples(
@@ -34,6 +39,36 @@ def read_lsl_samples(
         if values_field is not None:
             values = list(getattr(sample, values_field).value)
             yield time_ns, sample.stream_id, header, values
+
+
+def read_clock_offsets(
+    reader: SampleStreamReader,
+) -> dict[str, list[tuple[int, float]]]:
+    """Reads the clock offsets of the LSL streams, by stream id: (time in ns
+    from which it applies, offset in seconds that the recorder added to the
+    LSL timestamps of the stream), in time order."""
+    offsets: dict[str, list[tuple[int, float]]] = {}
+    for time_ns, sample in reader.samples(StreamClockOffset):
+        offsets.setdefault(sample.stream_id, []).append(
+            (time_ns, sample.offset)
+        )
+    return {
+        stream_id: sorted(stream_offsets, key=lambda o: o[0])
+        for stream_id, stream_offsets in offsets.items()
+    }
+
+
+def offset_at(offsets: Sequence[tuple[int, float]], time_ns: int) -> float:
+    """Returns the clock offset applied to a sample of a stream: its last
+    offset at or before the time of the sample, else its first offset.
+
+    Args:
+        offsets: The (time in ns, offset in seconds) of the stream, in time
+            order.
+        time_ns: The time of the sample.
+    """
+    index = bisect.bisect_right(offsets, time_ns, key=lambda o: o[0])
+    return offsets[max(index - 1, 0)][1]
 
 
 def stream_info(xml_header: str) -> dict[str, Any]:

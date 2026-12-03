@@ -133,6 +133,17 @@ class XDFWriter:
         stream.last_timestamp_s = max(stream.last_timestamp_s, timestamp_s)
         stream.sample_count += 1
 
+    def write_clock_offset(
+        self, stream_id: int, collection_time_s: float, offset_s: float
+    ):
+        """Writes the offset to add to the timestamps of a stream to map them
+        to the clock of the file, measured at a time of the stream's clock."""
+        self._write_chunk(
+            ChunkTag.CLOCK_OFFSET,
+            struct.pack("<dd", collection_time_s, offset_s),
+            stream_id,
+        )
+
     def _write_samples(self, stream_id: int):
         """Writes the samples not written yet of a stream, as one chunk."""
         stream = self._streams[stream_id]
