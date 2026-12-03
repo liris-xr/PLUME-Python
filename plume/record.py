@@ -612,16 +612,8 @@ class Record:
         reader = SampleStreamReader.open(self.path, offset)
         if offset > 0:
             # Each id is declared once, possibly in an earlier segment.
-            reader.declarations = self._declarations
+            reader.declarations = self._file.declarations
         return reader
-
-    @cached_property
-    def _declarations(self) -> Declarations:
-        """Every declaration of the record, read once."""
-        with SampleStreamReader.open(self.path) as reader:
-            for _ in reader.samples(*IDENTIFIER_TYPES):
-                pass
-            return reader.declarations
 
 
 def _to_ns(time_s: float) -> int:
@@ -735,7 +727,10 @@ class _RecordFile:
 
     @cached_property
     def tracks(self) -> TransformTracks:
-        return read_transform_tracks(self.path)
+        tracks, declarations = read_transform_tracks(self.path)
+        # Its pass over the file read every declaration.
+        vars(self).setdefault("declarations", declarations)
+        return tracks
 
     @cached_property
     def paths(self) -> dict[UUID, str]:

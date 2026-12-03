@@ -182,8 +182,11 @@ class TransformTracks:
         )
 
 
-def read_transform_tracks(filepath: str) -> TransformTracks:
-    """Reads the transform tracks of a record.
+def read_transform_tracks(
+    filepath: str,
+) -> tuple[TransformTracks, Declarations]:
+    """Reads the transform tracks of a record, and every declaration of the
+    record.
 
     One pass over the record decodes only the samples of its frames about
     game objects and transforms, and the creations of components.
@@ -197,7 +200,7 @@ def read_transform_tracks(filepath: str) -> TransformTracks:
                 message_type = types.get(data.TypeName())
                 if message_type is not None:
                     tracks.add(message_type.FromString(data.value), time_ns)
-    return tracks.build()
+    return tracks.build(), reader.declarations
 
 
 @functools.cache
