@@ -35,18 +35,20 @@ class RecordMetadata(_message.Message):
     def __init__(self, recorder_version: _Optional[_Union[RecorderVersion, _Mapping]] = ..., start_time: _Optional[_Union[_timestamp_pb2.Timestamp, _Mapping]] = ..., name: _Optional[str] = ..., extra_metadata: _Optional[str] = ..., application: _Optional[_Union[ApplicationInfo, _Mapping]] = ..., system: _Optional[_Union[SystemInfo, _Mapping]] = ...) -> None: ...
 
 class ApplicationInfo(_message.Message):
-    __slots__ = ("product_name", "version", "unity_version", "platform", "scripting_backend")
+    __slots__ = ("product_name", "version", "unity_version", "platform", "scripting_backend", "input_test_framework")
     PRODUCT_NAME_FIELD_NUMBER: _ClassVar[int]
     VERSION_FIELD_NUMBER: _ClassVar[int]
     UNITY_VERSION_FIELD_NUMBER: _ClassVar[int]
     PLATFORM_FIELD_NUMBER: _ClassVar[int]
     SCRIPTING_BACKEND_FIELD_NUMBER: _ClassVar[int]
+    INPUT_TEST_FRAMEWORK_FIELD_NUMBER: _ClassVar[int]
     product_name: str
     version: str
     unity_version: str
     platform: str
     scripting_backend: str
-    def __init__(self, product_name: _Optional[str] = ..., version: _Optional[str] = ..., unity_version: _Optional[str] = ..., platform: _Optional[str] = ..., scripting_backend: _Optional[str] = ...) -> None: ...
+    input_test_framework: bool
+    def __init__(self, product_name: _Optional[str] = ..., version: _Optional[str] = ..., unity_version: _Optional[str] = ..., platform: _Optional[str] = ..., scripting_backend: _Optional[str] = ..., input_test_framework: bool = ...) -> None: ...
 
 class SystemInfo(_message.Message):
     __slots__ = ("operating_system", "device_model", "processor_type", "processor_count", "processor_frequency", "system_memory_size", "graphics_device_name", "graphics_device_vendor", "graphics_device_type", "graphics_device_version", "graphics_memory_size")

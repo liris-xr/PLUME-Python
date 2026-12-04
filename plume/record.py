@@ -68,6 +68,11 @@ from plume.sample.record_pb2 import Keyframe, RecordMetrics
 from plume.sample.record_pb2 import RecordMetadata as RecordMetadataSample
 from plume.sample.unity.frame_pb2 import Frame as FrameSample
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
+from plume.sample.unity.input_action_pb2 import InputActionControls
+from plume.sample.unity.input_device_pb2 import (
+    InputDevice,
+    InputDeviceTrackingState,
+)
 from plume.sample.unity.screen_pb2 import ScreenUpdate
 from plume.sample.unity.settings.quality_settings_pb2 import (
     QualitySettingsUpdate,
@@ -326,6 +331,85 @@ class Record:
             ]
         columns = ["time", "action", "type", "phase", "value", "press_point"]
         return pd.DataFrame(rows, columns=[*columns, "binding_paths"])
+
+    def devices(self) -> pd.DataFrame:
+        """The input devices connected in the time window: one row per
+        connection.
+
+        Columns: id (the InputDevice.id that bound_controls() and tracking()
+        refer to, new for a reconnected device), connected and disconnected
+        (times, NaN if connected until the end), then the device's
+        fields as last recorded while connected: layout, base_layouts,
+        native (reported by the runtime rather than created by a script),
+        interface_name, product, manufacturer, version, usages and
+        xr_characteristics.
+        """
+        rows = []
+        connected: dict[int, dict] = {}
+        with self._open() as reader:
+            for time_ns, device in reader.samples(InputDevice):
+                time = time_ns / NS_PER_S
+                row = connected.get(device.id)
+                if not device.connected:
+                    if row is not None:
+                        row["disconnected"] = time
+                        del connected[device.id]
+                    continue
+                if row is None:
+                    row = {"id": device.id, "connected": time}
+                    row.update(disconnected=None)
+                    rows.append(row)
+                    connected[device.id] = row
+                fields = flatten(device, reader.declarations)
+                del fields["id"], fields["connected"]
+                row.update(fields)
+        rows = [
+            row
+            for row in rows
+            if row["connected"] <= self._end
+            and (
+                row["disconnected"] is None
+                or row["disconnected"] > self._start
+            )
+        ]
+        return pd.DataFrame(
+            rows, columns=None if rows else ["id", "connected", "disconnected"]
+        )
+
+    def bound_controls(self, action: str | None = None) -> pd.DataFrame:
+        """The controls that the input actions are bound to, all or those
+        whose name matches a glob pattern: one row per change, the controls
+        before the time window given at its start.
+
+        Columns: time, action and controls, a list of dicts with the path of
+        the control, binding_index (in the action's binding_paths, see
+        inputs()), part (of a composite, e.g. "first"), device (id, see
+        devices()) and space ("tracking" for a pose of the XR runtime,
+        "unknown" otherwise).
+        """
+        rows = [
+            {"time": time, **flatten(sample, Declarations())}
+            for time, sample in self._changes(InputActionControls, "action")
+            if action is None or fnmatch.fnmatch(sample.action, action)
+        ]
+        return pd.DataFrame(rows, columns=["time", "action", "controls"])
+
+    def tracking(self) -> pd.DataFrame:
+        """Whether the XR runtime tracks the pose of its devices (e.g. the
+        eye gaze, the HMD): one row per change, the states before the time
+        window given at its start. An untracked pose's value is undefined.
+
+        Columns: time, device (id, see devices()), position and rotation.
+        """
+        rows = [
+            {"time": time, **flatten(sample, Declarations())}
+            for time, sample in self._changes(
+                InputDeviceTrackingState, "device"
+            )
+        ]
+        return pd.DataFrame(
+            rows, columns=["time", "device", "position", "rotation"]
+        )
 
     def interactions(self) -> pd.DataFrame:
         """The XR Interaction Toolkit interactions: columns time, type (e.g.
@@ -619,6 +703,30 @@ class Record:
             "guid": guid,
             "component": to_uuid(component.guid),
         }
+
+    def _changes(
+        self, message_type: type[Message], key: str
+    ) -> list[tuple[float, Message]]:
+        """The samples of a type in the time window that change the state of
+        their key (a field), after those in effect at its start."""
+        recorded = {}
+        at_start = {}
+        changes = []
+        with self._open() as reader:
+            for time_ns, sample in reader.samples(message_type):
+                time = time_ns / NS_PER_S
+                if time > self._end:
+                    break
+                value = getattr(sample, key)
+                # Recorded again by a keyframe: no change.
+                if recorded.get(value) == sample:
+                    continue
+                recorded[value] = sample
+                if time < self._start:
+                    at_start[value] = sample
+                else:
+                    changes.append((time, sample))
+        return [(self._start, s) for s in at_start.values()] + changes
 
     def _window_ns(self) -> tuple[int, float]:
         return _to_ns(self._start), self._end * NS_PER_S

@@ -9,6 +9,11 @@ from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Map
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class ControlSpace(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    CONTROL_SPACE_UNKNOWN: _ClassVar[ControlSpace]
+    CONTROL_SPACE_TRACKING: _ClassVar[ControlSpace]
+
 class ScalarType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SCALAR_TYPE_UNSPECIFIED: _ClassVar[ScalarType]
@@ -38,6 +43,8 @@ class InputActionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     INPUT_ACTION_TYPE_UNSPECIFIED: _ClassVar[InputActionType]
     INPUT_ACTION_TYPE_BUTTON: _ClassVar[InputActionType]
     INPUT_ACTION_TYPE_PASSTHROUGH: _ClassVar[InputActionType]
+CONTROL_SPACE_UNKNOWN: ControlSpace
+CONTROL_SPACE_TRACKING: ControlSpace
 SCALAR_TYPE_UNSPECIFIED: ScalarType
 SCALAR_TYPE_BOOL: ScalarType
 SCALAR_TYPE_INT8: ScalarType
@@ -89,6 +96,28 @@ class InputAction(_message.Message):
     raw: RawValue
     press_point: float
     def __init__(self, name: _Optional[str] = ..., binding_paths: _Optional[_Iterable[str]] = ..., type: _Optional[_Union[InputActionType, str]] = ..., phase: _Optional[_Union[InputActionPhase, str]] = ..., boolean: bool = ..., integer: _Optional[int] = ..., float: _Optional[float] = ..., double: _Optional[float] = ..., vector2: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., vector3: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., quaternion: _Optional[_Union[_quaternion_pb2.Quaternion, _Mapping]] = ..., raw: _Optional[_Union[RawValue, _Mapping]] = ..., press_point: _Optional[float] = ...) -> None: ...
+
+class InputActionControls(_message.Message):
+    __slots__ = ("action", "controls")
+    ACTION_FIELD_NUMBER: _ClassVar[int]
+    CONTROLS_FIELD_NUMBER: _ClassVar[int]
+    action: str
+    controls: _containers.RepeatedCompositeFieldContainer[InputActionControl]
+    def __init__(self, action: _Optional[str] = ..., controls: _Optional[_Iterable[_Union[InputActionControl, _Mapping]]] = ...) -> None: ...
+
+class InputActionControl(_message.Message):
+    __slots__ = ("path", "binding_index", "device", "space", "part")
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    BINDING_INDEX_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_FIELD_NUMBER: _ClassVar[int]
+    SPACE_FIELD_NUMBER: _ClassVar[int]
+    PART_FIELD_NUMBER: _ClassVar[int]
+    path: str
+    binding_index: int
+    device: int
+    space: ControlSpace
+    part: str
+    def __init__(self, path: _Optional[str] = ..., binding_index: _Optional[int] = ..., device: _Optional[int] = ..., space: _Optional[_Union[ControlSpace, str]] = ..., part: _Optional[str] = ...) -> None: ...
 
 class RawValue(_message.Message):
     __slots__ = ("type", "data")

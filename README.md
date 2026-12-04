@@ -72,6 +72,9 @@ record.setup()["SystemInfo"]     # operating_system, device_model, processor_typ
 # Tables (pandas DataFrames).
 record.markers()                 # time | label
 record.inputs("*/Activate")      # time | action | type | phase | value | ...
+record.devices()                 # id | connected | disconnected | layout | native | ...
+record.bound_controls("XRI*")    # time | action | controls (path, device, space, ...)
+record.tracking()                # time | device | position | rotation (XR poses)
 record.interactions()            # time | type | interactor | interactable
 record.streams()                 # LSL streams and their info
 record.signal("EEG")             # one column per channel, indexed by time
