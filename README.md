@@ -65,6 +65,10 @@ frame.to_df()  # guid | name | path | tag | ... | x y z | qx qy qz qw
 for frame in record.frames(start=10.0, end=20.0):
     print(frame.time, len(frame.game_objects))
 
+# The setup of the experiment: application, system, display, quality, time
+# and XR settings when the record (or time window) starts.
+record.setup()["SystemInfo"]     # operating_system, device_model, processor_type, ...
+
 # Tables (pandas DataFrames).
 record.markers()                 # time | label
 record.inputs("*/Activate")      # time | action | type | phase | value | ...

@@ -65,7 +65,15 @@ from plume.proxy.unity.frame import Frame
 from plume.sample.common.marker_pb2 import Marker
 from plume.sample.lsl.lsl_stream_pb2 import StreamClockOffset, StreamOpen
 from plume.sample.record_pb2 import Keyframe, RecordMetrics
+from plume.sample.record_pb2 import RecordMetadata as RecordMetadataSample
+from plume.sample.unity.frame_pb2 import Frame as FrameSample
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
+from plume.sample.unity.screen_pb2 import ScreenUpdate
+from plume.sample.unity.settings.quality_settings_pb2 import (
+    QualitySettingsUpdate,
+)
+from plume.sample.unity.settings.xr_settings_pb2 import XRSettingsUpdate
+from plume.sample.unity.time_pb2 import TimeUpdate
 from plume.sample.unity.xritk.xritk_interaction_pb2 import (
     XRITKInteraction,
     XRITKInteractionType,
@@ -121,6 +129,66 @@ class Record:
             with self._open() as reader:
                 last_ns = max(reader.timestamps(), default=0)
         return min(self._end, last_ns / NS_PER_S) - self._start
+
+    def setup(self) -> dict[str, dict]:
+        """The setup of the experiment when the time window starts.
+
+        Returns:
+            By section, the recorded fields as states() gives them:
+            "ApplicationInfo" (product name and version, Unity version,
+            platform, scripting backend) and "SystemInfo" (operating system,
+            device model, processor, memory, graphics device), then the
+            settings in effect at the start of the window, those of the first
+            frame from it for "Time" (time scale, fixed time step, target
+            frame rate): "Screen" (display resolution, refresh rate, full
+            screen mode), "QualitySettings" (level, render pipeline asset,
+            vertical sync) and, while XR runs, "XRSettings" (loader, display,
+            eye textures, stereo mode, tracking origin, OpenXR runtime). Their
+            changes are given by states(), e.g. states("Screen").
+        """
+        start_ns = _to_ns(self._start)
+        # Strictly before: a keyframe records the settings just after itself.
+        keyframe = self._last_keyframe(start_ns - 1) if start_ns > 0 else None
+        sections = {}
+        states: dict[type[Message], Message] = {}
+        with self._open(keyframe) as reader:
+            for time_ns, sample in reader.samples(
+                RecordMetadataSample, FrameSample, *_SETUP_SAMPLE_TYPES
+            ):
+                if isinstance(sample, RecordMetadataSample):
+                    for info in (sample.application, sample.system):
+                        sections[type_name_of(info.DESCRIPTOR)] = flatten(
+                            info, reader.declarations
+                        )
+                    continue
+                if isinstance(sample, FrameSample):
+                    updates = [
+                        TimeUpdate.FromString(data.value)
+                        for data in sample.data
+                        if data.Is(TimeUpdate.DESCRIPTOR)
+                    ]
+                elif time_ns <= start_ns:
+                    updates = [sample]
+                else:
+                    continue
+                for update in updates:
+                    states[type(update)] = merge(
+                        states.get(type(update)), update
+                    )
+                if isinstance(sample, FrameSample) and time_ns >= start_ns:
+                    break
+            declarations = reader.declarations
+        for state in states.values():
+            # XR stopped: its last update is empty.
+            if state != type(state)():
+                sections[type_name_of(state.DESCRIPTOR)] = _fields(
+                    state, declarations
+                )
+        time = sections.get("Time", {})
+        # The steps of the frames are no setting.
+        time.pop("delta_times", None)
+        time.pop("unscaled_delta_times", None)
+        return sections
 
     def between(
         self, start: Time | None = None, end: Time | None = None
@@ -612,6 +680,9 @@ class Record:
 def _to_ns(time_s: float) -> int:
     return round(time_s * NS_PER_S)
 
+
+# The settings of setup() recorded outside the frames.
+_SETUP_SAMPLE_TYPES = (ScreenUpdate, QualitySettingsUpdate, XRSettingsUpdate)
 
 _ID_COLUMNS = {
     Kind.COMPONENT_UPDATE: ["object", "guid", "component"],

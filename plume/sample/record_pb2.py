@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x19plume/sample/record.proto\x12\x0cplume.sample\x1a\x1fgoogle/protobuf/timestamp.proto\"g\n\x0fRecorderVersion\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05major\x18\x02 \x01(\tR\x05major\x12\x14\n\x05minor\x18\x03 \x01(\tR\x05minor\x12\x14\n\x05patch\x18\x04 \x01(\tR\x05patch\"\xd0\x01\n\x0eRecordMetadata\x12H\n\x10recorder_version\x18\x01 \x01(\x0b\x32\x1d.plume.sample.RecorderVersionR\x0frecorderVersion\x12\x39\n\nstart_time\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\tstartTime\x12\x12\n\x04name\x18\x03 \x01(\tR\x04name\x12%\n\x0e\x65xtra_metadata\x18\x04 \x01(\tR\rextraMetadata\"\x8c\x01\n\rRecordMetrics\x12#\n\ris_sequential\x18\x01 \x01(\x08R\x0cisSequential\x12\x1a\n\x08\x64uration\x18\x02 \x01(\x04R\x08\x64uration\x12\x34\n\tkeyframes\x18\x04 \x03(\x0b\x32\x16.plume.sample.KeyframeR\tkeyframesJ\x04\x08\x03\x10\x04\"c\n\x08Keyframe\x12\x1c\n\ttimestamp\x18\x01 \x01(\x04R\ttimestamp\x12!\n\x0c\x66rame_number\x18\x02 \x01(\x05R\x0b\x66rameNumber\x12\x16\n\x06offset\x18\x03 \x01(\x04R\x06offsetB\x0f\xaa\x02\x0cPLUME.Sampleb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x19plume/sample/record.proto\x12\x0cplume.sample\x1a\x1fgoogle/protobuf/timestamp.proto\"g\n\x0fRecorderVersion\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05major\x18\x02 \x01(\tR\x05major\x12\x14\n\x05minor\x18\x03 \x01(\tR\x05minor\x12\x14\n\x05patch\x18\x04 \x01(\tR\x05patch\"\xc3\x02\n\x0eRecordMetadata\x12H\n\x10recorder_version\x18\x01 \x01(\x0b\x32\x1d.plume.sample.RecorderVersionR\x0frecorderVersion\x12\x39\n\nstart_time\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\tstartTime\x12\x12\n\x04name\x18\x03 \x01(\tR\x04name\x12%\n\x0e\x65xtra_metadata\x18\x04 \x01(\tR\rextraMetadata\x12?\n\x0b\x61pplication\x18\x05 \x01(\x0b\x32\x1d.plume.sample.ApplicationInfoR\x0b\x61pplication\x12\x30\n\x06system\x18\x06 \x01(\x0b\x32\x18.plume.sample.SystemInfoR\x06system\"\xbc\x01\n\x0f\x41pplicationInfo\x12!\n\x0cproduct_name\x18\x01 \x01(\tR\x0bproductName\x12\x18\n\x07version\x18\x02 \x01(\tR\x07version\x12#\n\runity_version\x18\x03 \x01(\tR\x0cunityVersion\x12\x1a\n\x08platform\x18\x04 \x01(\tR\x08platform\x12+\n\x11scripting_backend\x18\x05 \x01(\tR\x10scriptingBackend\"\x8d\x04\n\nSystemInfo\x12)\n\x10operating_system\x18\x01 \x01(\tR\x0foperatingSystem\x12!\n\x0c\x64\x65vice_model\x18\x02 \x01(\tR\x0b\x64\x65viceModel\x12%\n\x0eprocessor_type\x18\x03 \x01(\tR\rprocessorType\x12\'\n\x0fprocessor_count\x18\x04 \x01(\x05R\x0eprocessorCount\x12/\n\x13processor_frequency\x18\x05 \x01(\x05R\x12processorFrequency\x12,\n\x12system_memory_size\x18\x06 \x01(\x05R\x10systemMemorySize\x12\x30\n\x14graphics_device_name\x18\x07 \x01(\tR\x12graphicsDeviceName\x12\x34\n\x16graphics_device_vendor\x18\x08 \x01(\tR\x14graphicsDeviceVendor\x12\x30\n\x14graphics_device_type\x18\t \x01(\tR\x12graphicsDeviceType\x12\x36\n\x17graphics_device_version\x18\n \x01(\tR\x15graphicsDeviceVersion\x12\x30\n\x14graphics_memory_size\x18\x0b \x01(\x05R\x12graphicsMemorySize\"\x8c\x01\n\rRecordMetrics\x12#\n\ris_sequential\x18\x01 \x01(\x08R\x0cisSequential\x12\x1a\n\x08\x64uration\x18\x02 \x01(\x04R\x08\x64uration\x12\x34\n\tkeyframes\x18\x04 \x03(\x0b\x32\x16.plume.sample.KeyframeR\tkeyframesJ\x04\x08\x03\x10\x04\"c\n\x08Keyframe\x12\x1c\n\ttimestamp\x18\x01 \x01(\x04R\ttimestamp\x12!\n\x0c\x66rame_number\x18\x02 \x01(\x05R\x0b\x66rameNumber\x12\x16\n\x06offset\x18\x03 \x01(\x04R\x06offsetB\x0f\xaa\x02\x0cPLUME.Sampleb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,9 +36,13 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_RECORDERVERSION']._serialized_start=76
   _globals['_RECORDERVERSION']._serialized_end=179
   _globals['_RECORDMETADATA']._serialized_start=182
-  _globals['_RECORDMETADATA']._serialized_end=390
-  _globals['_RECORDMETRICS']._serialized_start=393
-  _globals['_RECORDMETRICS']._serialized_end=533
-  _globals['_KEYFRAME']._serialized_start=535
-  _globals['_KEYFRAME']._serialized_end=634
+  _globals['_RECORDMETADATA']._serialized_end=505
+  _globals['_APPLICATIONINFO']._serialized_start=508
+  _globals['_APPLICATIONINFO']._serialized_end=696
+  _globals['_SYSTEMINFO']._serialized_start=699
+  _globals['_SYSTEMINFO']._serialized_end=1224
+  _globals['_RECORDMETRICS']._serialized_start=1227
+  _globals['_RECORDMETRICS']._serialized_end=1367
+  _globals['_KEYFRAME']._serialized_start=1369
+  _globals['_KEYFRAME']._serialized_end=1468
 # @@protoc_insertion_point(module_scope)

@@ -19,16 +19,60 @@ class RecorderVersion(_message.Message):
     def __init__(self, name: _Optional[str] = ..., major: _Optional[str] = ..., minor: _Optional[str] = ..., patch: _Optional[str] = ...) -> None: ...
 
 class RecordMetadata(_message.Message):
-    __slots__ = ("recorder_version", "start_time", "name", "extra_metadata")
+    __slots__ = ("recorder_version", "start_time", "name", "extra_metadata", "application", "system")
     RECORDER_VERSION_FIELD_NUMBER: _ClassVar[int]
     START_TIME_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     EXTRA_METADATA_FIELD_NUMBER: _ClassVar[int]
+    APPLICATION_FIELD_NUMBER: _ClassVar[int]
+    SYSTEM_FIELD_NUMBER: _ClassVar[int]
     recorder_version: RecorderVersion
     start_time: _timestamp_pb2.Timestamp
     name: str
     extra_metadata: str
-    def __init__(self, recorder_version: _Optional[_Union[RecorderVersion, _Mapping]] = ..., start_time: _Optional[_Union[_timestamp_pb2.Timestamp, _Mapping]] = ..., name: _Optional[str] = ..., extra_metadata: _Optional[str] = ...) -> None: ...
+    application: ApplicationInfo
+    system: SystemInfo
+    def __init__(self, recorder_version: _Optional[_Union[RecorderVersion, _Mapping]] = ..., start_time: _Optional[_Union[_timestamp_pb2.Timestamp, _Mapping]] = ..., name: _Optional[str] = ..., extra_metadata: _Optional[str] = ..., application: _Optional[_Union[ApplicationInfo, _Mapping]] = ..., system: _Optional[_Union[SystemInfo, _Mapping]] = ...) -> None: ...
+
+class ApplicationInfo(_message.Message):
+    __slots__ = ("product_name", "version", "unity_version", "platform", "scripting_backend")
+    PRODUCT_NAME_FIELD_NUMBER: _ClassVar[int]
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    UNITY_VERSION_FIELD_NUMBER: _ClassVar[int]
+    PLATFORM_FIELD_NUMBER: _ClassVar[int]
+    SCRIPTING_BACKEND_FIELD_NUMBER: _ClassVar[int]
+    product_name: str
+    version: str
+    unity_version: str
+    platform: str
+    scripting_backend: str
+    def __init__(self, product_name: _Optional[str] = ..., version: _Optional[str] = ..., unity_version: _Optional[str] = ..., platform: _Optional[str] = ..., scripting_backend: _Optional[str] = ...) -> None: ...
+
+class SystemInfo(_message.Message):
+    __slots__ = ("operating_system", "device_model", "processor_type", "processor_count", "processor_frequency", "system_memory_size", "graphics_device_name", "graphics_device_vendor", "graphics_device_type", "graphics_device_version", "graphics_memory_size")
+    OPERATING_SYSTEM_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_MODEL_FIELD_NUMBER: _ClassVar[int]
+    PROCESSOR_TYPE_FIELD_NUMBER: _ClassVar[int]
+    PROCESSOR_COUNT_FIELD_NUMBER: _ClassVar[int]
+    PROCESSOR_FREQUENCY_FIELD_NUMBER: _ClassVar[int]
+    SYSTEM_MEMORY_SIZE_FIELD_NUMBER: _ClassVar[int]
+    GRAPHICS_DEVICE_NAME_FIELD_NUMBER: _ClassVar[int]
+    GRAPHICS_DEVICE_VENDOR_FIELD_NUMBER: _ClassVar[int]
+    GRAPHICS_DEVICE_TYPE_FIELD_NUMBER: _ClassVar[int]
+    GRAPHICS_DEVICE_VERSION_FIELD_NUMBER: _ClassVar[int]
+    GRAPHICS_MEMORY_SIZE_FIELD_NUMBER: _ClassVar[int]
+    operating_system: str
+    device_model: str
+    processor_type: str
+    processor_count: int
+    processor_frequency: int
+    system_memory_size: int
+    graphics_device_name: str
+    graphics_device_vendor: str
+    graphics_device_type: str
+    graphics_device_version: str
+    graphics_memory_size: int
+    def __init__(self, operating_system: _Optional[str] = ..., device_model: _Optional[str] = ..., processor_type: _Optional[str] = ..., processor_count: _Optional[int] = ..., processor_frequency: _Optional[int] = ..., system_memory_size: _Optional[int] = ..., graphics_device_name: _Optional[str] = ..., graphics_device_vendor: _Optional[str] = ..., graphics_device_type: _Optional[str] = ..., graphics_device_version: _Optional[str] = ..., graphics_memory_size: _Optional[int] = ...) -> None: ...
 
 class RecordMetrics(_message.Message):
     __slots__ = ("is_sequential", "duration", "keyframes")
