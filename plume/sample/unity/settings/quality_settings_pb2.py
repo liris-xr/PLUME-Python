@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from plume.sample.unity import identifiers_pb2 as plume_dot_sample_dot_unity_dot_identifiers__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n2plume/sample/unity/settings/quality_settings.proto\x12\x1bplume.sample.unity.settings\x1a$plume/sample/unity/identifiers.proto\"\xd6\x01\n\x15QualitySettingsUpdate\x12\x17\n\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12\\\n\x15render_pipeline_asset\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x01R\x13renderPipelineAsset\x88\x01\x01\x12\x19\n\x05level\x18\x03 \x01(\x05H\x02R\x05level\x88\x01\x01\x42\x07\n\x05_nameB\x18\n\x16_render_pipeline_assetB\x08\n\x06_levelB\x1e\xaa\x02\x1bPLUME.Sample.Unity.Settingsb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n2plume/sample/unity/settings/quality_settings.proto\x12\x1bplume.sample.unity.settings\x1a$plume/sample/unity/identifiers.proto\"\x8e\x02\n\x15QualitySettingsUpdate\x12\x17\n\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12\\\n\x15render_pipeline_asset\x18\x02 \x01(\x0b\x32#.plume.sample.unity.AssetIdentifierH\x01R\x13renderPipelineAsset\x88\x01\x01\x12\x19\n\x05level\x18\x03 \x01(\x05H\x02R\x05level\x88\x01\x01\x12%\n\x0cv_sync_count\x18\x04 \x01(\x05H\x03R\nvSyncCount\x88\x01\x01\x42\x07\n\x05_nameB\x18\n\x16_render_pipeline_assetB\x08\n\x06_levelB\x0f\n\r_v_sync_countB\x1e\xaa\x02\x1bPLUME.Sample.Unity.Settingsb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -34,5 +34,5 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\033PLUME.Sample.Unity.Settings'
   _globals['_QUALITYSETTINGSUPDATE']._serialized_start=122
-  _globals['_QUALITYSETTINGSUPDATE']._serialized_end=336
+  _globals['_QUALITYSETTINGSUPDATE']._serialized_end=392
 # @@protoc_insertion_point(module_scope)

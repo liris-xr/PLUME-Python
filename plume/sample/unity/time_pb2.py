@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dplume/sample/unity/time.proto\x12\x12plume.sample.unity\"\x9a\x01\n\nTimeUpdate\x12#\n\x0b\x64\x65lta_times\x18\x01 \x03(\x02\x42\x02\x10\x01R\ndeltaTimes\x12\x34\n\x14unscaled_delta_times\x18\x02 \x03(\x02\x42\x02\x10\x01R\x12unscaledDeltaTimes\x12\"\n\ntime_scale\x18\x03 \x01(\x02H\x00R\ttimeScale\x88\x01\x01\x42\r\n\x0b_time_scaleB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dplume/sample/unity/time.proto\x12\x12plume.sample.unity\"\xa5\x02\n\nTimeUpdate\x12#\n\x0b\x64\x65lta_times\x18\x01 \x03(\x02\x42\x02\x10\x01R\ndeltaTimes\x12\x34\n\x14unscaled_delta_times\x18\x02 \x03(\x02\x42\x02\x10\x01R\x12unscaledDeltaTimes\x12\"\n\ntime_scale\x18\x03 \x01(\x02H\x00R\ttimeScale\x88\x01\x01\x12-\n\x10\x66ixed_delta_time\x18\x04 \x01(\x02H\x01R\x0e\x66ixedDeltaTime\x88\x01\x01\x12/\n\x11target_frame_rate\x18\x05 \x01(\x05H\x02R\x0ftargetFrameRate\x88\x01\x01\x42\r\n\x0b_time_scaleB\x13\n\x11_fixed_delta_timeB\x14\n\x12_target_frame_rateB\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -37,5 +37,5 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_TIMEUPDATE'].fields_by_name['unscaled_delta_times']._loaded_options = None
   _globals['_TIMEUPDATE'].fields_by_name['unscaled_delta_times']._serialized_options = b'\020\001'
   _globals['_TIMEUPDATE']._serialized_start=54
-  _globals['_TIMEUPDATE']._serialized_end=208
+  _globals['_TIMEUPDATE']._serialized_end=347
 # @@protoc_insertion_point(module_scope)

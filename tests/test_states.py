@@ -144,6 +144,8 @@ def test_states_of_assets_and_scenes(record):
         "delta_times",
         "unscaled_delta_times",
         "time_scale",
+        "fixed_delta_time",
+        "target_frame_rate",
     ]
 
 
