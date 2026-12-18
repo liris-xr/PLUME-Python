@@ -68,3 +68,15 @@ class InputDeviceTrackingState(_message.Message):
     position: bool
     rotation: bool
     def __init__(self, device: _Optional[int] = ..., position: bool = ..., rotation: bool = ...) -> None: ...
+
+class HapticImpulse(_message.Message):
+    __slots__ = ("device", "channel", "amplitude", "duration")
+    DEVICE_FIELD_NUMBER: _ClassVar[int]
+    CHANNEL_FIELD_NUMBER: _ClassVar[int]
+    AMPLITUDE_FIELD_NUMBER: _ClassVar[int]
+    DURATION_FIELD_NUMBER: _ClassVar[int]
+    device: int
+    channel: int
+    amplitude: float
+    duration: float
+    def __init__(self, device: _Optional[int] = ..., channel: _Optional[int] = ..., amplitude: _Optional[float] = ..., duration: _Optional[float] = ...) -> None: ...

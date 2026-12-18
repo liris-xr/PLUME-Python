@@ -22,9 +22,10 @@ _runtime_version.ValidateProtobufRuntimeVersion(
 _sym_db = _symbol_database.Default()
 
 
+from plume.sample.common import vector3_pb2 as plume_dot_sample_dot_common_dot_vector3__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n-plume/sample/unity/settings/xr_settings.proto\x12\x1bplume.sample.unity.settings\"\xb8\x05\n\x10XRSettingsUpdate\x12\x16\n\x06loader\x18\x01 \x01(\tR\x06loader\x12+\n\x11\x64isplay_subsystem\x18\x02 \x01(\tR\x10\x64isplaySubsystem\x12\x30\n\x14\x64isplay_refresh_rate\x18\x03 \x01(\x02R\x12\x64isplayRefreshRate\x12*\n\x11\x65ye_texture_width\x18\x04 \x01(\rR\x0f\x65yeTextureWidth\x12,\n\x12\x65ye_texture_height\x18\x05 \x01(\rR\x10\x65yeTextureHeight\x12?\n\x1c\x65ye_texture_resolution_scale\x18\x06 \x01(\x02R\x19\x65yeTextureResolutionScale\x12\x64\n\x15stereo_rendering_mode\x18\x07 \x01(\x0e\x32\x30.plume.sample.unity.settings.StereoRenderingModeR\x13stereoRenderingMode\x12\x61\n\x14tracking_origin_mode\x18\x08 \x01(\x0e\x32/.plume.sample.unity.settings.TrackingOriginModeR\x12trackingOriginMode\x12\x36\n\x17tracking_origin_updates\x18\t \x01(\rR\x15trackingOriginUpdates\x12.\n\x13openxr_runtime_name\x18\n \x01(\tR\x11openxrRuntimeName\x12\x34\n\x16openxr_runtime_version\x18\x0b \x01(\tR\x14openxrRuntimeVersion\x12+\n\x11openxr_extensions\x18\x0c \x03(\tR\x10openxrExtensions*\xf4\x01\n\x13StereoRenderingMode\x12$\n STEREO_RENDERING_MODE_MULTI_PASS\x10\x00\x12.\n!STEREO_RENDERING_MODE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12%\n!STEREO_RENDERING_MODE_SINGLE_PASS\x10\x01\x12/\n+STEREO_RENDERING_MODE_SINGLE_PASS_INSTANCED\x10\x02\x12/\n+STEREO_RENDERING_MODE_SINGLE_PASS_MULTIVIEW\x10\x03*\xc8\x01\n\x12TrackingOriginMode\x12 \n\x1cTRACKING_ORIGIN_MODE_UNKNOWN\x10\x00\x12\x1f\n\x1bTRACKING_ORIGIN_MODE_DEVICE\x10\x01\x12\x1e\n\x1aTRACKING_ORIGIN_MODE_FLOOR\x10\x02\x12+\n\'TRACKING_ORIGIN_MODE_TRACKING_REFERENCE\x10\x04\x12\"\n\x1eTRACKING_ORIGIN_MODE_UNBOUNDED\x10\x08\x42\x1e\xaa\x02\x1bPLUME.Sample.Unity.Settingsb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n-plume/sample/unity/settings/xr_settings.proto\x12\x1bplume.sample.unity.settings\x1a!plume/sample/common/vector3.proto\"\xff\x05\n\x10XRSettingsUpdate\x12\x16\n\x06loader\x18\x01 \x01(\tR\x06loader\x12+\n\x11\x64isplay_subsystem\x18\x02 \x01(\tR\x10\x64isplaySubsystem\x12\x30\n\x14\x64isplay_refresh_rate\x18\x03 \x01(\x02R\x12\x64isplayRefreshRate\x12*\n\x11\x65ye_texture_width\x18\x04 \x01(\rR\x0f\x65yeTextureWidth\x12,\n\x12\x65ye_texture_height\x18\x05 \x01(\rR\x10\x65yeTextureHeight\x12?\n\x1c\x65ye_texture_resolution_scale\x18\x06 \x01(\x02R\x19\x65yeTextureResolutionScale\x12\x64\n\x15stereo_rendering_mode\x18\x07 \x01(\x0e\x32\x30.plume.sample.unity.settings.StereoRenderingModeR\x13stereoRenderingMode\x12\x61\n\x14tracking_origin_mode\x18\x08 \x01(\x0e\x32/.plume.sample.unity.settings.TrackingOriginModeR\x12trackingOriginMode\x12\x36\n\x17tracking_origin_updates\x18\t \x01(\rR\x15trackingOriginUpdates\x12.\n\x13openxr_runtime_name\x18\n \x01(\tR\x11openxrRuntimeName\x12\x34\n\x16openxr_runtime_version\x18\x0b \x01(\tR\x14openxrRuntimeVersion\x12+\n\x11openxr_extensions\x18\x0c \x03(\tR\x10openxrExtensions\x12\x45\n\x0f\x62oundary_points\x18\r \x03(\x0b\x32\x1c.plume.sample.common.Vector3R\x0e\x62oundaryPoints*\xf4\x01\n\x13StereoRenderingMode\x12$\n STEREO_RENDERING_MODE_MULTI_PASS\x10\x00\x12.\n!STEREO_RENDERING_MODE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12%\n!STEREO_RENDERING_MODE_SINGLE_PASS\x10\x01\x12/\n+STEREO_RENDERING_MODE_SINGLE_PASS_INSTANCED\x10\x02\x12/\n+STEREO_RENDERING_MODE_SINGLE_PASS_MULTIVIEW\x10\x03*\xc8\x01\n\x12TrackingOriginMode\x12 \n\x1cTRACKING_ORIGIN_MODE_UNKNOWN\x10\x00\x12\x1f\n\x1bTRACKING_ORIGIN_MODE_DEVICE\x10\x01\x12\x1e\n\x1aTRACKING_ORIGIN_MODE_FLOOR\x10\x02\x12+\n\'TRACKING_ORIGIN_MODE_TRACKING_REFERENCE\x10\x04\x12\"\n\x1eTRACKING_ORIGIN_MODE_UNBOUNDED\x10\x08\x42\x1e\xaa\x02\x1bPLUME.Sample.Unity.Settingsb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,10 +33,10 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.settings
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\033PLUME.Sample.Unity.Settings'
-  _globals['_STEREORENDERINGMODE']._serialized_start=778
-  _globals['_STEREORENDERINGMODE']._serialized_end=1022
-  _globals['_TRACKINGORIGINMODE']._serialized_start=1025
-  _globals['_TRACKINGORIGINMODE']._serialized_end=1225
-  _globals['_XRSETTINGSUPDATE']._serialized_start=79
-  _globals['_XRSETTINGSUPDATE']._serialized_end=775
+  _globals['_STEREORENDERINGMODE']._serialized_start=884
+  _globals['_STEREORENDERINGMODE']._serialized_end=1128
+  _globals['_TRACKINGORIGINMODE']._serialized_start=1131
+  _globals['_TRACKINGORIGINMODE']._serialized_end=1331
+  _globals['_XRSETTINGSUPDATE']._serialized_start=114
+  _globals['_XRSETTINGSUPDATE']._serialized_end=881
 # @@protoc_insertion_point(module_scope)
