@@ -29,11 +29,17 @@ def decode_record_metadata(filepath: str) -> RecordMetadata:
         )
 
     version = sample.recorder_version
+    # In the time zone of the recording computer, when recorded.
+    time_zone = datetime.timezone.utc
+    if sample.HasField("utc_offset"):
+        time_zone = datetime.timezone(
+            datetime.timedelta(minutes=sample.utc_offset)
+        )
     return RecordMetadata(
         recorder_version=RecorderVersion(
             version.name, version.major, version.minor, version.patch
         ),
-        start_time=sample.start_time.ToDatetime(tzinfo=datetime.timezone.utc),
+        start_time=sample.start_time.ToDatetime(tzinfo=time_zone),
         name=sample.name,
         extra_metadata=sample.extra_metadata,
     )

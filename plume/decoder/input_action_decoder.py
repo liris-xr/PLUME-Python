@@ -17,6 +17,7 @@ from plume.sample.common.vector2_pb2 import Vector2 as Vector2Sample
 from plume.sample.common.vector3_pb2 import Vector3 as Vector3Sample
 from plume.sample.unity.input_action_pb2 import (
     InputAction,
+    InputActionDescription,
     InputActionPhase,
     InputActionType,
     RawValue,
@@ -26,28 +27,46 @@ from plume.sample.unity.input_action_pb2 import (
 
 def read_input_actions(reader: SampleStreamReader) -> Iterator[dict[str, Any]]:
     """Reads the input actions as rows, decoding their raw values with the
-    layouts recorded before them."""
-    raw_value_decoders: dict[str, RawValueDecoder] = {}
-    for time_ns, sample in reader.samples(InputAction, RawValueLayout):
+    layouts recorded before them.
+
+    An action is described once, by the declaration its samples refer to by
+    id; samples of records written before descriptions hold their action's
+    name, binding paths and type themselves, as their raw values their type.
+    """
+    descriptions: dict[int, InputActionDescription] = {}
+    # By layout id, and by type for the values of older records.
+    raw_value_decoders: dict[int | str, RawValueDecoder] = {}
+    for time_ns, sample in reader.samples(
+        InputAction, InputActionDescription, RawValueLayout
+    ):
+        if isinstance(sample, InputActionDescription):
+            descriptions[sample.id] = sample
+            continue
         if isinstance(sample, RawValueLayout):
-            raw_value_decoders[sample.type] = RawValueDecoder(sample)
+            decoder = RawValueDecoder(sample)
+            raw_value_decoders[sample.type] = decoder
+            if sample.id:
+                raw_value_decoders[sample.id] = decoder
             continue
 
+        description = descriptions.get(sample.action, sample)
         yield {
             "time_ns": time_ns,
-            "action": sample.name,
-            "type": enum_name(InputActionType.DESCRIPTOR, sample.type),
+            "action": description.name,
+            "type": enum_name(InputActionType.DESCRIPTOR, description.type),
             "phase": enum_name(InputActionPhase.DESCRIPTOR, sample.phase),
             "value": _decode_value(sample, raw_value_decoders),
             "press_point": (
                 sample.press_point if sample.HasField("press_point") else None
             ),
-            "binding_paths": list(sample.binding_paths),
+            "device_update_age_ns": sample.device_update_age,
+            "binding_paths": list(description.binding_paths),
         }
 
 
 def _decode_value(
-    sample: InputAction, raw_value_decoders: dict[str, RawValueDecoder]
+    sample: InputAction,
+    raw_value_decoders: dict[int | str, RawValueDecoder],
 ):
     field = sample.WhichOneof("value")
     value = None if field is None else getattr(sample, field)
@@ -59,10 +78,11 @@ def _decode_value(
     if isinstance(value, QuaternionSample):
         return Quaternion(value.x, value.y, value.z, value.w)
     if isinstance(value, RawValue):
-        decoder = raw_value_decoders.get(value.type)
+        layout = value.layout or value.type
+        decoder = raw_value_decoders.get(layout)
         # The layout precedes the values in the record, unless lost on write.
         if decoder is None:
-            warn(f"No layout recorded for {value.type}, value skipped.")
+            warn(f"No layout recorded for {layout}, value skipped.")
             return None
         return decoder.decode(value.data)
     return value

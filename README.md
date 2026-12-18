@@ -81,6 +81,8 @@ record.signal("EEG")             # one column per channel, indexed by time
 record.states("Light")           # time | object | guid | component | intensity | color.r | ...
 record.states("RenderSettings")  # any component, asset or scene type
 record.events("ButtonClick")     # time | type | object | guid | component | ...
+record.events("FrameStats")      # session events: frame timings, haptics, XR warnings
+record.states("SessionState")    # time | application_focused | xr_focused | user_present
 
 # The same API on a time window.
 task = record.between("task_start", "task_end")
