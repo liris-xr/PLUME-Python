@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n0plume/sample/unity/settings/audio_settings.proto\x12\x1bplume.sample.unity.settings\"\xd1\x01\n\x13\x41udioSettingsUpdate\x12P\n\x0cspeaker_mode\x18\x01 \x01(\x0e\x32(.plume.sample.unity.settings.SpeakerModeH\x00R\x0bspeakerMode\x88\x01\x01\x12;\n\x17spatializer_plugin_name\x18\x02 \x01(\tH\x01R\x15spatializerPluginName\x88\x01\x01\x42\x0f\n\r_speaker_modeB\x1a\n\x18_spatializer_plugin_name*\xf7\x01\n\x0bSpeakerMode\x12\x15\n\x11SPEAKER_MODE_MONO\x10\x00\x12%\n\x18SPEAKER_MODE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12\x17\n\x13SPEAKER_MODE_STEREO\x10\x01\x12\x15\n\x11SPEAKER_MODE_QUAD\x10\x02\x12\x19\n\x15SPEAKER_MODE_SURROUND\x10\x03\x12!\n\x1dSPEAKER_MODE_SURROUND_5POINT1\x10\x04\x12!\n\x1dSPEAKER_MODE_SURROUND_7POINT1\x10\x05\x12\x19\n\x15SPEAKER_MODE_PROLOGIC\x10\x06\x42\x1e\xaa\x02\x1bPLUME.Sample.Unity.Settingsb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n0plume/sample/unity/settings/audio_settings.proto\x12\x1bplume.sample.unity.settings\"\x89\x03\n\x13\x41udioSettingsUpdate\x12K\n\x0cspeaker_mode\x18\x01 \x01(\x0e\x32(.plume.sample.unity.settings.SpeakerModeR\x0bspeakerMode\x12\x1f\n\x0bsample_rate\x18\x02 \x01(\x05R\nsampleRate\x12&\n\x0f\x64sp_buffer_size\x18\x03 \x01(\x05R\rdspBufferSize\x12(\n\x10real_voice_count\x18\x04 \x01(\x05R\x0erealVoiceCount\x12.\n\x13virtual_voice_count\x18\x05 \x01(\x05R\x11virtualVoiceCount\x12\x36\n\x17spatializer_plugin_name\x18\x06 \x01(\tR\x15spatializerPluginName\x12%\n\x0e\x64oppler_factor\x18\x07 \x01(\x02R\rdopplerFactor\x12#\n\rrolloff_scale\x18\x08 \x01(\x02R\x0crolloffScale*\xf7\x01\n\x0bSpeakerMode\x12\x15\n\x11SPEAKER_MODE_MONO\x10\x00\x12%\n\x18SPEAKER_MODE_UNSPECIFIED\x10\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01\x12\x17\n\x13SPEAKER_MODE_STEREO\x10\x01\x12\x15\n\x11SPEAKER_MODE_QUAD\x10\x02\x12\x19\n\x15SPEAKER_MODE_SURROUND\x10\x03\x12!\n\x1dSPEAKER_MODE_SURROUND_5POINT1\x10\x04\x12!\n\x1dSPEAKER_MODE_SURROUND_7POINT1\x10\x05\x12\x19\n\x15SPEAKER_MODE_PROLOGIC\x10\x06\x42\x1e\xaa\x02\x1bPLUME.Sample.Unity.Settingsb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,8 +32,8 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.settings
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\033PLUME.Sample.Unity.Settings'
-  _globals['_SPEAKERMODE']._serialized_start=294
-  _globals['_SPEAKERMODE']._serialized_end=541
+  _globals['_SPEAKERMODE']._serialized_start=478
+  _globals['_SPEAKERMODE']._serialized_end=725
   _globals['_AUDIOSETTINGSUPDATE']._serialized_start=82
-  _globals['_AUDIOSETTINGSUPDATE']._serialized_end=291
+  _globals['_AUDIOSETTINGSUPDATE']._serialized_end=475
 # @@protoc_insertion_point(module_scope)

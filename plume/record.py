@@ -70,10 +70,19 @@ from plume.sample.unity.frame_pb2 import Frame as FrameSample
 from plume.sample.unity.game_object_pb2 import GameObjectDestroy
 from plume.sample.unity.input_action_pb2 import InputActionControls
 from plume.sample.unity.input_device_pb2 import (
+    HapticImpulse,
     InputDevice,
     InputDeviceTrackingState,
 )
 from plume.sample.unity.screen_pb2 import ScreenUpdate
+from plume.sample.unity.session_pb2 import (
+    FrameStats,
+    XRPerformanceNotification,
+)
+from plume.sample.unity.settings.audio_settings_pb2 import AudioSettingsUpdate
+from plume.sample.unity.settings.input_system_settings_pb2 import (
+    InputSystemSettingsUpdate,
+)
 from plume.sample.unity.settings.quality_settings_pb2 import (
     QualitySettingsUpdate,
 )
@@ -146,9 +155,12 @@ class Record:
             settings in effect at the start of the window, those of the first
             frame from it for "Time" (time scale, fixed time step, target
             frame rate): "Screen" (display resolution, refresh rate, full
-            screen mode), "QualitySettings" (level, render pipeline asset,
-            vertical sync) and, while XR runs, "XRSettings" (loader, display,
-            eye textures, stereo mode, tracking origin, OpenXR runtime). Their
+            screen mode, window size), "QualitySettings" (level, render
+            pipeline asset, vertical sync), "AudioSettings" (sample rate,
+            buffer size, speaker mode, spatializer...), "InputSystemSettings"
+            (update mode, background behavior, polling frequency) and, while
+            XR runs, "XRSettings" (loader, display, eye textures, stereo mode,
+            tracking origin, OpenXR runtime, play area boundary points). Their
             changes are given by states(), e.g. states("Screen").
         """
         start_ns = _to_ns(self._start)
@@ -319,18 +331,28 @@ class Record:
 
         Columns: time, action ("Map/Action"), type (value, button,
         passthrough), phase (started, performed, canceled), value, press_point
-        (for buttons) and binding_paths. A raw value (e.g. an XR pose) is a
-        dict of its fields.
+        (for buttons), device_update_age and binding_paths. A raw value (e.g.
+        an XR pose) is a dict of its fields. device_update_age is how long
+        before the time the device that the value is read from was updated,
+        in seconds: not 0 when another device triggers the action, e.g. a
+        fallback composite reporting the eye gaze again as the head updates.
         """
         with self._open() as reader:
             rows = [
-                {"time": row.pop("time_ns") / NS_PER_S, **row}
+                {
+                    "time": row.pop("time_ns") / NS_PER_S,
+                    "device_update_age": row.pop("device_update_age_ns")
+                    / NS_PER_S,
+                    **row,
+                }
                 for row in read_input_actions(reader)
                 if self._contains(row["time_ns"])
                 and (action is None or fnmatch.fnmatch(row["action"], action))
             ]
         columns = ["time", "action", "type", "phase", "value", "press_point"]
-        return pd.DataFrame(rows, columns=[*columns, "binding_paths"])
+        return pd.DataFrame(
+            rows, columns=[*columns, "device_update_age", "binding_paths"]
+        )
 
     def devices(self) -> pd.DataFrame:
         """The input devices connected in the time window: one row per
@@ -489,12 +511,18 @@ class Record:
         )
 
     def events(self, type_name: str | None = None) -> pd.DataFrame:
-        """The events of the components, all or of one type (e.g.
-        "ButtonClick", "AudioSourceEvent").
+        """The events of the components and of the session, all or of one
+        type (e.g. "ButtonClick", "AudioSourceEvent", "FrameStats").
+
+        The session events are the frame timings of each second
+        ("FrameStats"), the performance warnings of the XR runtime
+        ("XRPerformanceNotification") and the haptic impulses sent to the
+        input devices ("HapticImpulse").
 
         Returns:
             Columns time, type, object (path), guid (of the object) and
-            component (guid), then the recorded fields of the events.
+            component (guid), empty for a session event, then the recorded
+            fields of the events.
 
         Raises:
             ValueError: If no event type has this name.
@@ -510,7 +538,11 @@ class Record:
                 **_fields(event, declarations),
             }
             for time_ns, event, declarations in self._read(*types.values())
-            if (ids := self._ids(Kind.COMPONENT_EVENT, event, declarations))
+            if (
+                ids := self._ids(
+                    classify(event.DESCRIPTOR), event, declarations
+                )
+            )
             is not None
         ]
         columns = ["time", "type", *_ID_COLUMNS[Kind.COMPONENT_EVENT]]
@@ -790,7 +822,16 @@ def _to_ns(time_s: float) -> int:
 
 
 # The settings of setup() recorded outside the frames.
-_SETUP_SAMPLE_TYPES = (ScreenUpdate, QualitySettingsUpdate, XRSettingsUpdate)
+_SETUP_SAMPLE_TYPES = (
+    ScreenUpdate,
+    QualitySettingsUpdate,
+    XRSettingsUpdate,
+    AudioSettingsUpdate,
+    InputSystemSettingsUpdate,
+)
+
+# The events of the session, about no object.
+_SESSION_EVENT_TYPES = (FrameStats, XRPerformanceNotification, HapticImpulse)
 
 _ID_COLUMNS = {
     Kind.COMPONENT_UPDATE: ["object", "guid", "component"],
@@ -833,6 +874,7 @@ def _event_types() -> dict[str, type[Message]]:
         type_name_of(t.DESCRIPTOR): t
         for t in all_message_types()
         if classify(t.DESCRIPTOR) is Kind.COMPONENT_EVENT
+        or t in _SESSION_EVENT_TYPES
     }
 
 

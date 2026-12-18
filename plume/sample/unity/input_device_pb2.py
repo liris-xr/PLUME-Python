@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n%plume/sample/unity/input_device.proto\x12\x12plume.sample.unity\"\x80\x03\n\x0bInputDevice\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x1c\n\tconnected\x18\x02 \x01(\x08R\tconnected\x12\x16\n\x06layout\x18\x03 \x01(\tR\x06layout\x12!\n\x0c\x62\x61se_layouts\x18\x04 \x03(\tR\x0b\x62\x61seLayouts\x12\x16\n\x06native\x18\x05 \x01(\x08R\x06native\x12%\n\x0einterface_name\x18\x06 \x01(\tR\rinterfaceName\x12\x18\n\x07product\x18\x07 \x01(\tR\x07product\x12\"\n\x0cmanufacturer\x18\x08 \x01(\tR\x0cmanufacturer\x12\x18\n\x07version\x18\t \x01(\tR\x07version\x12\x16\n\x06usages\x18\n \x03(\tR\x06usages\x12Y\n\x12xr_characteristics\x18\x0b \x03(\x0e\x32*.plume.sample.unity.XRDeviceCharacteristicR\x11xrCharacteristics\"j\n\x18InputDeviceTrackingState\x12\x16\n\x06\x64\x65vice\x18\x01 \x01(\rR\x06\x64\x65vice\x12\x1a\n\x08position\x18\x02 \x01(\x08R\x08position\x12\x1a\n\x08rotation\x18\x03 \x01(\x08R\x08rotation*\x8c\x04\n\x16XRDeviceCharacteristic\x12!\n\x1dXR_DEVICE_CHARACTERISTIC_NONE\x10\x00\x12)\n%XR_DEVICE_CHARACTERISTIC_HEAD_MOUNTED\x10\x01\x12#\n\x1fXR_DEVICE_CHARACTERISTIC_CAMERA\x10\x02\x12)\n%XR_DEVICE_CHARACTERISTIC_HELD_IN_HAND\x10\x04\x12*\n&XR_DEVICE_CHARACTERISTIC_HAND_TRACKING\x10\x08\x12)\n%XR_DEVICE_CHARACTERISTIC_EYE_TRACKING\x10\x10\x12+\n\'XR_DEVICE_CHARACTERISTIC_TRACKED_DEVICE\x10 \x12\'\n#XR_DEVICE_CHARACTERISTIC_CONTROLLER\x10@\x12\x30\n+XR_DEVICE_CHARACTERISTIC_TRACKING_REFERENCE\x10\x80\x01\x12\"\n\x1dXR_DEVICE_CHARACTERISTIC_LEFT\x10\x80\x02\x12#\n\x1eXR_DEVICE_CHARACTERISTIC_RIGHT\x10\x80\x04\x12,\n\'XR_DEVICE_CHARACTERISTIC_SIMULATED_6DOF\x10\x80\x08\x42\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n%plume/sample/unity/input_device.proto\x12\x12plume.sample.unity\"\x80\x03\n\x0bInputDevice\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x1c\n\tconnected\x18\x02 \x01(\x08R\tconnected\x12\x16\n\x06layout\x18\x03 \x01(\tR\x06layout\x12!\n\x0c\x62\x61se_layouts\x18\x04 \x03(\tR\x0b\x62\x61seLayouts\x12\x16\n\x06native\x18\x05 \x01(\x08R\x06native\x12%\n\x0einterface_name\x18\x06 \x01(\tR\rinterfaceName\x12\x18\n\x07product\x18\x07 \x01(\tR\x07product\x12\"\n\x0cmanufacturer\x18\x08 \x01(\tR\x0cmanufacturer\x12\x18\n\x07version\x18\t \x01(\tR\x07version\x12\x16\n\x06usages\x18\n \x03(\tR\x06usages\x12Y\n\x12xr_characteristics\x18\x0b \x03(\x0e\x32*.plume.sample.unity.XRDeviceCharacteristicR\x11xrCharacteristics\"j\n\x18InputDeviceTrackingState\x12\x16\n\x06\x64\x65vice\x18\x01 \x01(\rR\x06\x64\x65vice\x12\x1a\n\x08position\x18\x02 \x01(\x08R\x08position\x12\x1a\n\x08rotation\x18\x03 \x01(\x08R\x08rotation\"{\n\rHapticImpulse\x12\x16\n\x06\x64\x65vice\x18\x01 \x01(\rR\x06\x64\x65vice\x12\x18\n\x07\x63hannel\x18\x02 \x01(\rR\x07\x63hannel\x12\x1c\n\tamplitude\x18\x03 \x01(\x02R\tamplitude\x12\x1a\n\x08\x64uration\x18\x04 \x01(\x02R\x08\x64uration*\x8c\x04\n\x16XRDeviceCharacteristic\x12!\n\x1dXR_DEVICE_CHARACTERISTIC_NONE\x10\x00\x12)\n%XR_DEVICE_CHARACTERISTIC_HEAD_MOUNTED\x10\x01\x12#\n\x1fXR_DEVICE_CHARACTERISTIC_CAMERA\x10\x02\x12)\n%XR_DEVICE_CHARACTERISTIC_HELD_IN_HAND\x10\x04\x12*\n&XR_DEVICE_CHARACTERISTIC_HAND_TRACKING\x10\x08\x12)\n%XR_DEVICE_CHARACTERISTIC_EYE_TRACKING\x10\x10\x12+\n\'XR_DEVICE_CHARACTERISTIC_TRACKED_DEVICE\x10 \x12\'\n#XR_DEVICE_CHARACTERISTIC_CONTROLLER\x10@\x12\x30\n+XR_DEVICE_CHARACTERISTIC_TRACKING_REFERENCE\x10\x80\x01\x12\"\n\x1dXR_DEVICE_CHARACTERISTIC_LEFT\x10\x80\x02\x12#\n\x1eXR_DEVICE_CHARACTERISTIC_RIGHT\x10\x80\x04\x12,\n\'XR_DEVICE_CHARACTERISTIC_SIMULATED_6DOF\x10\x80\x08\x42\x15\xaa\x02\x12PLUME.Sample.Unityb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,10 +32,12 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'plume.sample.unity.input_de
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\022PLUME.Sample.Unity'
-  _globals['_XRDEVICECHARACTERISTIC']._serialized_start=557
-  _globals['_XRDEVICECHARACTERISTIC']._serialized_end=1081
+  _globals['_XRDEVICECHARACTERISTIC']._serialized_start=682
+  _globals['_XRDEVICECHARACTERISTIC']._serialized_end=1206
   _globals['_INPUTDEVICE']._serialized_start=62
   _globals['_INPUTDEVICE']._serialized_end=446
   _globals['_INPUTDEVICETRACKINGSTATE']._serialized_start=448
   _globals['_INPUTDEVICETRACKINGSTATE']._serialized_end=554
+  _globals['_HAPTICIMPULSE']._serialized_start=556
+  _globals['_HAPTICIMPULSE']._serialized_end=679
 # @@protoc_insertion_point(module_scope)

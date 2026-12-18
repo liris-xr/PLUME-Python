@@ -68,7 +68,8 @@ INPUT_ACTION_TYPE_BUTTON: InputActionType
 INPUT_ACTION_TYPE_PASSTHROUGH: InputActionType
 
 class InputAction(_message.Message):
-    __slots__ = ("name", "binding_paths", "type", "phase", "boolean", "integer", "float", "double", "vector2", "vector3", "quaternion", "raw", "press_point")
+    __slots__ = ("action", "name", "binding_paths", "type", "phase", "boolean", "integer", "float", "double", "vector2", "vector3", "quaternion", "raw", "press_point", "device_update_age")
+    ACTION_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     BINDING_PATHS_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
@@ -82,6 +83,8 @@ class InputAction(_message.Message):
     QUATERNION_FIELD_NUMBER: _ClassVar[int]
     RAW_FIELD_NUMBER: _ClassVar[int]
     PRESS_POINT_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_UPDATE_AGE_FIELD_NUMBER: _ClassVar[int]
+    action: int
     name: str
     binding_paths: _containers.RepeatedScalarFieldContainer[str]
     type: InputActionType
@@ -95,7 +98,20 @@ class InputAction(_message.Message):
     quaternion: _quaternion_pb2.Quaternion
     raw: RawValue
     press_point: float
-    def __init__(self, name: _Optional[str] = ..., binding_paths: _Optional[_Iterable[str]] = ..., type: _Optional[_Union[InputActionType, str]] = ..., phase: _Optional[_Union[InputActionPhase, str]] = ..., boolean: bool = ..., integer: _Optional[int] = ..., float: _Optional[float] = ..., double: _Optional[float] = ..., vector2: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., vector3: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., quaternion: _Optional[_Union[_quaternion_pb2.Quaternion, _Mapping]] = ..., raw: _Optional[_Union[RawValue, _Mapping]] = ..., press_point: _Optional[float] = ...) -> None: ...
+    device_update_age: int
+    def __init__(self, action: _Optional[int] = ..., name: _Optional[str] = ..., binding_paths: _Optional[_Iterable[str]] = ..., type: _Optional[_Union[InputActionType, str]] = ..., phase: _Optional[_Union[InputActionPhase, str]] = ..., boolean: bool = ..., integer: _Optional[int] = ..., float: _Optional[float] = ..., double: _Optional[float] = ..., vector2: _Optional[_Union[_vector2_pb2.Vector2, _Mapping]] = ..., vector3: _Optional[_Union[_vector3_pb2.Vector3, _Mapping]] = ..., quaternion: _Optional[_Union[_quaternion_pb2.Quaternion, _Mapping]] = ..., raw: _Optional[_Union[RawValue, _Mapping]] = ..., press_point: _Optional[float] = ..., device_update_age: _Optional[int] = ...) -> None: ...
+
+class InputActionDescription(_message.Message):
+    __slots__ = ("id", "name", "binding_paths", "type")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    BINDING_PATHS_FIELD_NUMBER: _ClassVar[int]
+    TYPE_FIELD_NUMBER: _ClassVar[int]
+    id: int
+    name: str
+    binding_paths: _containers.RepeatedScalarFieldContainer[str]
+    type: InputActionType
+    def __init__(self, id: _Optional[int] = ..., name: _Optional[str] = ..., binding_paths: _Optional[_Iterable[str]] = ..., type: _Optional[_Union[InputActionType, str]] = ...) -> None: ...
 
 class InputActionControls(_message.Message):
     __slots__ = ("action", "controls")
@@ -120,22 +136,26 @@ class InputActionControl(_message.Message):
     def __init__(self, path: _Optional[str] = ..., binding_index: _Optional[int] = ..., device: _Optional[int] = ..., space: _Optional[_Union[ControlSpace, str]] = ..., part: _Optional[str] = ...) -> None: ...
 
 class RawValue(_message.Message):
-    __slots__ = ("type", "data")
+    __slots__ = ("layout", "type", "data")
+    LAYOUT_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
     DATA_FIELD_NUMBER: _ClassVar[int]
+    layout: int
     type: str
     data: bytes
-    def __init__(self, type: _Optional[str] = ..., data: _Optional[bytes] = ...) -> None: ...
+    def __init__(self, layout: _Optional[int] = ..., type: _Optional[str] = ..., data: _Optional[bytes] = ...) -> None: ...
 
 class RawValueLayout(_message.Message):
-    __slots__ = ("type", "size", "fields")
+    __slots__ = ("id", "type", "size", "fields")
+    ID_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
     SIZE_FIELD_NUMBER: _ClassVar[int]
     FIELDS_FIELD_NUMBER: _ClassVar[int]
+    id: int
     type: str
     size: int
     fields: _containers.RepeatedCompositeFieldContainer[RawValueField]
-    def __init__(self, type: _Optional[str] = ..., size: _Optional[int] = ..., fields: _Optional[_Iterable[_Union[RawValueField, _Mapping]]] = ...) -> None: ...
+    def __init__(self, id: _Optional[int] = ..., type: _Optional[str] = ..., size: _Optional[int] = ..., fields: _Optional[_Iterable[_Union[RawValueField, _Mapping]]] = ...) -> None: ...
 
 class RawValueField(_message.Message):
     __slots__ = ("name", "offset", "type", "count", "enumeration")
